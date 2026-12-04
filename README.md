@@ -2,7 +2,7 @@
 
 Production-style AI agents for ERP and supply chain work, with the tests and design records behind them.
 
-> **This is my current work.** These agents are built as source code with Claude Code and Oracle's AI Studio command-line tool, then tested with replay suites. My earlier agents, built in the web designer and exported as JSON, are in [aias-workflow-agents](https://github.com/mitchellkunar-cmd/aias-workflow-agents). The three-way match agent here replaces the version there.
+> **This is my current work.** These agents are built as source code with Claude Code and Oracle's AI Studio command-line tool, then tested with replay suites. My earlier agents, built in the web designer and exported as JSON, are in [erp-agents-v1](https://github.com/mitchellkunar-cmd/erp-agents-v1). The three-way match agent here replaces the version there.
 
 The agents read and act on live business data, so the design follows a few rules:
 

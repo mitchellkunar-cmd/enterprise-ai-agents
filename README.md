@@ -14,19 +14,18 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 
 ## Agents
 
-### Listed on Oracle's AI Agent Marketplace
+### Enterprise agents, listed on the Oracle Fusion AI Agent Marketplace
 
 | Agent | What it does |
 |---|---|
+| [Supply chain planning constraints analyzer](src/workflows/supply_chain_planning_constraints_analyzer.wf) | Read-only. Explains why a supply plan is late or short by sweeping 10 constraint types (supplier capacity, resources, lead times and more) and reading every demand row in pages, about 49,000 rows on the test plan. |
+| [Lot exposure assistant](src/workflows/lot_trace_assistant.wf) | Traces a lot backward to supplier lots and forward to finished lots, customers and stock, with a quantity balance check. Drafts customer notices and places holds only after a person approves. |
 | [AP three-way match agent](src/workflows/ap_three_way_match_agent.wf) | Reads a supplier invoice (typed in or attached), matches each line against the purchase order and receipts within tolerance, and auto-approves clean matches. Mismatches get a report, and an AP approver decides to release or reject the invoice. |
 | [Planning measure expression copilot](src/workflows/planning_measure_expression_copilot.wf) | Writes planning calculation formulas from a plain-English request, fixes syntax errors, explains what an existing formula does, and checks that every measure it references actually exists. |
 
-### Enterprise agents
-
-| Agent | What it does | Tests |
-|---|---|---|
-| [Supply chain planning constraints analyzer](src/workflows/supply_chain_planning_constraints_analyzer.wf) | Read-only. Explains why a supply plan is late or short by sweeping 10 constraint types (supplier capacity, resources, lead times and more) and reading every demand row in pages, about 49,000 rows on the test plan. | 32 replay cases, 9 of them prompt-injection guardrails. A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads. |
-| [Lot exposure assistant](src/workflows/lot_trace_assistant.wf) | Traces a lot backward to supplier lots and forward to finished lots, customers and stock, with a quantity balance check. Drafts customer notices and places holds only after a person approves. | 46 cases, all passing |
+**Test suites published here:**
+- **Constraints analyzer:** 32 replay cases, 9 of them prompt-injection guardrails. A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads.
+- **Lot exposure assistant:** 46 cases, all passing.
 
 ### In development
 

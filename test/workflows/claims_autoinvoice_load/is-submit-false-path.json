@@ -1,0 +1,151 @@
+{
+  "testName": "is-submit-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "IS_SUBMIT-false-path",
+    "kind": "branch-path",
+    "intent": "A reconcile request skips the submit, reads Receivables from the first number upward, and reports which numbers in the range exist."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_AUTOINVOICE_LOAD"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-27T13:21:56.246Z",
+    "userPrompt": "Build out the load and reconcile nodes"
+  },
+  "input": {
+    "message": "Reconcile UKJAN1209 to UKJAN1212"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "IS_SUBMIT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RESULT"
+    ],
+    "mustNotExecute": [
+      "RETURN_INVALID",
+      "SUBMIT_IMPORT",
+      "WAIT_FOR_LOAD"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-27T13:22:07.610Z",
+    "nodes": {
+      "CHECK_CREATED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "c049cdc1-1e6d-4a51-befd-a29a17dc6f87",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "TransactionNumber>='UKJAN1209'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "count": 3,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480978"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480978",
+              "EnteredAmount": "97304",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1209",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            },
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480979"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480979",
+              "EnteredAmount": "29045",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1210",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            },
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480980"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480980",
+              "EnteredAmount": "90753",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1211",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+              "kind": "collection",
+              "name": "receivablesInvoices",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 3
+        }
+      }
+    }
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "377cbe74e1cc48d5",
+    "workflowDefinitionHash": "392f4be5871b67cb",
+    "observedAt": "2026-10-27T13:22:07.610Z",
+    "observedTerminalNodeCode": "RETURN_RESULT",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 89040102
+  }
+}

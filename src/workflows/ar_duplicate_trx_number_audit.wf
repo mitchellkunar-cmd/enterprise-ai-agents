@@ -1,0 +1,452 @@
+{
+  "workflowId": "300000333900636",
+  "workflowCode": "AR_DUPLICATE_TRX_NUMBER_AUDIT",
+  "name": "AR Duplicate Transaction Number Audit",
+  "description": "Read-only audit that reads every Receivables invoice, debit memo and credit memo, finds transaction numbers used by more than one transaction source, and reports per-source numbering ranges that will collide.",
+  "specification": {
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": " ",
+    "agentsValueMappings": [],
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "id": "start",
+          "code": "START",
+          "type": "START",
+          "metadata": {
+            "name": "Start",
+            "description": "Start of data pipeline"
+          },
+          "outcomes": {
+            "success": "11"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5116
+          }
+        },
+        {
+          "id": "11",
+          "code": "READ_REQUEST",
+          "type": "CODE",
+          "metadata": {
+            "name": "Read Request",
+            "description": "Reads an optional creation date from the request and builds the REST filters.",
+            "sourceCode": "// Read the optional limits in the request and build the two REST filters.\n//\n// - A creation date (YYYY-MM-DD) limits invoices to those created on or after it. Credit memos do\n//   not allow a CreationDate filter, so they are always read in full.\n// - \"from number X\" starts the audit at transaction number X. A run that reaches its page cap\n//   ends with the number to continue from; because every occurrence of a number falls inside the\n//   same number range, consecutive runs together find every duplicate.\n// Filters are joined with ';', the REST q separator for AND.\nconst message = String($context.$system.$inputMessage || '');\nconst dateMatch = message.match(/(\\d{4})-(\\d{2})-(\\d{2})/);\nconst createdFrom = dateMatch ? dateMatch[0] : '';\nconst numMatch = message.match(/from (?:transaction )?number\\s+([^\\s',;]+)/i);\nconst startNum = numMatch ? numMatch[1].replace(/[.)]+$/, '') : '';\n\nconst cmParts = [];\nconst invParts = [];\nif (createdFrom) invParts.push(\"CreationDate>='\" + createdFrom + \"'\");\nif (startNum) {\n  cmParts.push(\"TransactionNumber>='\" + startNum + \"'\");\n  invParts.push(\"TransactionNumber>='\" + startNum + \"'\");\n}\nconst allRows = 'CustomerTransactionId>0';\nreturn {\n  createdFrom: createdFrom,\n  startNum: startNum,\n  cmFilter: cmParts.length ? cmParts.join(';') : allRows,\n  invFilter: invParts.length ? invParts.join(';') : allRows\n};\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "12"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5206,
+            "y": 5108
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "12",
+          "code": "COUNT_CREDIT_MEMOS",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Count Credit Memos",
+            "description": "Reads the first page of receivablesCreditMemos to get its row count.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+            "functionName": "GetTransactionPage",
+            "errorNodeId": "9"
+          },
+          "outcomes": {
+            "success": "13"
+          },
+          "inputs": [
+            {
+              "id": "12_resourceName",
+              "name": "resourceName",
+              "type": "string",
+              "value": "receivablesCreditMemos"
+            },
+            {
+              "id": "12_pOffset",
+              "name": "pOffset",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "id": "12_pFilter",
+              "name": "pFilter",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_REQUEST.$output.result.cmFilter}}"
+            }
+          ],
+          "diagram": {
+            "x": 5656,
+            "y": 5108
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"One page of Receivables transactions sorted by TransactionNumber.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source that numbered the transaction.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type, for example Claims Invoice.\"\n          },\n          \"TransactionDate\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction date.\"\n          },\n          \"BusinessUnit\": {\n            \"type\": \"string\",\n            \"description\": \"Business unit.\"\n          },\n          \"BillToCustomerName\": {\n            \"type\": \"string\",\n            \"description\": \"Bill-to customer name.\"\n          },\n          \"EnteredAmount\": {\n            \"type\": \"number\",\n            \"description\": \"Entered amount.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Rows in the filtered collection.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+        },
+        {
+          "id": "13",
+          "code": "COUNT_INVOICES",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Count Invoices",
+            "description": "Reads the first page of receivablesInvoices to get its row count.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+            "functionName": "GetTransactionPage",
+            "errorNodeId": "9"
+          },
+          "outcomes": {
+            "success": "2"
+          },
+          "inputs": [
+            {
+              "id": "13_resourceName",
+              "name": "resourceName",
+              "type": "string",
+              "value": "receivablesInvoices"
+            },
+            {
+              "id": "13_pOffset",
+              "name": "pOffset",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "id": "13_pFilter",
+              "name": "pFilter",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_REQUEST.$output.result.invFilter}}"
+            }
+          ],
+          "diagram": {
+            "x": 6106,
+            "y": 5108
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"One page of Receivables transactions sorted by TransactionNumber.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source that numbered the transaction.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type, for example Claims Invoice.\"\n          },\n          \"TransactionDate\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction date.\"\n          },\n          \"BusinessUnit\": {\n            \"type\": \"string\",\n            \"description\": \"Business unit.\"\n          },\n          \"BillToCustomerName\": {\n            \"type\": \"string\",\n            \"description\": \"Bill-to customer name.\"\n          },\n          \"EnteredAmount\": {\n            \"type\": \"number\",\n            \"description\": \"Entered amount.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Rows in the filtered collection.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+        },
+        {
+          "id": "2",
+          "code": "INIT_AUDIT",
+          "type": "CODE",
+          "metadata": {
+            "name": "Initialize Audit",
+            "description": "Plans one entry per 500-row page from the two counts and builds the starting audit state.",
+            "sourceCode": "// Starting state and page plan for the duplicate transaction number audit.\r\n//\r\n// Credit memos are read first (a small collection) so their numbers can be held in a set; the\r\n// invoice pages that follow are checked against it. Both collections are read sorted by\r\n// TransactionNumber, so equal numbers inside one collection arrive next to each other and only\r\n// the current run of equal numbers has to be carried from one page to the next.\r\n//\r\n// The page list is planned up front from the two counts and read by a SEQUENTIAL loop. (A WHILE\r\n// loop stops silently after 50 passes; a LOOP runs its whole collection.) BUILD_REPORT compares\r\n// pages read with pages planned, so any platform limit shows up as a partial read.\r\n//\r\n// A run of about 200 pages was ended by the runtime with no report, so one run reads at most\r\n// MAX_PAGES pages. Past that, the last page is marked as the cut: numbers below the open run on\r\n// that page are complete, and the report says which number to continue from.\r\n//\r\n// An optional date in the request (YYYY-MM-DD) limits the invoice read to transactions created on\r\n// or after that date. The credit memo resource does not allow a CreationDate filter, so credit\r\n// memos are always read in full.\r\nconst PAGE_SIZE = 500;\r\nconst MAX_PAGES = 120;\r\n\r\nconst req = $context.$nodes.READ_REQUEST.$output.result;\r\nconst cm = $context.$nodes.COUNT_CREDIT_MEMOS && $context.$nodes.COUNT_CREDIT_MEMOS.$output;\r\nconst inv = $context.$nodes.COUNT_INVOICES && $context.$nodes.COUNT_INVOICES.$output;\r\nconst cmTotal = cm && typeof cm.totalResults === 'number' ? cm.totalResults : 0;\r\nconst invTotal = inv && typeof inv.totalResults === 'number' ? inv.totalResults : 0;\r\n\r\nconst pages = [];\r\nconst plan = function (phase, resource, filter, total) {\r\n  const n = Math.ceil(total / PAGE_SIZE);\r\n  for (let i = 0; i < n; i++) {\r\n    pages.push({ phase: phase, resource: resource, filter: filter, offset: i * PAGE_SIZE, last: i === n - 1 });\r\n  }\r\n};\r\nplan('CM', 'receivablesCreditMemos', req.cmFilter, cmTotal);\r\nplan('INV', 'receivablesInvoices', req.invFilter, invTotal);\r\nconst truncated = pages.length > MAX_PAGES;\r\nif (truncated) {\r\n  pages.length = MAX_PAGES;\r\n  pages[MAX_PAGES - 1].last = true;\r\n  pages[MAX_PAGES - 1].cut = true;\r\n}\r\n\r\nreturn {\r\n  pages: pages,\r\n  state: {\r\n    phase: 'CM',\r\n    createdFrom: req.createdFrom,\r\n    startNum: req.startNum,\r\n    cutNum: '',\r\n    planned: pages.length,\r\n    maxPages: MAX_PAGES,\r\n    truncated: truncated,\r\n    scanned: 0,\r\n    rows: { CM: 0, INV: 0 },\r\n    totals: { CM: cmTotal, INV: invTotal },\r\n    blank: 0,\r\n    cmSet: {},\r\n    run: { num: '', entries: [] },\r\n    dupCount: 0,\r\n    dupStored: 0,\r\n    dupMap: {},\r\n    pairs: {},\r\n    sameSource: 0,\r\n    sources: {}\r\n  }\r\n};\r\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "3"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 6556,
+            "y": 5108
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "3",
+          "code": "SET_INITIAL_AUDIT",
+          "type": "SET_FIELDS",
+          "metadata": {
+            "name": "Set Initial Audit State",
+            "description": "Stores the starting audit state."
+          },
+          "outcomes": {
+            "success": "4"
+          },
+          "inputs": [
+            {
+              "id": "3_audit",
+              "name": "audit",
+              "value": "{{$context.$nodes.INIT_AUDIT.$output.result.state}}"
+            }
+          ],
+          "diagram": {
+            "x": 7006,
+            "y": 5108
+          }
+        },
+        {
+          "id": "4",
+          "code": "READ_ALL_PAGES",
+          "type": "LOOP",
+          "metadata": {
+            "name": "Read All Pages",
+            "description": "Reads every planned page in order: credit memos, then invoices and debit memos.",
+            "loopType": "SEQUENTIAL",
+            "dataPipeline": {
+              "rootNode": "start_4",
+              "pipelineNodes": [
+                {
+                  "id": "start_4",
+                  "code": "START_4",
+                  "type": "START",
+                  "metadata": {
+                    "name": "Start",
+                    "description": "Start of loop body"
+                  },
+                  "outcomes": {
+                    "success": "5"
+                  },
+                  "inputs": [],
+                  "diagram": {
+                    "x": 7476,
+                    "y": 5151
+                  }
+                },
+                {
+                  "id": "5",
+                  "code": "FETCH_PAGE",
+                  "type": "BO_FUNCTION",
+                  "metadata": {
+                    "name": "Fetch Page",
+                    "description": "Fetches the next 500 transactions of the current collection, sorted by transaction number.",
+                    "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+                    "functionName": "GetTransactionPage",
+                    "errorNodeId": "9"
+                  },
+                  "outcomes": {
+                    "success": "6"
+                  },
+                  "inputs": [
+                    {
+                      "id": "5_resourceName",
+                      "name": "resourceName",
+                      "type": "string",
+                      "value": "{{$context.$nodes.READ_ALL_PAGES.$currentItem.resource}}"
+                    },
+                    {
+                      "id": "5_pOffset",
+                      "name": "pOffset",
+                      "type": "string",
+                      "value": "{{$context.$nodes.READ_ALL_PAGES.$currentItem.offset}}"
+                    },
+                    {
+                      "id": "5_pFilter",
+                      "name": "pFilter",
+                      "type": "string",
+                      "value": "{{$context.$nodes.READ_ALL_PAGES.$currentItem.filter}}"
+                    }
+                  ],
+                  "diagram": {
+                    "x": 7627,
+                    "y": 5115.5
+                  },
+                  "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"One page of Receivables transactions sorted by TransactionNumber.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source that numbered the transaction.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type, for example Claims Invoice.\"\n          },\n          \"TransactionDate\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction date.\"\n          },\n          \"BusinessUnit\": {\n            \"type\": \"string\",\n            \"description\": \"Business unit.\"\n          },\n          \"BillToCustomerName\": {\n            \"type\": \"string\",\n            \"description\": \"Bill-to customer name.\"\n          },\n          \"EnteredAmount\": {\n            \"type\": \"number\",\n            \"description\": \"Entered amount.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Rows in the filtered collection.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+                },
+                {
+                  "id": "6",
+                  "code": "SCAN_PAGE",
+                  "type": "CODE",
+                  "metadata": {
+                    "name": "Scan Page",
+                    "description": "Groups equal transaction numbers, records cross-source duplicates and per-source numbering ranges, and advances the read position.",
+                    "sourceCode": "// Scan one page of transactions into the running audit state.\r\n//\r\n// Rows arrive sorted by TransactionNumber, so a run of equal numbers is closed as soon as the\r\n// number changes. A closed run (plus any credit memos holding the same number) with two or more\r\n// entries is a duplicate group. The open run at the end of the page is carried in state.run.\r\n//\r\n// Each entry is a tab-joined string: source, type, class, id, business unit, customer, amount,\r\n// date. Detail is kept for the first DETAIL_LIMIT groups; counts are always exact.\r\nconst DETAIL_LIMIT = 500;\r\n\r\nconst st = $context.$variables.audit;\r\nconst page = $context.$nodes.READ_ALL_PAGES.$currentItem;\r\nconst pageOut = $context.$nodes.FETCH_PAGE && $context.$nodes.FETCH_PAGE.$output;\r\nconst items = pageOut && Array.isArray(pageOut.items) ? pageOut.items : [];\r\nconst cls = page.phase;\r\nst.phase = cls;\r\n\r\nconst cmSet = st.cmSet;\r\nconst dupMap = st.dupMap;\r\nconst pairs = st.pairs;\r\nconst sources = st.sources;\r\nlet run = st.run;\r\n\r\nconst clean = function (v) {\r\n  return v === null || v === undefined ? '' : String(v).replace(/\\t/g, ' ');\r\n};\r\n\r\nconst closeRun = function () {\r\n  if (!run.num) return;\r\n  let entries = run.entries;\r\n  if (cls === 'CM') {\r\n    cmSet[run.num] = entries;\r\n  } else if (cmSet[run.num]) {\r\n    entries = entries.concat(cmSet[run.num]);\r\n  }\r\n  if (entries.length < 2) return;\r\n  const seen = {};\r\n  const names = [];\r\n  for (let i = 0; i < entries.length; i++) {\r\n    const src = entries[i].split('\\t')[0];\r\n    if (!seen[src]) {\r\n      seen[src] = true;\r\n      names.push(src);\r\n    }\r\n  }\r\n  // A credit memo group that now also has invoices is un-counted, then counted again whole.\r\n  const prev = dupMap[run.num];\r\n  if (prev && prev.pair) {\r\n    pairs[prev.pair] -= 1;\r\n    st.dupCount -= 1;\r\n  } else if (prev) {\r\n    st.sameSource -= 1;\r\n  }\r\n  let key = '';\r\n  if (names.length > 1) {\r\n    names.sort();\r\n    key = names.join(' + ');\r\n    pairs[key] = (pairs[key] || 0) + 1;\r\n    st.dupCount += 1;\r\n  } else {\r\n    st.sameSource += 1;\r\n  }\r\n  const keep = prev ? prev.entries.length > 0 : st.dupStored < DETAIL_LIMIT;\r\n  if (!prev && keep) st.dupStored += 1;\r\n  dupMap[run.num] = { pair: key, entries: keep ? entries : [] };\r\n};\r\n\r\nfor (let i = 0; i < items.length; i++) {\r\n  const r = items[i];\r\n  const num = clean(r.TransactionNumber).trim();\r\n  if (!num) {\r\n    st.blank += 1;\r\n    continue;\r\n  }\r\n  const src = clean(r.TransactionSource) || '(no source)';\r\n  let s = sources[src];\r\n  if (!s) {\r\n    s = { count: 0, INV: 0, CM: 0, numeric: 0, min: -1, max: -1, minText: '', maxText: '', other: [] };\r\n    sources[src] = s;\r\n  }\r\n  s.count += 1;\r\n  s[cls] += 1;\r\n  if (/^\\d+$/.test(num)) {\r\n    const n = Number(num);\r\n    s.numeric += 1;\r\n    if (s.min < 0 || n < s.min) { s.min = n; s.minText = num; }\r\n    if (n > s.max) { s.max = n; s.maxText = num; }\r\n  } else if (s.other.length < 3 && s.other.indexOf(num) < 0) {\r\n    s.other.push(num);\r\n  }\r\n  const entry = [src, clean(r.TransactionType), cls, clean(r.CustomerTransactionId), clean(r.BusinessUnit),\r\n    clean(r.BillToCustomerName), clean(r.EnteredAmount), clean(r.TransactionDate)].join('\\t');\r\n  if (num !== run.num) {\r\n    closeRun();\r\n    run = { num: num, entries: [] };\r\n  }\r\n  run.entries.push(entry);\r\n}\r\n\r\nst.rows[cls] += items.length;\r\nst.scanned += 1;\r\n// The last page of a collection closes its open run, so credit memo runs are complete before\r\n// the invoice pages are checked against them.\r\nif (page.cut) {\r\n  // More rows with this number may follow on the next page, so its run is left for the next run.\r\n  st.cutNum = run.num;\r\n  run = { num: '', entries: [] };\r\n} else if (page.last) {\r\n  closeRun();\r\n  run = { num: '', entries: [] };\r\n}\r\nst.run = run;\r\nreturn st;\r\n",
+                    "returnType": "object"
+                  },
+                  "outcomes": {
+                    "success": "7"
+                  },
+                  "inputs": [],
+                  "diagram": {
+                    "x": 8077,
+                    "y": 5115.5
+                  },
+                  "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+                },
+                {
+                  "id": "7",
+                  "code": "SAVE_AUDIT",
+                  "type": "SET_FIELDS",
+                  "metadata": {
+                    "name": "Save Audit State",
+                    "description": "Persists the updated audit state for the next page."
+                  },
+                  "outcomes": {
+                    "success": "end_4"
+                  },
+                  "inputs": [
+                    {
+                      "id": "7_audit",
+                      "name": "audit",
+                      "value": "{{$context.$nodes.SCAN_PAGE.$output.result}}"
+                    }
+                  ],
+                  "diagram": {
+                    "x": 8527,
+                    "y": 5115.5
+                  }
+                },
+                {
+                  "id": "end_4",
+                  "code": "END_4",
+                  "type": "END",
+                  "metadata": {
+                    "name": "End",
+                    "description": "End of loop body"
+                  },
+                  "outcomes": {},
+                  "inputs": [],
+                  "diagram": {
+                    "x": 5000,
+                    "y": 6160
+                  }
+                }
+              ]
+            }
+          },
+          "outcomes": {
+            "success": "8"
+          },
+          "inputs": [
+            {
+              "id": "4_collection",
+              "name": "collection",
+              "type": "array",
+              "value": "{{$context.$nodes.INIT_AUDIT.$output.result.pages}}"
+            }
+          ],
+          "diagram": {
+            "x": 7456,
+            "y": 5000,
+            "width": 1391,
+            "height": 288
+          }
+        },
+        {
+          "id": "8",
+          "code": "BUILD_REPORT",
+          "type": "CODE",
+          "metadata": {
+            "name": "Build Report",
+            "description": "Assembles the duplicate audit report from the final scan state.",
+            "sourceCode": "// Assemble the audit report from the final scan state. Every figure is built here, not by a\r\n// model, so the counts in the report are exactly the counts the scan produced.\r\nconst SHOW_GROUPS = 25;\r\nconst st = $context.$variables.audit;\r\n\r\nconst fmt = function (n) {\r\n  const s = String(Math.round(n));\r\n  const neg = s.charAt(0) === '-';\r\n  const d = neg ? s.slice(1) : s;\r\n  let out = '';\r\n  for (let i = 0; i < d.length; i++) {\r\n    if (i > 0 && (d.length - i) % 3 === 0) out += ',';\r\n    out += d.charAt(i);\r\n  }\r\n  return (neg ? '-' : '') + out;\r\n};\r\nconst plural = function (n, one, many) {\r\n  return fmt(n) + ' ' + (n === 1 ? one : many);\r\n};\r\nconst clsName = function (c) {\r\n  return c === 'CM' ? 'credit memo' : 'invoice or debit memo';\r\n};\r\n\r\n// When the run was cut, only numbers below the cut number were read completely; groups at or\r\n// above it are left to the next run, which starts at the cut number. Counts come from the groups.\r\nconst cut = st.cutNum || '';\r\nconst cutInCm = st.truncated && st.phase === 'CM';\r\nconst inRange = function (num) {\r\n  return !cut || num < cut;\r\n};\r\nconst pairs = {};\r\nlet dupCount = 0;\r\nlet sameSource = 0;\r\nconst nums = [];\r\nconst allNums = Object.keys(st.dupMap);\r\nfor (let i = 0; i < allNums.length; i++) {\r\n  const num = allNums[i];\r\n  if (!inRange(num)) continue;\r\n  const g = st.dupMap[num];\r\n  if (g.pair) {\r\n    pairs[g.pair] = (pairs[g.pair] || 0) + 1;\r\n    dupCount += 1;\r\n  } else {\r\n    sameSource += 1;\r\n  }\r\n  if (g.entries.length) nums.push(num);\r\n}\r\n\r\nconst lines = [];\r\nlines.push('## Duplicate transaction number audit');\r\nlines.push('');\r\n\r\nconst scope = st.createdFrom\r\n  ? 'invoices and debit memos created on or after ' + st.createdFrom\r\n  : 'all invoices and debit memos';\r\nconst range = st.startNum ? ', transaction numbers from ' + st.startNum : '';\r\nlines.push('**Scope:** ' + plural(st.rows.INV, 'row', 'rows') + ' from ' + scope + ', and '\r\n  + plural(st.rows.CM, 'credit memo', 'credit memos') + range + '.');\r\nlines.push('');\r\n\r\n// A read is complete only if every planned page ran and every counted row arrived.\r\nconst rowsRead = st.rows.CM + st.rows.INV;\r\nconst rowsCounted = st.totals.CM + st.totals.INV;\r\nconst partial = st.truncated || st.scanned < st.planned || rowsRead < rowsCounted;\r\nconst next = 'Audit duplicate transaction numbers from number ' + cut + (st.createdFrom ? ' for invoices created since ' + st.createdFrom : '');\r\nif (st.truncated && cut && !cutInCm && st.scanned === st.planned) {\r\n  lines.push('**Partial run:** this run reached its ' + fmt(st.maxPages) + '-page limit. Results below are complete for transaction numbers '\r\n    + (st.startNum ? 'from ' + st.startNum + ' ' : '') + 'below ' + cut + '. To continue, run: *' + next + '*');\r\n  lines.push('');\r\n} else if (partial) {\r\n  lines.push('**Partial read:** ' + fmt(rowsRead) + ' of ' + fmt(rowsCounted)\r\n    + ' rows were read, so the counts below cover only part of Receivables. See Coverage.');\r\n  lines.push('');\r\n}\r\n\r\nif (dupCount === 0) {\r\n  lines.push('**Result:** no transaction number is used by more than one transaction source.');\r\n} else {\r\n  lines.push('**Result:** ' + plural(dupCount, 'transaction number is', 'transaction numbers are')\r\n    + ' used by more than one transaction source.');\r\n}\r\nif (sameSource > 0) {\r\n  lines.push('');\r\n  lines.push(plural(sameSource, 'number repeats', 'numbers repeat')\r\n    + ' within a single source (for example across business units); they are not counted as cross-source duplicates.');\r\n}\r\nlines.push('');\r\n\r\nconst pairKeys = Object.keys(pairs);\r\npairKeys.sort(function (a, b) { return pairs[b] - pairs[a] || (a < b ? -1 : 1); });\r\nif (pairKeys.length) {\r\n  lines.push('### Duplicates by source pair');\r\n  for (let i = 0; i < pairKeys.length; i++) {\r\n    lines.push('- ' + pairKeys[i] + ': ' + plural(pairs[pairKeys[i]], 'number', 'numbers'));\r\n  }\r\n  lines.push('');\r\n}\r\n\r\nconst names = Object.keys(st.sources);\r\nnames.sort(function (a, b) { return st.sources[b].count - st.sources[a].count || (a < b ? -1 : 1); });\r\nlines.push('### Numbering by source');\r\nfor (let i = 0; i < names.length; i++) {\r\n  const s = st.sources[names[i]];\r\n  let line = '- **' + names[i] + '**: ' + plural(s.count, 'transaction', 'transactions')\r\n    + ' (' + fmt(s.INV) + ' invoice or debit memo, ' + fmt(s.CM) + ' credit memo)';\r\n  if (s.numeric > 0) line += '; numeric range ' + s.minText + ' to ' + s.maxText;\r\n  if (s.count > s.numeric) {\r\n    line += '; ' + fmt(s.count - s.numeric) + ' non-numeric';\r\n    if (s.other.length) line += ' (e.g. ' + s.other.join(', ') + ')';\r\n  }\r\n  lines.push(line);\r\n}\r\nlines.push('');\r\n\r\nconst overlaps = [];\r\nfor (let i = 0; i < names.length; i++) {\r\n  for (let j = i + 1; j < names.length; j++) {\r\n    const a = st.sources[names[i]];\r\n    const b = st.sources[names[j]];\r\n    if (a.numeric > 0 && b.numeric > 0 && a.min <= b.max && b.min <= a.max) {\r\n      overlaps.push('- ' + names[i] + ' (' + a.minText + ' to ' + a.maxText + ') overlaps '\r\n        + names[j] + ' (' + b.minText + ' to ' + b.maxText + ')');\r\n    }\r\n  }\r\n}\r\nlines.push('### Numeric ranges that overlap');\r\nif (overlaps.length) {\r\n  lines.push('Each pair below issues numbers in a shared range, so further collisions are expected while both stay numeric.');\r\n  for (let i = 0; i < overlaps.length; i++) lines.push(overlaps[i]);\r\n} else {\r\n  lines.push('No two sources issue numbers in overlapping numeric ranges.');\r\n}\r\nlines.push('');\r\n\r\nnums.sort(function (a, b) {\r\n  const pa = st.dupMap[a].pair ? 0 : 1;\r\n  const pb = st.dupMap[b].pair ? 0 : 1;\r\n  return pa - pb || (a < b ? -1 : a > b ? 1 : 0);\r\n});\r\nconst totalGroups = dupCount + sameSource;\r\nif (nums.length) {\r\n  const shown = Math.min(SHOW_GROUPS, nums.length);\r\n  lines.push('### Duplicate numbers (first ' + fmt(shown) + ' of ' + fmt(totalGroups) + ')');\r\n  for (let i = 0; i < shown; i++) {\r\n    const g = st.dupMap[nums[i]];\r\n    lines.push('- **' + nums[i] + '**' + (g.pair ? '' : ' (same source)'));\r\n    for (let k = 0; k < g.entries.length; k++) {\r\n      const e = g.entries[k].split('\\t');\r\n      lines.push('    - ' + e[0] + ': ' + e[1] + ' (' + clsName(e[2]) + '), id ' + e[3] + ', ' + e[4]\r\n        + ', ' + (e[5] || 'no customer') + ', amount ' + e[6] + ', dated ' + e[7]);\r\n    }\r\n  }\r\n  lines.push('');\r\n}\r\n\r\nlines.push('### Coverage');\r\nlines.push('- Read ' + fmt(st.rows.INV) + ' of ' + fmt(st.totals.INV) + ' invoice and debit memo rows and '\r\n  + fmt(st.rows.CM) + ' of ' + fmt(st.totals.CM) + ' credit memo rows in ' + fmt(st.scanned) + ' of '\r\n  + plural(st.planned, 'planned page', 'planned pages') + '.');\r\nif (cutInCm) {\r\n  lines.push('- The credit memos alone exceed one run of ' + fmt(st.maxPages)\r\n    + ' pages, so invoices were not checked. Run in number ranges, starting with: *' + next + '*');\r\n} else if (st.truncated && cut) {\r\n  lines.push('- Capped at ' + fmt(st.maxPages) + ' pages; transaction numbers ' + cut\r\n    + ' and above are left for the next run. Numbering by source includes every row read.');\r\n} else if (st.scanned < st.planned) {\r\n  lines.push('- The page loop stopped before all planned pages were read.');\r\n}\r\nif (rowsRead > rowsCounted) {\r\n  lines.push('- ' + plural(rowsRead - rowsCounted, 'more row was', 'more rows were')\r\n    + ' read than counted; transactions were created during the audit.');\r\n} else if (!st.truncated && st.scanned === st.planned && rowsRead < rowsCounted) {\r\n  lines.push('- ' + plural(rowsCounted - rowsRead, 'counted row was', 'counted rows were')\r\n    + ' not returned; transactions changed during the audit.');\r\n}\r\nif (st.blank > 0) lines.push('- ' + plural(st.blank, 'row has', 'rows have') + ' no transaction number and were skipped.');\r\nif (nums.length < totalGroups) {\r\n  lines.push('- Detail is kept for the first ' + fmt(nums.length) + ' groups; the counts include all '\r\n    + fmt(totalGroups) + '.');\r\n}\r\nlines.push('- Read-only: this audit changes nothing in Receivables.');\r\n\r\nreturn {\r\n  text: lines.join('\\n'),\r\n  dupCount: dupCount,\r\n  sameSource: sameSource,\r\n  cutNum: cut,\r\n  rowsRead: rowsRead,\r\n  partial: partial\r\n};\r\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "10"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 8997,
+            "y": 5108
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "10",
+          "code": "RETURN_REPORT",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Report",
+            "description": "Returns the audit report."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "10_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.BUILD_REPORT.$output.result.text}}"
+            }
+          ],
+          "diagram": {
+            "x": 9447,
+            "y": 5108
+          }
+        },
+        {
+          "id": "9",
+          "code": "RETURN_FETCH_FAILURE",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Fetch Failure",
+            "description": "Returned when a page of Receivables transactions cannot be read."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "9_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "I could not read Receivables transactions, so the duplicate audit did not run. Check that your user can view Receivables invoices and credit memos, then try again. Nothing was changed."
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 5388
+          }
+        },
+        {
+          "id": "end",
+          "code": "END",
+          "type": "END",
+          "metadata": {
+            "name": "End",
+            "description": "End of data pipeline"
+          },
+          "outcomes": {},
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 6640
+          }
+        }
+      ],
+      "rootNode": "start",
+      "variables": [
+        {
+          "id": "var_audit",
+          "name": "audit",
+          "type": "object",
+          "scope": "JOB",
+          "typeSpecification": "{\"type\":\"object\",\"properties\":{\"phase\":{\"type\":\"string\"},\"createdFrom\":{\"type\":\"string\"},\"planned\":{\"type\":\"number\"},\"maxPages\":{\"type\":\"number\"},\"truncated\":{\"type\":\"boolean\"},\"scanned\":{\"type\":\"number\"},\"rows\":{\"type\":\"object\"},\"totals\":{\"type\":\"object\"},\"blank\":{\"type\":\"number\"},\"cmSet\":{\"type\":\"object\"},\"run\":{\"type\":\"object\"},\"dupCount\":{\"type\":\"number\"},\"dupStored\":{\"type\":\"number\"},\"dupMap\":{\"type\":\"object\"},\"pairs\":{\"type\":\"object\"},\"sameSource\":{\"type\":\"number\"},\"sources\":{\"type\":\"object\"}},\"required\":[\"phase\",\"planned\",\"scanned\",\"rows\",\"totals\"]}"
+        }
+      ],
+      "errorHandlers": []
+    },
+    "modelConfiguration": null,
+    "humanApprovalFlag": false,
+    "waitFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "answerInUserLanguage": false,
+    "userLanguagePrompt": "",
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "diagram": {
+      "orientation": "horizontal",
+      "commentNodes": []
+    },
+    "defaultModelConfiguration": "ORA_MODEL_CONFIG_PREMIUM_OPEN_AI_GPT_4_1_MINI"
+  },
+  "status": "DRAFT",
+  "version": 88971158,
+  "family": "FIN",
+  "product": "RECEIVABLES",
+  "ownerName": null,
+  "customFlag": false,
+  "seededFlag": false,
+  "isTemplate": false,
+  "hiddenFlag": false,
+  "useCaseId": "NA",
+  "accessModifier": "public",
+  "architecture": "data_pipeline",
+  "aiAppsCompatibleFlag": false,
+  "firstStarterQuestion": "Audit transaction numbers used by more than one transaction source",
+  "secondStarterQuestion": "Audit duplicate transaction numbers for invoices created since 2026-01-01",
+  "followupEnabledFlag": false,
+  "header": {
+    "ETag": "\"3\""
+  }
+}

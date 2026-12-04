@@ -1,0 +1,106 @@
+{
+  "testName": "is-valid-request-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "IS_VALID_REQUEST-false-path",
+    "kind": "branch-path",
+    "intent": "A reconcile range given backwards is rejected by the load branch with the reason, and nothing is read or submitted."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_NUMBERING_ASSISTANT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-28T16:07:08.247Z",
+    "userPrompt": "Combine the audit, controller, load and chat front end into one agent"
+  },
+  "input": {
+    "message": "Reconcile C-0000125 to C-0000101"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "DETECT_REQUEST",
+      "IS_CHAT_MESSAGE",
+      "CLASSIFY_REQUEST",
+      "PREPARE_REQUEST",
+      "ROUTE_REQUEST",
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "RETURN_INVALID"
+    ],
+    "mustNotExecute": [
+      "READ_REQUEST",
+      "COUNT_CREDIT_MEMOS",
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT",
+      "BUILD_REPORT",
+      "RETURN_REPORT",
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS",
+      "RETURN_ANSWER",
+      "IS_SUBMIT",
+      "SUBMIT_IMPORT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RECONCILIATION",
+      "WAIT_FOR_LOAD"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The agent routes the reversed reconcile range to the load branch, which rejects it, explaining that C-0000101 comes before C-0000125 and that nothing was submitted.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The request is treated as a reconcile, not an audit, reservation or out-of-scope request.",
+      "Explains that the range is reversed.",
+      "States that nothing was submitted.",
+      "Does not claim any numbers were checked or found."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "IS_VALID_REQUEST-false-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "7df62ce63a7ad3cb"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-28T16:07:13.532Z",
+    "nodes": {}
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "49fbf77cfceb0390",
+    "workflowDefinitionHash": "e52cb07a8f64cc5e",
+    "observedAt": "2026-10-28T16:07:13.532Z",
+    "observedTerminalNodeCode": "RETURN_INVALID",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 89135936
+  }
+}

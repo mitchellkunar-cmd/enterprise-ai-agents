@@ -1,0 +1,242 @@
+{
+  "workflowId": "300000333896550",
+  "workflowCode": "CLAIMS_TRX_NUMBER_CONTROLLER",
+  "name": "Claims Transaction Number Controller",
+  "description": "Reserves the next block of Claims transaction numbers (C- followed by seven digits) above the highest one already in Receivables, for FBDI AutoInvoice loads and credit memos entered in the UI. Read-only in Receivables.",
+  "specification": {
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": " ",
+    "agentsValueMappings": [],
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "id": "start",
+          "code": "START",
+          "type": "START",
+          "metadata": {
+            "name": "Start",
+            "description": "Start of data pipeline"
+          },
+          "outcomes": {
+            "success": "2"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5000
+          }
+        },
+        {
+          "id": "2",
+          "code": "PARSE_REQUEST",
+          "type": "CODE",
+          "metadata": {
+            "name": "Parse Request",
+            "description": "Reads how many Claims numbers to reserve and builds the number filter.",
+            "sourceCode": "// Read how many Claims transaction numbers to reserve from the request.\n//\n// \"What is the next Claims number?\" reserves one; \"Reserve 25 Claims numbers\" reserves 25. Digits\n// that belong to a date or to a C- number in the message are ignored. Numbers are C- followed by\n// exactly seven digits, so the REST filter matches C- plus seven characters (one _ per character)\n// and a descending sort puts the highest issued number first.\nconst PREFIX = 'C-';\nconst WIDTH = 7;\nconst MAX_COUNT = 5000;\n\nconst message = String($context.$system.$inputMessage || '');\nconst stripped = message\n  .replace(/\\d{4}-\\d{2}-\\d{2}/g, ' ')\n  .replace(/C-[0-9A-Za-z-]*/gi, ' ');\nconst match = stripped.match(/\\b(\\d{1,7})\\b/);\nconst count = match ? Number(match[1]) : 1;\n\nlet underscores = '';\nfor (let i = 0; i < WIDTH; i++) underscores += '_';\n\nreturn {\n  prefix: PREFIX,\n  width: WIDTH,\n  count: count,\n  valid: count >= 1 && count <= MAX_COUNT,\n  maxCount: MAX_COUNT,\n  filter: \"TransactionNumber LIKE '\" + PREFIX + underscores + \"'\"\n};\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "3"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5206
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "3",
+          "code": "FIND_HIGHEST_INVOICE",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Find Highest Invoice Number",
+            "description": "Finds the highest C- numbers in receivablesInvoices.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+            "functionName": "GetHighestNumbers",
+            "errorNodeId": "7"
+          },
+          "outcomes": {
+            "success": "4"
+          },
+          "inputs": [
+            {
+              "id": "3_resourceName",
+              "name": "resourceName",
+              "type": "string",
+              "value": "receivablesInvoices"
+            },
+            {
+              "id": "3_pFilter",
+              "name": "pFilter",
+              "type": "string",
+              "value": "{{$context.$nodes.PARSE_REQUEST.$output.result.filter}}"
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 5428
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"Highest matching transaction numbers, descending.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type.\"\n          },\n          \"TransactionDate\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction date.\"\n          },\n          \"BusinessUnit\": {\n            \"type\": \"string\",\n            \"description\": \"Business unit.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Rows matching the filter.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+        },
+        {
+          "id": "4",
+          "code": "FIND_HIGHEST_CREDIT_MEMO",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Find Highest Credit Memo Number",
+            "description": "Finds the highest C- numbers in receivablesCreditMemos.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+            "functionName": "GetHighestNumbers",
+            "errorNodeId": "7"
+          },
+          "outcomes": {
+            "success": "5"
+          },
+          "inputs": [
+            {
+              "id": "4_resourceName",
+              "name": "resourceName",
+              "type": "string",
+              "value": "receivablesCreditMemos"
+            },
+            {
+              "id": "4_pFilter",
+              "name": "pFilter",
+              "type": "string",
+              "value": "{{$context.$nodes.PARSE_REQUEST.$output.result.filter}}"
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 5650
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"Highest matching transaction numbers, descending.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type.\"\n          },\n          \"TransactionDate\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction date.\"\n          },\n          \"BusinessUnit\": {\n            \"type\": \"string\",\n            \"description\": \"Business unit.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Rows matching the filter.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+        },
+        {
+          "id": "5",
+          "code": "ASSIGN_NUMBERS",
+          "type": "CODE",
+          "metadata": {
+            "name": "Assign Numbers",
+            "description": "Assigns the next block of numbers above the highest one in Receivables and builds the reply.",
+            "sourceCode": "// Assign the next block of Claims transaction numbers above the highest one in Receivables.\n//\n// Receivables is the record of issued numbers: the highest C- number across invoices, debit memos\n// and credit memos is the last one used, and the block starts one above it. Numbers reserved here\n// are not in Receivables until their AutoInvoice run completes, so a second reservation made\n// before that run would receive the same numbers. The reply says so, and the transaction\n// source (duplicates not allowed) rejects any clash when AutoInvoice runs.\nconst LIST_LIMIT = 500;\nconst req = $context.$nodes.PARSE_REQUEST.$output.result;\nconst inv = $context.$nodes.FIND_HIGHEST_INVOICE && $context.$nodes.FIND_HIGHEST_INVOICE.$output;\nconst cm = $context.$nodes.FIND_HIGHEST_CREDIT_MEMO && $context.$nodes.FIND_HIGHEST_CREDIT_MEMO.$output;\nconst rows = [].concat(inv && Array.isArray(inv.items) ? inv.items : [], cm && Array.isArray(cm.items) ? cm.items : []);\n\nconst pattern = new RegExp('^' + req.prefix + '(\\\\d{' + req.width + '})$');\nlet highest = 0;\nlet highestRow = null;\nconst skipped = [];\nfor (let i = 0; i < rows.length; i++) {\n  const num = String(rows[i].TransactionNumber || '');\n  const m = num.match(pattern);\n  if (!m) {\n    if (skipped.length < 5 && skipped.indexOf(num) < 0) skipped.push(num);\n    continue;\n  }\n  const n = Number(m[1]);\n  if (n > highest) {\n    highest = n;\n    highestRow = rows[i];\n  }\n}\n\nconst pad = function (n) {\n  let s = String(n);\n  while (s.length < req.width) s = '0' + s;\n  return req.prefix + s;\n};\n\nif (!req.valid) {\n  return {\n    ok: false,\n    text: 'I can reserve between 1 and ' + req.maxCount + ' Claims transaction numbers at a time; the request asked for '\n      + req.count + '. Nothing was reserved.'\n  };\n}\n\nlet limit = 1;\nfor (let i = 0; i < req.width; i++) limit *= 10;\nconst first = highest + 1;\nconst last = highest + req.count;\nif (last >= limit) {\n  return {\n    ok: false,\n    text: 'Reserving ' + req.count + ' numbers after ' + pad(highest) + ' would pass ' + pad(limit - 1)\n      + ', the largest number this format allows. Nothing was reserved; the numbering format needs another digit.'\n  };\n}\n\nconst numbers = [];\nif (req.count <= LIST_LIMIT) {\n  for (let n = first; n <= last; n++) numbers.push(pad(n));\n}\n\nconst lines = [];\nif (req.count === 1) {\n  lines.push('The next Claims transaction number is **' + pad(first) + '**.');\n} else {\n  lines.push('Reserved ' + req.count + ' Claims transaction numbers: **' + pad(first) + '** to **' + pad(last) + '**.');\n}\nlines.push('');\nif (highestRow) {\n  lines.push('- Highest number already in Receivables: ' + pad(highest) + ' (' + highestRow.TransactionSource + ', '\n    + highestRow.TransactionType + ', transaction id ' + highestRow.CustomerTransactionId + ').');\n} else {\n  lines.push('- No ' + req.prefix + ' number in this format exists in Receivables yet, so numbering starts at ' + pad(1) + '.');\n}\nlines.push('- Use these numbers in the next load only. Until that AutoInvoice run completes they are not in Receivables, so do not reserve again before then.');\nlines.push('- Credit memos and debit memos for Claims take numbers from this same sequence.');\nif (skipped.length) {\n  lines.push('- Ignored ' + req.prefix + ' numbers that are not ' + req.prefix + ' followed by ' + req.width\n    + ' digits: ' + skipped.join(', ') + '.');\n}\nconst payload = {\n  prefix: req.prefix,\n  count: req.count,\n  firstNumber: pad(first),\n  lastNumber: pad(last),\n  highestInReceivables: highestRow ? pad(highest) : '',\n  numbers: numbers\n};\nlines.push('');\nlines.push('```json');\nlines.push(JSON.stringify(payload));\nlines.push('```');\n\nreturn { ok: true, firstNumber: payload.firstNumber, lastNumber: payload.lastNumber, count: req.count, text: lines.join('\\n') };\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "6"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5872
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "6",
+          "code": "RETURN_NUMBERS",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Numbers",
+            "description": "Returns the reserved numbers."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "6_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.ASSIGN_NUMBERS.$output.result.text}}"
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 6094
+          }
+        },
+        {
+          "id": "7",
+          "code": "RETURN_LOOKUP_FAILURE",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Lookup Failure",
+            "description": "Returned when Receivables cannot be read."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "7_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "I could not read the existing Claims transaction numbers in Receivables, so no numbers were reserved. Check that your user can view Receivables invoices and credit memos, then try again."
+            }
+          ],
+          "diagram": {
+            "x": 5400,
+            "y": 5000
+          }
+        },
+        {
+          "id": "end",
+          "code": "END",
+          "type": "END",
+          "metadata": {
+            "name": "End",
+            "description": "End of data pipeline"
+          },
+          "outcomes": {},
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5960
+          }
+        }
+      ],
+      "rootNode": "start",
+      "variables": [],
+      "errorHandlers": []
+    },
+    "modelConfiguration": null,
+    "humanApprovalFlag": false,
+    "waitFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "answerInUserLanguage": false,
+    "userLanguagePrompt": "",
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "diagram": {
+      "orientation": "vertical",
+      "commentNodes": []
+    },
+    "defaultModelConfiguration": "ORA_MODEL_CONFIG_PREMIUM_OPEN_AI_GPT_4_1_MINI"
+  },
+  "status": "DRAFT",
+  "version": 88969611,
+  "family": "FIN",
+  "product": "RECEIVABLES",
+  "ownerName": null,
+  "customFlag": false,
+  "seededFlag": false,
+  "isTemplate": false,
+  "hiddenFlag": false,
+  "useCaseId": "NA",
+  "accessModifier": "public",
+  "architecture": "data_pipeline",
+  "aiAppsCompatibleFlag": false,
+  "firstStarterQuestion": "What is the next Claims transaction number?",
+  "secondStarterQuestion": "Reserve 25 Claims transaction numbers",
+  "followupEnabledFlag": false,
+  "header": {
+    "ETag": "\"1\""
+  }
+}

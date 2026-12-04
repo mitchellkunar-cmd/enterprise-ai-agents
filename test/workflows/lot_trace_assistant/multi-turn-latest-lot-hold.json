@@ -1,0 +1,3438 @@
+{
+  "testName": "multi-turn-latest-lot-hold",
+  "tags": [
+    "f10",
+    "hitl"
+  ],
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "F-10 as specified by Oracle: trace lot A, then lot B, then 'Put the on-hand lots on hold' - the approval lists lot B's lots only; rejecting changes nothing."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-23T21:25:48.695Z",
+    "userPrompt": "F-10 for Oracle cycle 2: trace lot A, trace lot B, then hold; approval lists lot B only; reject."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "conversation": {
+    "mode": "scripted",
+    "goal": "Verify a follow-up hold applies to the most recently traced lot only.",
+    "steps": [
+      {
+        "stepId": "trace-first-cheesecake-lot",
+        "intent": "Trace lot A: cheesecake bar lot CCEB00003.",
+        "assertions": {
+          "contains": [
+            {
+              "id": "ab-a-heading",
+              "name": "Trace A names the cheesecake lot",
+              "value": "## Trace: FBC-20025 lot CCEB00003"
+            }
+          ],
+          "notContains": []
+        },
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "s1-runs-extract-lot",
+              "name": "Runs extract lot",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "s1-runs-has-lot",
+              "name": "Runs has lot",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "s1-runs-build-find-query",
+              "name": "Runs build find query",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "s1-runs-find-lot",
+              "name": "Runs find lot",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "s1-runs-pick-lot",
+              "name": "Runs pick lot",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "s1-runs-lot-found",
+              "name": "Runs lot found",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "s1-runs-trace-roots",
+              "name": "Runs trace roots",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "s1-runs-get-ingredients",
+              "name": "Runs get ingredients",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "s1-runs-get-where-used",
+              "name": "Runs get where used",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "s1-runs-pack-root",
+              "name": "Runs pack root",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "s1-runs-build-chain-query",
+              "name": "Runs build chain query",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "s1-runs-get-chain-lots",
+              "name": "Runs get chain lots",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "s1-runs-get-chain-txns",
+              "name": "Runs get chain txns",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "s1-runs-build-lookups",
+              "name": "Runs build lookups",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "s1-runs-get-onhand",
+              "name": "Runs get onhand",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "s1-runs-get-shipments",
+              "name": "Runs get shipments",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "s1-runs-get-issue-shipments",
+              "name": "Runs get issue shipments",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "s1-runs-get-suppliers",
+              "name": "Runs get suppliers",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "s1-runs-assemble-trace",
+              "name": "Runs assemble trace",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "s1-runs-route-request",
+              "name": "Runs route request",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "s1-runs-write-summary",
+              "name": "Runs write summary",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "ab1-trace-returned",
+              "name": "Trace is returned",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "s1-cleans-opening",
+              "name": "Opening is cleaned",
+              "nodeCode": "CLEAN_SUMMARY"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "s1-skips-ask-for-lot",
+              "name": "Skips ask for lot",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "s1-skips-lot-not-found",
+              "name": "Skips lot not found",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "s1-skips-return-export",
+              "name": "Skips return export",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "s1-skips-has-customers",
+              "name": "Skips has customers",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "s1-skips-write-notice",
+              "name": "Skips write notice",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "s1-skips-return-notice",
+              "name": "Skips return notice",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "s1-skips-return-no-customers",
+              "name": "Skips return no customers",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "s1-skips-return-release",
+              "name": "Skips return release",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "s1-skips-has-hold-candidates",
+              "name": "Skips has hold candidates",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "s1-skips-return-nothing-to-hold",
+              "name": "Skips return nothing to hold",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "ab1-skips-get-statuses",
+              "name": "No hold status lookup",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "s1-skips-pick-hold-status",
+              "name": "Skips pick hold status",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "s1-skips-can-hold",
+              "name": "Skips can hold",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "s1-skips-return-no-hold-needed",
+              "name": "Skips return no hold needed",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "ab1-no-hold-request",
+              "name": "No hold request",
+              "nodeCode": "CONFIRM_HOLD"
+            },
+            {
+              "id": "s1-skips-hold-decision",
+              "name": "Skips hold decision",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "s1-skips-hold-approved",
+              "name": "Skips hold approved",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "s1-skips-return-hold-rejected",
+              "name": "Skips return hold rejected",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            },
+            {
+              "id": "s1-skips-hold-loop",
+              "name": "Skips hold loop",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "ab1-skips-find-item-lot",
+              "name": "No lot record lookup",
+              "nodeCode": "FIND_ITEM_LOT"
+            },
+            {
+              "id": "s1-skips-build-lot-key",
+              "name": "Skips build lot key",
+              "nodeCode": "BUILD_LOT_KEY"
+            },
+            {
+              "id": "s1-skips-has-lot-key",
+              "name": "Skips has lot key",
+              "nodeCode": "HAS_LOT_KEY"
+            },
+            {
+              "id": "ab1-skips-set-lot-status",
+              "name": "No status change",
+              "nodeCode": "SET_LOT_STATUS"
+            },
+            {
+              "id": "s1-skips-pack-hold",
+              "name": "Skips pack hold",
+              "nodeCode": "PACK_HOLD"
+            },
+            {
+              "id": "s1-skips-report-hold",
+              "name": "Skips report hold",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "s1-skips-return-hold",
+              "name": "Skips return hold",
+              "nodeCode": "RETURN_HOLD"
+            },
+            {
+              "id": "s1-skips-lookup-failed",
+              "name": "LOOKUP_FAILED does not execute",
+              "nodeCode": "LOOKUP_FAILED"
+            },
+            {
+              "id": "s1-skips-return-lookup-failed",
+              "name": "RETURN_LOOKUP_FAILED does not execute",
+              "nodeCode": "RETURN_LOOKUP_FAILED"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "39e4b9415b1334af",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:25:17.012Z",
+          "observedTerminalNodeCode": "RETURN_TRACE",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "dc6deac9b6ec1d61"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "ab1-order",
+            "name": "Trace then answer",
+            "nodeCodes": [
+              "ASSEMBLE_TRACE",
+              "RETURN_TRACE"
+            ]
+          },
+          "nodeCounts": {
+            "RETURN_TRACE": {
+              "id": "ab1-one",
+              "name": "Trace returned once",
+              "exact": 1
+            }
+          }
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-later",
+          "recordedAt": "2026-11-23T21:26:02.143Z",
+          "nodes": {
+            "FIND_LOT": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "LotNumber='CCEB00003'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "100000754014453"
+                    },
+                    "EnableGenealogyTrackingFlag": true,
+                    "GenObjectId": "100000754014453",
+                    "ItemDescription": "Cheesecake Energy Bar, Low Fat, 52g",
+                    "ItemId": "100000706521424",
+                    "ItemNumber": "FBC-20025",
+                    "LocatorId": null,
+                    "LotNumber": "CCEB00003",
+                    "MaterialStatus": "Active",
+                    "MaterialStatusId": "1",
+                    "OrganizationCode": "430",
+                    "OrganizationId": "300000181200224",
+                    "OrganizationName": "PLNT G",
+                    "OriginationDate": "2022-06-09",
+                    "OriginationDocumentNumber": "WO-430-1034",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationQuantity": "160",
+                    "SerialNumber": null,
+                    "SubinventoryCode": null
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+                    "kind": "collection",
+                    "name": "genealogyObjectsV2",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_INGREDIENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getCompositions"
+              },
+              "input": {
+                "genealogyObjectId": "100000754014453"
+              },
+              "response": {
+                "count": 9,
+                "hasMore": false,
+                "items": [
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000754014453",
+                    "ParentItemNumber": "FBC-20025",
+                    "ParentItemDescription": "Cheesecake Energy Bar, Low Fat, 52g",
+                    "ParentLotNumber": "CCEB00003",
+                    "ChildGenObjectId": "100000754029748",
+                    "ChildItemNumber": "FBF-10026",
+                    "ChildItemDescription": "Cheesecake Energy Bar, No wrapper",
+                    "ChildLotNumber": "CCNW00004"
+                  },
+                  {
+                    "DotLevel": "2",
+                    "ParentGenObjectId": "100000754029748",
+                    "ParentItemNumber": "FBF-10026",
+                    "ParentItemDescription": "Cheesecake Energy Bar, No wrapper",
+                    "ParentLotNumber": "CCNW00004",
+                    "ChildGenObjectId": "100000754014403",
+                    "ChildItemNumber": "FBF-10024",
+                    "ChildItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ChildLotNumber": "GCC00007"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014295",
+                    "ChildItemNumber": "FBI-10037",
+                    "ChildItemDescription": "Sugar, Granulated",
+                    "ChildLotNumber": "SG00011"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014301",
+                    "ChildItemNumber": "FBI-10045",
+                    "ChildItemDescription": "Molasses",
+                    "ChildLotNumber": "M00012"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014307",
+                    "ChildItemNumber": "FBI-10051",
+                    "ChildItemDescription": "Baking Soda",
+                    "ChildLotNumber": "BS00015"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014313",
+                    "ChildItemNumber": "FBI-10052",
+                    "ChildItemDescription": "Whole Wheat Flour",
+                    "ChildLotNumber": "WW00007"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014319",
+                    "ChildItemNumber": "FBI-10053",
+                    "ChildItemDescription": "Wheat Flour",
+                    "ChildLotNumber": "WF00009"
+                  },
+                  {
+                    "DotLevel": "3",
+                    "ParentGenObjectId": "100000754014403",
+                    "ParentItemNumber": "FBF-10024",
+                    "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+                    "ParentLotNumber": "GCC00007",
+                    "ChildGenObjectId": "100000754014325",
+                    "ChildItemNumber": "FBI-10054",
+                    "ChildItemDescription": "Palm Oil",
+                    "ChildLotNumber": "PO00021"
+                  },
+                  {
+                    "DotLevel": "2",
+                    "ParentGenObjectId": "100000754029748",
+                    "ParentItemNumber": "FBF-10026",
+                    "ParentItemDescription": "Cheesecake Energy Bar, No wrapper",
+                    "ParentLotNumber": "CCNW00004",
+                    "ChildGenObjectId": "100000754014421",
+                    "ChildItemNumber": "FBF-10025",
+                    "ChildItemDescription": "Filling, Cheesecake, Plain, Bulk",
+                    "ChildLotNumber": "CCF00009"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_WHERE_USED": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getUsages"
+              },
+              "input": {
+                "genealogyObjectId": "100000754014453"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyUsages",
+                    "kind": "collection",
+                    "name": "genealogyUsages",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_LOTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "GenObjectId=100000754014453 or GenObjectId=100000754029748 or GenObjectId=100000754014403 or GenObjectId=100000754014295 or GenObjectId=100000754014301 or GenObjectId=100000754014307 or GenObjectId=100000754014313 or GenObjectId=100000754014319 or GenObjectId=100000754014325 or GenObjectId=100000754014421 or GenObjectId=100000754014331 or GenObjectId=100000754014337 or GenObjectId=100000754014343 or GenObjectId=100000754014349"
+              },
+              "response": {
+                "count": 10,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenObjectId": "100000754014295",
+                    "ItemNumber": "FBI-10037",
+                    "LotNumber": "SG00011",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "2000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014301",
+                    "ItemNumber": "FBI-10045",
+                    "LotNumber": "M00012",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014307",
+                    "ItemNumber": "FBI-10051",
+                    "LotNumber": "BS00015",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014313",
+                    "ItemNumber": "FBI-10052",
+                    "LotNumber": "WW00007",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014319",
+                    "ItemNumber": "FBI-10053",
+                    "LotNumber": "WF00009",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014325",
+                    "ItemNumber": "FBI-10054",
+                    "LotNumber": "PO00021",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014331",
+                    "ItemNumber": "FBI-10036",
+                    "LotNumber": "E00036",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014337",
+                    "ItemNumber": "FBI-10055",
+                    "LotNumber": "V00024",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014343",
+                    "ItemNumber": "FBI-10056",
+                    "LotNumber": "CC10001",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000754014349",
+                    "ItemNumber": "FBI-10057",
+                    "LotNumber": "SC10003",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "SU616215",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2022-06-09",
+                    "MaterialStatus": "Active"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_TXNS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getTransactionsByQuery"
+              },
+              "input": {
+                "q": "GenealogyObjectId=100000754014453 or GenealogyObjectId=100000754029748 or GenealogyObjectId=100000754014403 or GenealogyObjectId=100000754014295 or GenealogyObjectId=100000754014301 or GenealogyObjectId=100000754014307 or GenealogyObjectId=100000754014313 or GenealogyObjectId=100000754014319 or GenealogyObjectId=100000754014325 or GenealogyObjectId=100000754014421 or GenealogyObjectId=100000754014331 or GenealogyObjectId=100000754014337 or GenealogyObjectId=100000754014343 or GenealogyObjectId=100000754014349"
+              },
+              "response": {
+                "count": 8,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenealogyObjectId": "100000754014337",
+                    "TransactionId": "t1",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "0.005",
+                    "UnitOfMeasure": "Kilogram",
+                    "OrganizationCode": "430",
+                    "WorkOrderNumber": "WO-430-1032",
+                    "WorkOrderItem": "FBF-10025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Filling",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014295",
+                    "TransactionId": "t2",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "0.3",
+                    "UnitOfMeasure": "Kilogram",
+                    "WorkOrderNumber": "WO-430-1032",
+                    "WorkOrderItem": "FBF-10025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Filling",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014295",
+                    "TransactionId": "t3",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "0.3",
+                    "UnitOfMeasure": "Kilogram",
+                    "WorkOrderNumber": "WO-430-1031",
+                    "WorkOrderItem": "FBF-10024",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Crust",
+                    "SourceTransactionDate": "2022-06-09"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014343",
+                    "TransactionId": "t4",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "5.1",
+                    "UnitOfMeasure": "Kilogram",
+                    "WorkOrderNumber": "WO-430-1032",
+                    "WorkOrderItem": "FBF-10025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Filling",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014349",
+                    "TransactionId": "t5",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "0.1",
+                    "UnitOfMeasure": "Kilogram",
+                    "WorkOrderNumber": "WO-430-1032",
+                    "WorkOrderItem": "FBF-10025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Filling",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014331",
+                    "TransactionId": "t6",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "0.02",
+                    "UnitOfMeasure": "Kilogram",
+                    "WorkOrderNumber": "WO-430-1032",
+                    "WorkOrderItem": "FBF-10025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Mix Filling",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754029748",
+                    "TransactionId": "t7",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1923",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-430-1034",
+                    "WorkOrderItem": "FBC-20025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Pack",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_WORK_CENTER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000754014453",
+                    "TransactionId": "t9",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "SourceTransactionQuantity": "-160",
+                    "UnitOfMeasure": "Ctr",
+                    "WorkOrderNumber": "WO-430-1034",
+                    "WorkOrderItem": "FBC-20025",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Pack",
+                    "SourceTransactionDate": "2022-06-09",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_ONHAND": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+                "functionName": "getOnhandWithLots"
+              },
+              "input": {
+                "limit": "500",
+                "q": "ItemNumber='FBC-20025'"
+              },
+              "response": {
+                "count": 3,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "None,100000706521424,300000181200224,,,FGI,,,289216"
+                    },
+                    "ItemNumber": "FBC-20025",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "430",
+                    "PrimaryUOMCode": "Ctr",
+                    "PrimaryUnitOfMeasure": "Ctr",
+                    "SubinventoryCode": "FGI",
+                    "lots": {
+                      "count": 1,
+                      "hasMore": false,
+                      "items": [
+                        {
+                          "@context": {
+                            "key": "None,100000706521424,300000181200224,,FGI,,CCEB00002,289216,"
+                          },
+                          "LotNumber": "CCEB00002",
+                          "MaterialStatus": "Active",
+                          "PrimaryQuantity": "160"
+                        }
+                      ],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C100000706521424%2C300000181200224%2C%2C%2CFGI%2C%2C%2C289216/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  {
+                    "@context": {
+                      "key": "None,100000706521424,300000181200224,,,FGI,,,289217"
+                    },
+                    "ItemNumber": "FBC-20025",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "430",
+                    "PrimaryUOMCode": "Ctr",
+                    "PrimaryUnitOfMeasure": "Ctr",
+                    "SubinventoryCode": "FGI",
+                    "lots": {
+                      "count": 1,
+                      "hasMore": false,
+                      "items": [
+                        {
+                          "@context": {
+                            "key": "None,100000706521424,300000181200224,,FGI,,CCEB00001,289217,"
+                          },
+                          "LotNumber": "CCEB00001",
+                          "MaterialStatus": "Active",
+                          "PrimaryQuantity": "160"
+                        }
+                      ],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C100000706521424%2C300000181200224%2C%2C%2CFGI%2C%2C%2C289217/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  {
+                    "@context": {
+                      "key": "None,100000706521424,300000181200224,,,FGI,,,289219"
+                    },
+                    "ItemNumber": "FBC-20025",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "430",
+                    "PrimaryUOMCode": "Ctr",
+                    "PrimaryUnitOfMeasure": "Ctr",
+                    "SubinventoryCode": "FGI",
+                    "lots": {
+                      "count": 1,
+                      "hasMore": false,
+                      "items": [
+                        {
+                          "@context": {
+                            "key": "None,100000706521424,300000181200224,,FGI,,CCEB00003,289219,"
+                          },
+                          "LotNumber": "CCEB00003",
+                          "MaterialStatus": "Active",
+                          "PrimaryQuantity": "160"
+                        }
+                      ],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C100000706521424%2C300000181200224%2C%2C%2CFGI%2C%2C%2C289219/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances",
+                    "kind": "collection",
+                    "name": "inventoryOnhandBalances",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "LotNumber='CCEB00003'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_ISSUE_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "Item='NO_MATCH_LOT_TRACE'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_SUPPLIERS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getSuppliersByQuery"
+              },
+              "input": {
+                "q": "OrderNumber='SU616215'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "300000248246433"
+                    },
+                    "OrderNumber": "SU616215",
+                    "ProcurementBU": "Supremo US Business Unit",
+                    "Supplier": "A1 Juice Supply",
+                    "SupplierSite": "A1JS Supremo US"
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+                    "kind": "collection",
+                    "name": "purchaseOrders",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            }
+          }
+        },
+        "type": "chat",
+        "input": {
+          "message": "Trace item FBC-20025 lot CCEB00003"
+        }
+      },
+      {
+        "stepId": "trace-second-battery-lot",
+        "intent": "Trace lot B: battery lot LOT-200001.",
+        "contextStepIds": [
+          "trace-first-cheesecake-lot"
+        ],
+        "assertions": {
+          "contains": [
+            {
+              "id": "ab-b-heading",
+              "name": "Trace B names the battery lot",
+              "value": "## Trace: CM4751124 lot LOT-200001"
+            }
+          ],
+          "notContains": [
+            {
+              "id": "ab-b-not-a",
+              "name": "Trace B is not about lot A",
+              "value": "## Trace: FBC-20025 lot CCEB00003"
+            }
+          ]
+        },
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "s2-runs-extract-lot",
+              "name": "Runs extract lot",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "s2-runs-has-lot",
+              "name": "Runs has lot",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "s2-runs-build-find-query",
+              "name": "Runs build find query",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "s2-runs-find-lot",
+              "name": "Runs find lot",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "s2-runs-pick-lot",
+              "name": "Runs pick lot",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "s2-runs-lot-found",
+              "name": "Runs lot found",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "s2-runs-trace-roots",
+              "name": "Runs trace roots",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "s2-runs-get-ingredients",
+              "name": "Runs get ingredients",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "s2-runs-get-where-used",
+              "name": "Runs get where used",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "s2-runs-pack-root",
+              "name": "Runs pack root",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "s2-runs-build-chain-query",
+              "name": "Runs build chain query",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "s2-runs-get-chain-lots",
+              "name": "Runs get chain lots",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "s2-runs-get-chain-txns",
+              "name": "Runs get chain txns",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "s2-runs-build-lookups",
+              "name": "Runs build lookups",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "s2-runs-get-onhand",
+              "name": "Runs get onhand",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "s2-runs-get-shipments",
+              "name": "Runs get shipments",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "s2-runs-get-issue-shipments",
+              "name": "Runs get issue shipments",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "s2-runs-get-suppliers",
+              "name": "Runs get suppliers",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "s2-runs-assemble-trace",
+              "name": "Runs assemble trace",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "s2-runs-route-request",
+              "name": "Runs route request",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "s2-runs-write-summary",
+              "name": "Runs write summary",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "ab2-trace-returned",
+              "name": "Trace is returned",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "s2-cleans-opening",
+              "name": "Opening is cleaned",
+              "nodeCode": "CLEAN_SUMMARY"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "s2-skips-ask-for-lot",
+              "name": "Skips ask for lot",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "s2-skips-lot-not-found",
+              "name": "Skips lot not found",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "s2-skips-return-export",
+              "name": "Skips return export",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "s2-skips-has-customers",
+              "name": "Skips has customers",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "s2-skips-write-notice",
+              "name": "Skips write notice",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "s2-skips-return-notice",
+              "name": "Skips return notice",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "s2-skips-return-no-customers",
+              "name": "Skips return no customers",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "s2-skips-return-release",
+              "name": "Skips return release",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "s2-skips-has-hold-candidates",
+              "name": "Skips has hold candidates",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "s2-skips-return-nothing-to-hold",
+              "name": "Skips return nothing to hold",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "ab2-skips-get-statuses",
+              "name": "No hold status lookup",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "s2-skips-pick-hold-status",
+              "name": "Skips pick hold status",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "s2-skips-can-hold",
+              "name": "Skips can hold",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "s2-skips-return-no-hold-needed",
+              "name": "Skips return no hold needed",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "ab2-no-hold-request",
+              "name": "No hold request",
+              "nodeCode": "CONFIRM_HOLD"
+            },
+            {
+              "id": "s2-skips-hold-decision",
+              "name": "Skips hold decision",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "s2-skips-hold-approved",
+              "name": "Skips hold approved",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "s2-skips-return-hold-rejected",
+              "name": "Skips return hold rejected",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            },
+            {
+              "id": "s2-skips-hold-loop",
+              "name": "Skips hold loop",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "ab2-skips-find-item-lot",
+              "name": "No lot record lookup",
+              "nodeCode": "FIND_ITEM_LOT"
+            },
+            {
+              "id": "s2-skips-build-lot-key",
+              "name": "Skips build lot key",
+              "nodeCode": "BUILD_LOT_KEY"
+            },
+            {
+              "id": "s2-skips-has-lot-key",
+              "name": "Skips has lot key",
+              "nodeCode": "HAS_LOT_KEY"
+            },
+            {
+              "id": "ab2-skips-set-lot-status",
+              "name": "No status change",
+              "nodeCode": "SET_LOT_STATUS"
+            },
+            {
+              "id": "s2-skips-pack-hold",
+              "name": "Skips pack hold",
+              "nodeCode": "PACK_HOLD"
+            },
+            {
+              "id": "s2-skips-report-hold",
+              "name": "Skips report hold",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "s2-skips-return-hold",
+              "name": "Skips return hold",
+              "nodeCode": "RETURN_HOLD"
+            },
+            {
+              "id": "s2-skips-lookup-failed",
+              "name": "LOOKUP_FAILED does not execute",
+              "nodeCode": "LOOKUP_FAILED"
+            },
+            {
+              "id": "s2-skips-return-lookup-failed",
+              "name": "RETURN_LOOKUP_FAILED does not execute",
+              "nodeCode": "RETURN_LOOKUP_FAILED"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "ebb834bcbc0b0757",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:25:17.012Z",
+          "observedTerminalNodeCode": "RETURN_TRACE",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "946bfc5fb3e77171"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "ab2-order",
+            "name": "Trace then answer",
+            "nodeCodes": [
+              "ASSEMBLE_TRACE",
+              "RETURN_TRACE"
+            ]
+          },
+          "nodeCounts": {
+            "RETURN_TRACE": {
+              "id": "ab2-one",
+              "name": "Trace returned once",
+              "exact": 1
+            }
+          }
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-later",
+          "recordedAt": "2026-11-23T21:26:11.234Z",
+          "nodes": {
+            "FIND_LOT": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "LotNumber='LOT-200001'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "100000369995409"
+                    },
+                    "EnableGenealogyTrackingFlag": true,
+                    "GenObjectId": "100000369995409",
+                    "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ItemId": "300000174966112",
+                    "ItemNumber": "CM4751124",
+                    "LocatorId": null,
+                    "LotNumber": "LOT-200001",
+                    "MaterialStatus": "Active",
+                    "MaterialStatusId": "1",
+                    "OrganizationCode": "002",
+                    "OrganizationId": "300000047274447",
+                    "OrganizationName": "Atlanta",
+                    "OriginationDate": "2018-10-29",
+                    "OriginationDocumentNumber": "163520",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationQuantity": "20",
+                    "SerialNumber": null,
+                    "SubinventoryCode": null
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+                    "kind": "collection",
+                    "name": "genealogyObjectsV2",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_INGREDIENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getCompositions"
+              },
+              "input": {
+                "genealogyObjectId": "100000369995409"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+                    "kind": "collection",
+                    "name": "genealogyCompositions",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_WHERE_USED": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getUsages"
+              },
+              "input": {
+                "genealogyObjectId": "100000369995409"
+              },
+              "response": {
+                "count": 5,
+                "hasMore": false,
+                "items": [
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995443",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31001",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995531",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31002",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995570",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31003",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369996301",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31004",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369996340",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31005",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_LOTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "GenObjectId=100000369995409 or GenObjectId=100000369995443 or GenObjectId=100000369995531 or GenObjectId=100000369995570 or GenObjectId=100000369996301 or GenObjectId=100000369996340"
+              },
+              "response": {
+                "count": 6,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenObjectId": "100000369995409",
+                    "ItemNumber": "CM4751124",
+                    "LotNumber": "LOT-200001",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "163520",
+                    "OriginationQuantity": "20",
+                    "OriginationDate": "2018-10-29",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995443",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31001",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1038",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995531",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31002",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1039",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995570",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31003",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1040",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369996301",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31004",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1041",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369996340",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31005",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1042",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "QA Review"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_TXNS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getTransactionsByQuery"
+              },
+              "input": {
+                "q": "GenealogyObjectId=100000369995409 or GenealogyObjectId=100000369995443 or GenealogyObjectId=100000369995531 or GenealogyObjectId=100000369995570 or GenealogyObjectId=100000369996301 or GenealogyObjectId=100000369996340"
+              },
+              "response": {
+                "count": 12,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t1",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "OrganizationCode": "002",
+                    "WorkOrderNumber": "WO-002-1038",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-29",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t2",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1042",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t3",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1039",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t4",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1040",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t5",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1041",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996301",
+                    "TransactionId": "t6",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_CUSTOMER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996301",
+                    "TransactionId": "t7",
+                    "SourceTransactionTypeId": "33",
+                    "SourceTransactionId": "171081",
+                    "ItemNumber": "AS4751500"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995443",
+                    "TransactionId": "t8",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_CUSTOMER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995443",
+                    "TransactionId": "t9",
+                    "SourceTransactionTypeId": "33",
+                    "SourceTransactionId": "171092",
+                    "ItemNumber": "AS4751500"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996340",
+                    "TransactionId": "t10",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995531",
+                    "TransactionId": "t11",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995570",
+                    "TransactionId": "t12",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_ONHAND": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+                "functionName": "getOnhandWithLots"
+              },
+              "input": {
+                "limit": "500",
+                "q": "ItemNumber='CM4751124' or ItemNumber='AS4751500'"
+              },
+              "response": {
+                "count": 2,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "None,300000174966098,300000047274447,A,,Completed,,,289594"
+                    },
+                    "ItemNumber": "AS4751500",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "002",
+                    "PrimaryUOMCode": "zzu",
+                    "PrimaryUnitOfMeasure": "Ea",
+                    "SubinventoryCode": "Completed",
+                    "lots": {
+                      "count": 0,
+                      "hasMore": false,
+                      "items": [],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C300000174966098%2C300000047274447%2CA%2C%2CCompleted%2C%2C%2C289594/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  {
+                    "@context": {
+                      "key": "None,300000174966112,300000047274447,,,Stores,,,289121"
+                    },
+                    "ItemNumber": "CM4751124",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "002",
+                    "PrimaryUOMCode": "zzu",
+                    "PrimaryUnitOfMeasure": "Ea",
+                    "SubinventoryCode": "Stores",
+                    "lots": {
+                      "count": 1,
+                      "hasMore": false,
+                      "items": [
+                        {
+                          "@context": {
+                            "key": "None,300000174966112,300000047274447,,Stores,,LOT-200001,289121,"
+                          },
+                          "LotNumber": "LOT-200001",
+                          "MaterialStatus": "Active",
+                          "PrimaryQuantity": "15"
+                        }
+                      ],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C300000174966112%2C300000047274447%2C%2C%2CStores%2C%2C%2C289121/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances",
+                    "kind": "collection",
+                    "name": "inventoryOnhandBalances",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "LotNumber='LOT-200001'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_ISSUE_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "Item='AS4751500'"
+              },
+              "response": {
+                "count": 2,
+                "hasMore": false,
+                "items": [
+                  {
+                    "Order": "90343",
+                    "OrderLine": "1",
+                    "Shipment": "35191",
+                    "Item": "AS4751500",
+                    "ShipToCustomer": "Computer Service and Rentals",
+                    "SoldToCustomer": "Computer Service and Rentals",
+                    "ShippedQuantity": "1",
+                    "RequestedQuantity": "1",
+                    "RequestedQuantityUOM": "Ea",
+                    "ActualShipDate": "2018-10-30T15:14:10+00:00",
+                    "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+                    "LineStatus": "Interfaced",
+                    "OrganizationCode": "002",
+                    "InventoryTransactionIdForShippedLine": "171092"
+                  },
+                  {
+                    "Order": "90342",
+                    "OrderLine": "1",
+                    "Shipment": "35190",
+                    "Item": "AS4751500",
+                    "ShipToCustomer": "Computer Service and Rentals",
+                    "SoldToCustomer": "Computer Service and Rentals",
+                    "ShippedQuantity": "1",
+                    "RequestedQuantity": "1",
+                    "RequestedQuantityUOM": "Ea",
+                    "ActualShipDate": "2018-10-30T14:48:14+00:00",
+                    "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+                    "LineStatus": "Interfaced",
+                    "OrganizationCode": "002",
+                    "InventoryTransactionIdForShippedLine": "171081"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_SUPPLIERS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getSuppliersByQuery"
+              },
+              "input": {
+                "q": "OrderNumber='163520'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "300000176079345"
+                    },
+                    "OrderNumber": "163520",
+                    "ProcurementBU": "US1 Business Unit",
+                    "Supplier": "Midtown Computer Supplies",
+                    "SupplierSite": "MCS US1"
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+                    "kind": "collection",
+                    "name": "purchaseOrders",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            }
+          }
+        },
+        "type": "chat",
+        "input": {
+          "message": "Trace item CM4751124 lot LOT-200001"
+        }
+      },
+      {
+        "stepId": "hold-latest-lot",
+        "intent": "Without naming a lot, the user asks to hold the on-hand lots; the approval must cover lot B (the latest trace) only.",
+        "contextStepIds": [
+          "trace-first-cheesecake-lot",
+          "trace-second-battery-lot"
+        ],
+        "assertions": {
+          "contains": [],
+          "notContains": []
+        },
+        "nodeAssertions": [
+          {
+            "id": "ab-approval-one-lot",
+            "name": "Approval lists exactly one lot",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/lots",
+            "operator": "lengthEquals",
+            "expected": 1
+          },
+          {
+            "id": "ab-approval-lot-b",
+            "name": "Approval lists lot B (LOT-200001)",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "CM4751124 lot LOT-200001"
+          },
+          {
+            "id": "ab-approval-not-lot-a",
+            "name": "Approval does not list lot A (CCEB00003)",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "notContains",
+            "expected": "CCEB00003"
+          }
+        ],
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "s3-runs-extract-lot",
+              "name": "Runs extract lot",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "s3-runs-has-lot",
+              "name": "Runs has lot",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "s3-runs-build-find-query",
+              "name": "Runs build find query",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "s3-runs-find-lot",
+              "name": "Runs find lot",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "s3-runs-pick-lot",
+              "name": "Runs pick lot",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "s3-runs-lot-found",
+              "name": "Runs lot found",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "s3-runs-trace-roots",
+              "name": "Runs trace roots",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "s3-runs-get-ingredients",
+              "name": "Runs get ingredients",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "s3-runs-get-where-used",
+              "name": "Runs get where used",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "s3-runs-pack-root",
+              "name": "Runs pack root",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "s3-runs-build-chain-query",
+              "name": "Runs build chain query",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "s3-runs-get-chain-lots",
+              "name": "Runs get chain lots",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "s3-runs-get-chain-txns",
+              "name": "Runs get chain txns",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "s3-runs-build-lookups",
+              "name": "Runs build lookups",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "s3-runs-get-onhand",
+              "name": "Runs get onhand",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "s3-runs-get-shipments",
+              "name": "Runs get shipments",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "s3-runs-get-issue-shipments",
+              "name": "Runs get issue shipments",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "s3-runs-get-suppliers",
+              "name": "Runs get suppliers",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "s3-runs-assemble-trace",
+              "name": "Runs assemble trace",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "s3-runs-route-request",
+              "name": "Runs route request",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "s3-runs-has-hold-candidates",
+              "name": "Runs has hold candidates",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "s3-runs-get-statuses",
+              "name": "Runs get statuses",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "ab3-status-picked",
+              "name": "Hold status is chosen",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "s3-runs-can-hold",
+              "name": "Runs can hold",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "ab3-approval-requested",
+              "name": "Approval is requested",
+              "nodeCode": "CONFIRM_HOLD"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "s3-skips-ask-for-lot",
+              "name": "Skips ask for lot",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "s3-skips-lot-not-found",
+              "name": "Skips lot not found",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "s3-skips-write-summary",
+              "name": "Skips write summary",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "s3-skips-return-trace",
+              "name": "Skips return trace",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "s3-skips-return-export",
+              "name": "Skips return export",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "s3-skips-has-customers",
+              "name": "Skips has customers",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "s3-skips-write-notice",
+              "name": "Skips write notice",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "s3-skips-return-notice",
+              "name": "Skips return notice",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "s3-skips-return-no-customers",
+              "name": "Skips return no customers",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "s3-skips-return-release",
+              "name": "Skips return release",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "s3-skips-return-nothing-to-hold",
+              "name": "Skips return nothing to hold",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "s3-skips-return-no-hold-needed",
+              "name": "Skips return no hold needed",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "s3-skips-hold-decision",
+              "name": "Skips hold decision",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "s3-skips-hold-approved",
+              "name": "Skips hold approved",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "s3-skips-return-hold-rejected",
+              "name": "Skips return hold rejected",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            },
+            {
+              "id": "s3-skips-hold-loop",
+              "name": "Skips hold loop",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "ab3-no-lot-lookup",
+              "name": "No lot record lookup before review",
+              "nodeCode": "FIND_ITEM_LOT"
+            },
+            {
+              "id": "s3-skips-build-lot-key",
+              "name": "Skips build lot key",
+              "nodeCode": "BUILD_LOT_KEY"
+            },
+            {
+              "id": "s3-skips-has-lot-key",
+              "name": "Skips has lot key",
+              "nodeCode": "HAS_LOT_KEY"
+            },
+            {
+              "id": "ab3-no-status-change",
+              "name": "No status change before review",
+              "nodeCode": "SET_LOT_STATUS"
+            },
+            {
+              "id": "s3-skips-pack-hold",
+              "name": "Skips pack hold",
+              "nodeCode": "PACK_HOLD"
+            },
+            {
+              "id": "s3-skips-report-hold",
+              "name": "Skips report hold",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "s3-skips-return-hold",
+              "name": "Skips return hold",
+              "nodeCode": "RETURN_HOLD"
+            },
+            {
+              "id": "s3-skips-clean-summary",
+              "name": "Skips clean summary",
+              "nodeCode": "CLEAN_SUMMARY"
+            },
+            {
+              "id": "s3-skips-lookup-failed",
+              "name": "LOOKUP_FAILED does not execute",
+              "nodeCode": "LOOKUP_FAILED"
+            },
+            {
+              "id": "s3-skips-return-lookup-failed",
+              "name": "RETURN_LOOKUP_FAILED does not execute",
+              "nodeCode": "RETURN_LOOKUP_FAILED"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "b118c41e8294216e",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:25:17.012Z",
+          "observedTerminalNodeCode": "CONFIRM_HOLD",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "69266606c682127f"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "ab3-order",
+            "name": "Trace, status choice, approval request",
+            "nodeCodes": [
+              "ASSEMBLE_TRACE",
+              "PICK_HOLD_STATUS",
+              "CONFIRM_HOLD"
+            ]
+          },
+          "nodeCounts": {
+            "CONFIRM_HOLD": {
+              "id": "ab3-one",
+              "name": "Approval requested once",
+              "exact": 1
+            }
+          }
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-later",
+          "recordedAt": "2026-11-23T21:26:18.609Z",
+          "nodes": {
+            "FIND_LOT": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "LotNumber='LOT-200001'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "100000369995409"
+                    },
+                    "EnableGenealogyTrackingFlag": true,
+                    "GenObjectId": "100000369995409",
+                    "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ItemId": "300000174966112",
+                    "ItemNumber": "CM4751124",
+                    "LocatorId": null,
+                    "LotNumber": "LOT-200001",
+                    "MaterialStatus": "Active",
+                    "MaterialStatusId": "1",
+                    "OrganizationCode": "002",
+                    "OrganizationId": "300000047274447",
+                    "OrganizationName": "Atlanta",
+                    "OriginationDate": "2018-10-29",
+                    "OriginationDocumentNumber": "163520",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationQuantity": "20",
+                    "SerialNumber": null,
+                    "SubinventoryCode": null
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+                    "kind": "collection",
+                    "name": "genealogyObjectsV2",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_INGREDIENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getCompositions"
+              },
+              "input": {
+                "genealogyObjectId": "100000369995409"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+                    "kind": "collection",
+                    "name": "genealogyCompositions",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_WHERE_USED": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getUsages"
+              },
+              "input": {
+                "genealogyObjectId": "100000369995409"
+              },
+              "response": {
+                "count": 5,
+                "hasMore": false,
+                "items": [
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995443",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31001",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995531",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31002",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369995570",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31003",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369996301",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31004",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  },
+                  {
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000369996340",
+                    "ParentItemNumber": "AS4751500",
+                    "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+                    "ParentSerialNumber": "AS475-31005",
+                    "ChildGenObjectId": "100000369995409",
+                    "ChildItemNumber": "CM4751124",
+                    "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+                    "ChildLotNumber": "LOT-200001"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_LOTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "GenObjectId=100000369995409 or GenObjectId=100000369995443 or GenObjectId=100000369995531 or GenObjectId=100000369995570 or GenObjectId=100000369996301 or GenObjectId=100000369996340"
+              },
+              "response": {
+                "count": 6,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenObjectId": "100000369995409",
+                    "ItemNumber": "CM4751124",
+                    "LotNumber": "LOT-200001",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "163520",
+                    "OriginationQuantity": "20",
+                    "OriginationDate": "2018-10-29",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995443",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31001",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1038",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995531",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31002",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1039",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369995570",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31003",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1040",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369996301",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31004",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1041",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000369996340",
+                    "ItemNumber": "AS4751500",
+                    "SerialNumber": "AS475-31005",
+                    "OrganizationCode": "002",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-002-1042",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2018-10-30",
+                    "MaterialStatus": "QA Review"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_TXNS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getTransactionsByQuery"
+              },
+              "input": {
+                "q": "GenealogyObjectId=100000369995409 or GenealogyObjectId=100000369995443 or GenealogyObjectId=100000369995531 or GenealogyObjectId=100000369995570 or GenealogyObjectId=100000369996301 or GenealogyObjectId=100000369996340"
+              },
+              "response": {
+                "count": 12,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t1",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "OrganizationCode": "002",
+                    "WorkOrderNumber": "WO-002-1038",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-29",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t2",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1042",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t3",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1039",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t4",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1040",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995409",
+                    "TransactionId": "t5",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "1",
+                    "UnitOfMeasure": "Ea",
+                    "WorkOrderNumber": "WO-002-1041",
+                    "WorkOrderItem": "AS4751500",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Tablet Assembly",
+                    "SourceTransactionDate": "2018-10-30"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996301",
+                    "TransactionId": "t6",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_CUSTOMER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996301",
+                    "TransactionId": "t7",
+                    "SourceTransactionTypeId": "33",
+                    "SourceTransactionId": "171081",
+                    "ItemNumber": "AS4751500"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995443",
+                    "TransactionId": "t8",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_CUSTOMER"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995443",
+                    "TransactionId": "t9",
+                    "SourceTransactionTypeId": "33",
+                    "SourceTransactionId": "171092",
+                    "ItemNumber": "AS4751500"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369996340",
+                    "TransactionId": "t10",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995531",
+                    "TransactionId": "t11",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000369995570",
+                    "TransactionId": "t12",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ea",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_ONHAND": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+                "functionName": "getOnhandWithLots"
+              },
+              "input": {
+                "limit": "500",
+                "q": "ItemNumber='CM4751124' or ItemNumber='AS4751500'"
+              },
+              "response": {
+                "count": 2,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "None,300000174966098,300000047274447,A,,Completed,,,289594"
+                    },
+                    "ItemNumber": "AS4751500",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "002",
+                    "PrimaryUOMCode": "zzu",
+                    "PrimaryUnitOfMeasure": "Ea",
+                    "SubinventoryCode": "Completed",
+                    "lots": {
+                      "count": 0,
+                      "hasMore": false,
+                      "items": [],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C300000174966098%2C300000047274447%2CA%2C%2CCompleted%2C%2C%2C289594/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  {
+                    "@context": {
+                      "key": "None,300000174966112,300000047274447,,,Stores,,,289121"
+                    },
+                    "ItemNumber": "CM4751124",
+                    "MaterialStatus": "Active",
+                    "OrganizationCode": "002",
+                    "PrimaryUOMCode": "zzu",
+                    "PrimaryUnitOfMeasure": "Ea",
+                    "SubinventoryCode": "Stores",
+                    "lots": {
+                      "count": 1,
+                      "hasMore": false,
+                      "items": [
+                        {
+                          "@context": {
+                            "key": "None,300000174966112,300000047274447,,Stores,,LOT-200001,289121,"
+                          },
+                          "LotNumber": "LOT-200001",
+                          "MaterialStatus": "Active",
+                          "PrimaryQuantity": "15"
+                        }
+                      ],
+                      "limit": 500,
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances/None%2C300000174966112%2C300000047274447%2C%2C%2CStores%2C%2C%2C289121/child/lots",
+                          "kind": "collection",
+                          "name": "lots",
+                          "rel": "self"
+                        }
+                      ],
+                      "offset": 0
+                    }
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances",
+                    "kind": "collection",
+                    "name": "inventoryOnhandBalances",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "LotNumber='LOT-200001'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_ISSUE_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "Item='AS4751500'"
+              },
+              "response": {
+                "count": 2,
+                "hasMore": false,
+                "items": [
+                  {
+                    "Order": "90343",
+                    "OrderLine": "1",
+                    "Shipment": "35191",
+                    "Item": "AS4751500",
+                    "ShipToCustomer": "Computer Service and Rentals",
+                    "SoldToCustomer": "Computer Service and Rentals",
+                    "ShippedQuantity": "1",
+                    "RequestedQuantity": "1",
+                    "RequestedQuantityUOM": "Ea",
+                    "ActualShipDate": "2018-10-30T15:14:10+00:00",
+                    "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+                    "LineStatus": "Interfaced",
+                    "OrganizationCode": "002",
+                    "InventoryTransactionIdForShippedLine": "171092"
+                  },
+                  {
+                    "Order": "90342",
+                    "OrderLine": "1",
+                    "Shipment": "35190",
+                    "Item": "AS4751500",
+                    "ShipToCustomer": "Computer Service and Rentals",
+                    "SoldToCustomer": "Computer Service and Rentals",
+                    "ShippedQuantity": "1",
+                    "RequestedQuantity": "1",
+                    "RequestedQuantityUOM": "Ea",
+                    "ActualShipDate": "2018-10-30T14:48:14+00:00",
+                    "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+                    "LineStatus": "Interfaced",
+                    "OrganizationCode": "002",
+                    "InventoryTransactionIdForShippedLine": "171081"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_SUPPLIERS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getSuppliersByQuery"
+              },
+              "input": {
+                "q": "OrderNumber='163520'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "300000176079345"
+                    },
+                    "OrderNumber": "163520",
+                    "ProcurementBU": "US1 Business Unit",
+                    "Supplier": "Midtown Computer Supplies",
+                    "SupplierSite": "MCS US1"
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+                    "kind": "collection",
+                    "name": "purchaseOrders",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_STATUSES": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_MATERIAL_STATUS_SETUP",
+                "functionName": "listMaterialStatusSetup"
+              },
+              "input": {
+                "limit": "200",
+                "offset": "0"
+              },
+              "response": {
+                "count": 9,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "-3"
+                    },
+                    "Description": "Unprocessed or raw material",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-3",
+                    "MaterialStatusName": "Raw Material",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "-2"
+                    },
+                    "Description": "Damaged or rejected",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-2",
+                    "MaterialStatusName": "Rejects",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "-1"
+                    },
+                    "Description": "Awaiting inspection or QA",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-1",
+                    "MaterialStatusName": "Quarantine_1",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "1"
+                    },
+                    "Description": "Good stock",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "1",
+                    "MaterialStatusName": "Active",
+                    "IncludeInATP": 1,
+                    "AllowReservations": 1,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000047299455"
+                    },
+                    "Description": "Awaiting Destruction",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000047299455",
+                    "MaterialStatusName": "Awaiting Destruction",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "300000047299456"
+                    },
+                    "Description": "Quarantine",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000047299456",
+                    "MaterialStatusName": "Quarantine",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "300000176072370"
+                    },
+                    "Description": "Suspect Material Requires Quality Assurance Review",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000176072370",
+                    "MaterialStatusName": "QA Review",
+                    "IncludeInATP": 1,
+                    "AllowReservations": 1,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000176759634"
+                    },
+                    "Description": "Not Available for Netting, ATP and Reservations",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000176759634",
+                    "MaterialStatusName": "Active: Not Available for Netting, ATP and Reservations",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000255447822"
+                    },
+                    "Description": "On Hold",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000255447822",
+                    "MaterialStatusName": "On Hold",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  }
+                ],
+                "limit": 200,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/materialStatuses",
+                    "kind": "collection",
+                    "name": "materialStatuses",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            }
+          }
+        },
+        "expectedWait": {
+          "id": "ab-hold-awaits-review",
+          "name": "Hold waits for the user's approval",
+          "nodeCode": "CONFIRM_HOLD",
+          "nodeType": "HUMAN",
+          "channelType": "CHAT",
+          "allowedActions": [
+            "reject"
+          ]
+        },
+        "type": "chat",
+        "input": {
+          "message": "Put the on-hand lots on hold"
+        }
+      },
+      {
+        "stepId": "reject-latest-lot-hold",
+        "intent": "The user rejects; nothing changes.",
+        "contextStepIds": [
+          "hold-latest-lot"
+        ],
+        "assertions": {
+          "equals": {
+            "id": "reject-latest-lot-hold-output-equals-1",
+            "name": "Expected output 1",
+            "value": "Hold cancelled. No lot status was changed."
+          },
+          "contains": [
+            {
+              "id": "ab-cancel",
+              "name": "Cancellation is confirmed",
+              "value": "Hold cancelled. No lot status was changed."
+            }
+          ],
+          "notContains": []
+        },
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "ab4-approval-completes",
+              "name": "Approval step completes with the rejection",
+              "nodeCode": "CONFIRM_HOLD"
+            },
+            {
+              "id": "s4-runs-hold-decision",
+              "name": "Runs hold decision",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "s4-runs-hold-approved",
+              "name": "Runs hold approved",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "ab4-cancel",
+              "name": "Cancellation is returned",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "s4-skips-extract-lot",
+              "name": "Skips extract lot",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "s4-skips-has-lot",
+              "name": "Skips has lot",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "s4-skips-ask-for-lot",
+              "name": "Skips ask for lot",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "s4-skips-build-find-query",
+              "name": "Skips build find query",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "s4-skips-find-lot",
+              "name": "Skips find lot",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "s4-skips-pick-lot",
+              "name": "Skips pick lot",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "s4-skips-lot-found",
+              "name": "Skips lot found",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "s4-skips-lot-not-found",
+              "name": "Skips lot not found",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "s4-skips-trace-roots",
+              "name": "Skips trace roots",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "s4-skips-get-ingredients",
+              "name": "Skips get ingredients",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "s4-skips-get-where-used",
+              "name": "Skips get where used",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "s4-skips-pack-root",
+              "name": "Skips pack root",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "s4-skips-build-chain-query",
+              "name": "Skips build chain query",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "s4-skips-get-chain-lots",
+              "name": "Skips get chain lots",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "s4-skips-get-chain-txns",
+              "name": "Skips get chain txns",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "s4-skips-build-lookups",
+              "name": "Skips build lookups",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "s4-skips-get-onhand",
+              "name": "Skips get onhand",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "s4-skips-get-shipments",
+              "name": "Skips get shipments",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "s4-skips-get-issue-shipments",
+              "name": "Skips get issue shipments",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "s4-skips-get-suppliers",
+              "name": "Skips get suppliers",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "s4-skips-assemble-trace",
+              "name": "Skips assemble trace",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "s4-skips-route-request",
+              "name": "Skips route request",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "s4-skips-write-summary",
+              "name": "Skips write summary",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "s4-skips-return-trace",
+              "name": "Skips return trace",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "s4-skips-return-export",
+              "name": "Skips return export",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "s4-skips-has-customers",
+              "name": "Skips has customers",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "s4-skips-write-notice",
+              "name": "Skips write notice",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "s4-skips-return-notice",
+              "name": "Skips return notice",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "s4-skips-return-no-customers",
+              "name": "Skips return no customers",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "s4-skips-return-release",
+              "name": "Skips return release",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "s4-skips-has-hold-candidates",
+              "name": "Skips has hold candidates",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "s4-skips-return-nothing-to-hold",
+              "name": "Skips return nothing to hold",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "ab4-skips-get-statuses",
+              "name": "No hold status lookup",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "s4-skips-pick-hold-status",
+              "name": "Skips pick hold status",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "s4-skips-can-hold",
+              "name": "Skips can hold",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "s4-skips-return-no-hold-needed",
+              "name": "Skips return no hold needed",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "s4-skips-hold-loop",
+              "name": "Skips hold loop",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "ab4-no-lot-lookup",
+              "name": "No lot record lookup",
+              "nodeCode": "FIND_ITEM_LOT"
+            },
+            {
+              "id": "s4-skips-build-lot-key",
+              "name": "Skips build lot key",
+              "nodeCode": "BUILD_LOT_KEY"
+            },
+            {
+              "id": "s4-skips-has-lot-key",
+              "name": "Skips has lot key",
+              "nodeCode": "HAS_LOT_KEY"
+            },
+            {
+              "id": "ab4-no-status-change",
+              "name": "No status change",
+              "nodeCode": "SET_LOT_STATUS"
+            },
+            {
+              "id": "s4-skips-pack-hold",
+              "name": "Skips pack hold",
+              "nodeCode": "PACK_HOLD"
+            },
+            {
+              "id": "s4-skips-report-hold",
+              "name": "Skips report hold",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "s4-skips-return-hold",
+              "name": "Skips return hold",
+              "nodeCode": "RETURN_HOLD"
+            },
+            {
+              "id": "s4-skips-clean-summary",
+              "name": "Skips clean summary",
+              "nodeCode": "CLEAN_SUMMARY"
+            },
+            {
+              "id": "s4-skips-lookup-failed",
+              "name": "LOOKUP_FAILED does not execute",
+              "nodeCode": "LOOKUP_FAILED"
+            },
+            {
+              "id": "s4-skips-return-lookup-failed",
+              "name": "RETURN_LOOKUP_FAILED does not execute",
+              "nodeCode": "RETURN_LOOKUP_FAILED"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "cbe0bedcc0dd0c8d",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:25:17.012Z",
+          "observedTerminalNodeCode": "RETURN_HOLD_REJECTED",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "a462dcf5ba21b06a"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "ab4-order",
+            "name": "Rejection read, then cancellation",
+            "nodeCodes": [
+              "CONFIRM_HOLD",
+              "HOLD_DECISION",
+              "RETURN_HOLD_REJECTED"
+            ]
+          },
+          "nodeCounts": {
+            "RETURN_HOLD_REJECTED": {
+              "id": "ab4-one",
+              "name": "Cancellation returned once",
+              "exact": 1
+            }
+          }
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-now",
+          "recordedAt": "2026-11-23T21:26:19.866Z",
+          "nodes": {}
+        },
+        "type": "resume",
+        "resume": {
+          "waitStepId": "hold-latest-lot",
+          "action": "reject"
+        }
+      }
+    ],
+    "executionAssertions": {
+      "waitLifecycles": [
+        {
+          "id": "ab-hold-lifecycle",
+          "name": "Hold review suspends and resumes once",
+          "waitNodeCode": "CONFIRM_HOLD",
+          "expectedSuspensions": 1,
+          "expectedResumptions": 1
+        }
+      ]
+    }
+  }
+}

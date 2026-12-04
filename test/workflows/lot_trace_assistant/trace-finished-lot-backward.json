@@ -1,0 +1,703 @@
+{
+  "testName": "trace-finished-lot-backward",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Backward-led trace of a finished juice lot back to the juice concentrate lot and its supplier, with the work order it was made on, balance and stock."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T20:59:08.985Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 8 of 30."
+  },
+  "input": {
+    "message": "Trace item 5080528-24 lot CS24-20001"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [
+      "## Trace: 5080528-24 lot CS24-20001",
+      "**Exposure:** shipped to 0 customers · on hand: 1 Ca · open work orders: 0",
+      "- Balance: 1 Ca made = 0 Ca used on work orders + 0 Ca shipped + 1 Ca on hand. Fully accounted for.",
+      "### Customers (0)"
+    ],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "FIND_LOT",
+      "PICK_LOT",
+      "ASSEMBLE_TRACE",
+      "WRITE_SUMMARY",
+      {
+        "id": "path-must-execute-clean_summary",
+        "name": "CLEAN_SUMMARY executes",
+        "nodeCode": "CLEAN_SUMMARY"
+      },
+      "RETURN_TRACE"
+    ],
+    "mustNotExecute": [
+      "ASK_FOR_LOT",
+      "LOT_NOT_FOUND",
+      "RETURN_EXPORT",
+      "RETURN_NOTICE",
+      "RETURN_NO_CUSTOMERS",
+      "RETURN_NOTHING_TO_HOLD",
+      "RETURN_NO_HOLD_NEEDED",
+      "CONFIRM_HOLD",
+      "RETURN_HOLD",
+      "RETURN_HOLD_REJECTED",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "HOLD_LOOP",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "43dae9896129ff55",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:22:07.934Z",
+    "observedTerminalNodeCode": "RETURN_TRACE",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "Backward-led trace of a finished juice lot back to the juice concentrate lot and its supplier, with the work order it was made on, balance and stock.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The opening sentences contain no quantities, counts, item numbers, lot numbers, supplier or customer names.",
+      "The ingredient section traces back to the concentrate lot and names its supplier.",
+      "The made-on work order is shown.",
+      "No figures, lots, customers or suppliers appear that are not in the replayed data."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='CS24-20001'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000551471208"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000551471208",
+              "ItemDescription": "24-bottle Case",
+              "ItemId": "300000185113759",
+              "ItemNumber": "5080528-24",
+              "LocatorId": null,
+              "LotNumber": "CS24-20001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2019-08-13",
+              "OriginationDocumentNumber": "WO-430-1002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationQuantity": "1",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_INGREDIENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getCompositions"
+        },
+        "input": {
+          "genealogyObjectId": "100000551471208"
+        },
+        "response": {
+          "count": 3,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000551471208,100000549169979"
+              },
+              "ChildGenObjectId": "100000549169979",
+              "ChildItemDescription": "Bulk Supremo Fitness Drink",
+              "ChildItemId": "300000181736443",
+              "ChildItemNumber": "5080528B",
+              "ChildLotNumber": "PK-10001",
+              "ChildSerialNumber": null,
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000551471208",
+              "ParentItemDescription": "24-bottle Case",
+              "ParentItemId": "300000185113759",
+              "ParentItemNumber": "5080528-24",
+              "ParentLotNumber": "CS24-20001",
+              "ParentSerialNumber": null,
+              "RootHierarchyId": "100000551471208"
+            },
+            {
+              "@context": {
+                "key": "100000549169979,100000549169948"
+              },
+              "ChildGenObjectId": "100000549169948",
+              "ChildItemDescription": "Juice Concentrate - 65 Brix",
+              "ChildItemId": "300000181736640",
+              "ChildItemNumber": "1010508065JC",
+              "ChildLotNumber": "JC65-10001",
+              "ChildSerialNumber": null,
+              "DotLevel": "2",
+              "ParentGenObjectId": "100000549169979",
+              "ParentItemDescription": "Bulk Supremo Fitness Drink",
+              "ParentItemId": "300000181736443",
+              "ParentItemNumber": "5080528B",
+              "ParentLotNumber": "PK-10001",
+              "ParentSerialNumber": null,
+              "RootHierarchyId": "100000551471208"
+            },
+            {
+              "@context": {
+                "key": "100000549169979,100000549169957"
+              },
+              "ChildGenObjectId": "100000549169957",
+              "ChildItemDescription": "Juice Concentrate - 59 Brix",
+              "ChildItemId": "300000181736626",
+              "ChildItemNumber": "1010508059JC",
+              "ChildLotNumber": "JC59-10001",
+              "ChildSerialNumber": null,
+              "DotLevel": "2",
+              "ParentGenObjectId": "100000549169979",
+              "ParentItemDescription": "Bulk Supremo Fitness Drink",
+              "ParentItemId": "300000181736443",
+              "ParentItemNumber": "5080528B",
+              "ParentLotNumber": "PK-10001",
+              "ParentSerialNumber": null,
+              "RootHierarchyId": "100000551471208"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+              "kind": "collection",
+              "name": "genealogyCompositions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_WHERE_USED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getUsages"
+        },
+        "input": {
+          "genealogyObjectId": "100000551471208"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyUsages",
+              "kind": "collection",
+              "name": "genealogyUsages",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_LOTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "GenObjectId=100000551471208 or GenObjectId=100000549169979 or GenObjectId=100000549169948 or GenObjectId=100000549169957"
+        },
+        "response": {
+          "count": 4,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000549169948"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000549169948",
+              "ItemDescription": "Juice Concentrate - 65 Brix",
+              "ItemId": "300000181736640",
+              "ItemNumber": "1010508065JC",
+              "LocatorId": null,
+              "LotNumber": "JC65-10001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2020-01-28",
+              "OriginationDocumentNumber": "615303",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "200",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            },
+            {
+              "@context": {
+                "key": "100000549169957"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000549169957",
+              "ItemDescription": "Juice Concentrate - 59 Brix",
+              "ItemId": "300000181736626",
+              "ItemNumber": "1010508059JC",
+              "LocatorId": null,
+              "LotNumber": "JC59-10001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2020-01-28",
+              "OriginationDocumentNumber": "615303",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "400",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            },
+            {
+              "@context": {
+                "key": "100000549169979"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000549169979",
+              "ItemDescription": "Bulk Supremo Fitness Drink",
+              "ItemId": "300000181736443",
+              "ItemNumber": "5080528B",
+              "LocatorId": null,
+              "LotNumber": "PK-10001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2019-04-14",
+              "OriginationDocumentNumber": "WO-430-1000",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationQuantity": "1000",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            },
+            {
+              "@context": {
+                "key": "100000551471208"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000551471208",
+              "ItemDescription": "24-bottle Case",
+              "ItemId": "300000185113759",
+              "ItemNumber": "5080528-24",
+              "LocatorId": null,
+              "LotNumber": "CS24-20001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2019-08-13",
+              "OriginationDocumentNumber": "WO-430-1002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationQuantity": "1",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_TXNS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getTransactionsByQuery"
+        },
+        "input": {
+          "q": "GenealogyObjectId=100000551471208 or GenealogyObjectId=100000549169979 or GenealogyObjectId=100000549169948 or GenealogyObjectId=100000549169957"
+        },
+        "response": {
+          "count": 9,
+          "hasMore": false,
+          "items": [
+            {
+              "GenealogyObjectId": 100000551471208,
+              "TransactionId": "t1",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "SourceTransactionQuantity": -1,
+              "UnitOfMeasure": "Ca",
+              "WorkOrderNumber": "WO-430-1002",
+              "WorkOrderItem": "5080528-24",
+              "WoStatusName": "Closed",
+              "OperationName": "Packing",
+              "SourceTransactionDate": "2019-08-13",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000549169979,
+              "TransactionId": "t2",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1000",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000549169979,
+              "TransactionId": "t3",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 2,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1001",
+              "WorkOrderItem": "5080528-16",
+              "WoStatusName": "Closed",
+              "OperationName": "Bottling",
+              "SourceTransactionDate": "2019-08-13"
+            },
+            {
+              "GenealogyObjectId": 100000549169979,
+              "TransactionId": "t4",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 3,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1002",
+              "WorkOrderItem": "5080528-24",
+              "WoStatusName": "Closed",
+              "OperationName": "Bottling",
+              "SourceTransactionDate": "2019-08-13"
+            },
+            {
+              "GenealogyObjectId": 100000549169979,
+              "TransactionId": "t5",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 15,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1007",
+              "WorkOrderItem": "5080528-24",
+              "WoStatusName": "Completed",
+              "OperationName": "Bottling",
+              "SourceTransactionDate": "2021-02-16"
+            },
+            {
+              "GenealogyObjectId": 100000549169948,
+              "TransactionId": "t6",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 100,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1000",
+              "WorkOrderItem": "5080528B",
+              "WoStatusName": "Closed",
+              "OperationName": "Reconstitute",
+              "SourceTransactionDate": "2019-04-14",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000549169948,
+              "TransactionId": "t7",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 100,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1008",
+              "WorkOrderItem": "5080528B",
+              "WoStatusName": "Completed",
+              "OperationName": "Reconstitute",
+              "SourceTransactionDate": "2021-08-18"
+            },
+            {
+              "GenealogyObjectId": 100000549169957,
+              "TransactionId": "t8",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 200,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1000",
+              "WorkOrderItem": "5080528B",
+              "WoStatusName": "Closed",
+              "OperationName": "Reconstitute",
+              "SourceTransactionDate": "2019-04-14",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000549169957,
+              "TransactionId": "t9",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 200,
+              "UnitOfMeasure": "Gal",
+              "WorkOrderNumber": "WO-430-1006",
+              "WorkOrderItem": "5080528B",
+              "WoStatusName": "Completed",
+              "OperationName": "Reconstitute",
+              "SourceTransactionDate": "2021-02-16"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_ONHAND": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+          "functionName": "getOnhandWithLots"
+        },
+        "input": {
+          "limit": "500",
+          "q": "ItemNumber='5080528-24'"
+        },
+        "response": {
+          "count": 3,
+          "hasMore": false,
+          "items": [
+            {
+              "ItemNumber": "5080528-24",
+              "OrganizationCode": "430",
+              "SubinventoryCode": "FGI",
+              "PrimaryUnitOfMeasure": "Ca",
+              "PrimaryUOMCode": "zzi",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "CS24-20001",
+                    "PrimaryQuantity": "1",
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "5080528-24",
+              "OrganizationCode": "430",
+              "SubinventoryCode": "FGI",
+              "PrimaryUnitOfMeasure": "Ca",
+              "PrimaryUOMCode": "zzi",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "CS24-20002",
+                    "PrimaryQuantity": "10",
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "5080528-24",
+              "OrganizationCode": "430",
+              "SubinventoryCode": "FGI",
+              "PrimaryUnitOfMeasure": "Ca",
+              "PrimaryUOMCode": "zzi",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "CS24-20003",
+                    "PrimaryQuantity": "5",
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "LotNumber='CS24-20001'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_ISSUE_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "Item='NO_MATCH_LOT_TRACE'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_SUPPLIERS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7fd0c5e4-71cb-4886-80aa-3f28c8e30ac2",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getSuppliersByQuery"
+        },
+        "input": {
+          "q": "OrderNumber='615303'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000181877619"
+              },
+              "OrderNumber": "615303",
+              "ProcurementBU": "Supremo US Business Unit",
+              "Supplier": "A1 Juice Supply",
+              "SupplierSite": "A1JS Supremo US"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+              "kind": "collection",
+              "name": "purchaseOrders",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

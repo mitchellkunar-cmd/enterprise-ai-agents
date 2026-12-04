@@ -1,0 +1,159 @@
+{
+  "testName": "lot-ambiguous",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Review finding F-10: lot-ambiguous"
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-13T13:53:27.597Z",
+    "userPrompt": "Fix the Oracle review findings for the lot trace assistant and retest.",
+    "modelNotes": "Review finding F-10 (synthetic override of recorded data)."
+  },
+  "input": {
+    "message": "Trace lot LOT-200001"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "equals": "Lot LOT-200001 matches more than one item or organization: CM4751124 in org 002, CM4751125 in org 002. Tell me the item number, and the organization if the item is in more than one.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "FIND_LOT",
+      "PICK_LOT",
+      "LOT_FOUND",
+      "LOT_NOT_FOUND"
+    ],
+    "mustNotExecute": [
+      "GET_INGREDIENTS",
+      "GET_WHERE_USED",
+      "GET_CHAIN_LOTS",
+      "GET_CHAIN_TXNS",
+      "GET_ONHAND",
+      "GET_SHIPMENTS",
+      "GET_ISSUE_SHIPMENTS",
+      "GET_SUPPLIERS",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "WRITE_SUMMARY",
+      "CONFIRM_HOLD",
+      "HOLD_LOOP",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS",
+      "RETURN_HOLD",
+      {
+        "id": "path-must-not-execute-clean_summary",
+        "name": "CLEAN_SUMMARY does not execute",
+        "nodeCode": "CLEAN_SUMMARY"
+      }
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "43c18f57f801baf9",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:20:34.200Z",
+    "observedTerminalNodeCode": "LOT_NOT_FOUND",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-11-13T13:53:27.629Z",
+    "generationPrompt": "F-10: lot-ambiguous",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='LOT-200001'"
+        },
+        "response": {
+          "count": 2,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000369995409"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000369995409",
+              "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ItemId": "300000174966112",
+              "ItemNumber": "CM4751124",
+              "LocatorId": null,
+              "LotNumber": "LOT-200001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "002",
+              "OrganizationId": "300000047274447",
+              "OrganizationName": "Atlanta",
+              "OriginationDate": "2018-10-29",
+              "OriginationDocumentNumber": "163520",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "20",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            },
+            {
+              "@context": {
+                "key": "100000369995999"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000369995999",
+              "ItemDescription": "Battery, 5000 mAh",
+              "ItemId": "300000174966112",
+              "ItemNumber": "CM4751125",
+              "LocatorId": null,
+              "LotNumber": "LOT-200001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "002",
+              "OrganizationId": "300000047274447",
+              "OrganizationName": "Atlanta",
+              "OriginationDate": "2018-10-29",
+              "OriginationDocumentNumber": "163520",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "20",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

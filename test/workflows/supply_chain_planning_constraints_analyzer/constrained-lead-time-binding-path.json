@@ -1,0 +1,904 @@
+{
+  "testName": "constrained-lead-time-binding-path",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Exercise a constrained plan whose binding constraints mix a lead-time shortfall with resource capacity overloads tied to late demand."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-10-01T18:22:14.668Z",
+    "userPrompt": "Exercise a constrained plan whose binding constraints mix a lead-time shortfall with resource capacity overloads tied to late demand."
+  },
+  "input": {
+    "message": "Analyze constraints in Supremo Flow Mfg_Constrained"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "FORMAT_FIGURES",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "NEED_PLAN_NAME",
+      "NO_PLAN_FOUND",
+      "NO_CONSTRAINTS_FOUND",
+      "RETURN_DEPENDENCY_FAILURE"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "ad2688f81f0ce419",
+    "workflowDefinitionHash": "307c48c5d5241a82",
+    "observedAt": "2026-10-01T18:22:53.162Z",
+    "observedTerminalNodeCode": "ANALYZE_CONSTRAINTS",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 86811666
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "A constrained-plan briefing for Supremo Flow Mfg_Constrained: Exercise a constrained plan whose binding constraints mix a lead-time shortfall with resource capacity overloads tied to late demand.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Opens by stating the plan is constrained and which resources it enforces capacity on, as published for the plan, and never calls it unconstrained.",
+      "Ranks binding constraints first, and describes only binding entries as causing late demand; potential constraints are described as risks not currently causing late demand.",
+      "Every quantity, capacity, percentage, date and value comes from the plan data; no record, figure or date is invented or derived.",
+      "States categories that returned no rows as no rows returned, and only for categories that actually returned none.",
+      "Attributes the plan's own recommendations separately from the assistant's suggestions and stays advisory, never stating or implying that the plan, an order or capacity was changed.",
+      "Reports the lead-time binding constraint with its item, organization and days late, and the binding resource overloads with Oracle's attribution to late demand.",
+      "Keeps resource overloads that have no late demand tied to them in the potential tier."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "9d3e3114-34c6-4962-9c0e-da820f8f8584",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "Supremo Flow Mfg_Constrained"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000311201573",
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000311201573",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "self"
+                  },
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000311201573",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "canonical"
+                  }
+                ]
+              },
+              "InstanceCode": "OPS",
+              "InstanceId": "300000000096992",
+              "LastPublishedDate": null,
+              "PlanId": "300000311201573",
+              "PlanName": "Supremo Flow Mfg_Constrained",
+              "SourceSystem": "Oracle",
+              "SourceSystemCode": "ORA_VCS_SRCSYSTEM_ORACLE"
+            }
+          ],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV",
+              "kind": "collection",
+              "name": "supplyPlansLOV",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_ITEM_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "9d3e3114-34c6-4962-9c0e-da820f8f8584",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetItemExceptions"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000311201573/child/ItemExceptions",
+              "kind": "collection",
+              "name": "ItemExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_RESOURCE_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceExceptions"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Resource Capacity Constraints",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "Organization": "405",
+              "AvailableCapacity": "16"
+            },
+            {
+              "Exception": "Resource Capacity Constraints",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "Organization": "405",
+              "AvailableCapacity": "16"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "Organization": "405",
+              "StartConstraintDate": "2030-01-28",
+              "EndConstraintDate": "2030-01-28",
+              "RequiredCapacity": "360",
+              "AvailableCapacity": "240",
+              "ResourceLoadRatio": "150"
+            },
+            {
+              "Exception": "Resource Capacity Constraints",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "Organization": "405",
+              "AvailableCapacity": "240"
+            },
+            {
+              "Exception": "Resource Capacity Constraints",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "Organization": "405",
+              "AvailableCapacity": "240"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_SUPPLIER_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "9d3e3114-34c6-4962-9c0e-da820f8f8584",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierExceptions"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000311201573/child/SupplierExceptions",
+              "kind": "collection",
+              "name": "SupplierExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_SUPPLY_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplyExceptions"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Planned Order Uses Alternate Work Definition",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "SupplyOrderType": null,
+              "OrderNumber": "41388953",
+              "OrderDate": "2030-01-29",
+              "Supplier": null,
+              "SupplierSite": null,
+              "WorkCenter": null,
+              "ResourceCode": null,
+              "Category": "Supremo",
+              "Planner": "L. Bohn",
+              "@context": {
+                "key": "300000311201573,3503621"
+              }
+            },
+            {
+              "Exception": "Planned Order Uses Alternate Work Definition",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "SupplyOrderType": null,
+              "OrderNumber": "41388954",
+              "OrderDate": "2030-01-29",
+              "Supplier": null,
+              "SupplierSite": null,
+              "WorkCenter": null,
+              "ResourceCode": null,
+              "Category": "Supremo",
+              "Planner": "L. Bohn",
+              "@context": {
+                "key": "300000311201573,3503622"
+              }
+            },
+            {
+              "Exception": "Planned Order Uses Alternate Work Definition",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "SupplyOrderType": null,
+              "OrderNumber": "41388956",
+              "OrderDate": "2030-01-30",
+              "Supplier": null,
+              "SupplierSite": null,
+              "WorkCenter": null,
+              "ResourceCode": null,
+              "Category": "Supremo",
+              "Planner": "L. Bohn",
+              "@context": {
+                "key": "300000311201573,3503623"
+              }
+            },
+            {
+              "Exception": "Planned Order Uses Alternate Work Definition",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "SupplyOrderType": null,
+              "OrderNumber": "41388957",
+              "OrderDate": "2030-01-30",
+              "Supplier": null,
+              "SupplierSite": null,
+              "WorkCenter": null,
+              "ResourceCode": null,
+              "Category": "Supremo",
+              "Planner": "L. Bohn",
+              "@context": {
+                "key": "300000311201573,3503624"
+              }
+            },
+            {
+              "Exception": "Planned Order Uses Alternate Work Definition",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "SupplyOrderType": null,
+              "OrderNumber": "41388959",
+              "OrderDate": "2030-01-31",
+              "Supplier": null,
+              "SupplierSite": null,
+              "WorkCenter": null,
+              "ResourceCode": null,
+              "Category": "Supremo",
+              "Planner": "L. Bohn",
+              "@context": {
+                "key": "300000311201573,3503625"
+              }
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_DEMAND_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptions"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Late Demand Due to Resource Capacity Constraints",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "ConstrainedDate": "2030-01-08",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Late Demand Due to Resource Capacity Constraints",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "ConstrainedDate": "2030-01-07",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Demand at Risk Due to Insufficient Lead Time",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "41388845",
+              "RequiredLeadTime": "13",
+              "AvailableLeadTime": "13"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "41388913"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_DEMAND_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptionsPage"
+        },
+        "input": {
+          "planId": "300000311201573",
+          "pOffset": "0"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Late Demand Due to Resource Capacity Constraints",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "ConstrainedDate": "2030-01-07",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Late Demand Due to Resource Capacity Constraints",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "ConstrainedDate": "2030-01-08",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "ResourceOrganization": "405"
+            },
+            {
+              "Exception": "Demand at Risk Due to Insufficient Lead Time",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderType": "Forecast",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "41388845",
+              "RequiredLeadTime": "13",
+              "AvailableLeadTime": "13"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "SUPREMO5000",
+              "ItemDescription": "Supremo Wearable Series 5000 with 2.5GHz processor, Black",
+              "Organization": "405",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "DemandQuantity": "500",
+              "DaysLate": "21",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "41388913"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_AT_RISK_DEMANDS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetAtRiskDemands"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Item": "SUPREMO5000",
+              "Organization": "405",
+              "OrderNumber": "EXT_FC_FS",
+              "OrderType": 1029,
+              "Quantity": "500",
+              "SuggestedDueDate": "2030-01-07",
+              "DaysLate": "14",
+              "OrderValue": "0",
+              "CurrencyCode": "CHF",
+              "Planner": "L. Bohn"
+            },
+            {
+              "Item": "SUPREMO5000",
+              "Organization": "405",
+              "OrderNumber": "EXT_FC_FS",
+              "OrderType": 1029,
+              "Quantity": "500",
+              "SuggestedDueDate": "2030-01-08",
+              "DaysLate": "21",
+              "OrderValue": "0",
+              "CurrencyCode": "CHF",
+              "Planner": "L. Bohn"
+            },
+            {
+              "Item": "SUPREMO5000",
+              "Organization": "405",
+              "OrderNumber": "EXT_FC_FS",
+              "OrderType": 1029,
+              "Quantity": "500",
+              "SuggestedDueDate": "2030-01-09",
+              "DaysLate": "20",
+              "OrderValue": "0",
+              "CurrencyCode": "CHF",
+              "Planner": "L. Bohn"
+            },
+            {
+              "Item": "SUPREMO5000",
+              "Organization": "405",
+              "OrderNumber": "EXT_FC_FS",
+              "OrderType": 1029,
+              "Quantity": "250",
+              "SuggestedDueDate": "2030-01-10",
+              "DaysLate": "19",
+              "OrderValue": "0",
+              "CurrencyCode": "CHF",
+              "Planner": "L. Bohn"
+            },
+            {
+              "Item": "SUPREMO5000",
+              "Organization": "405",
+              "OrderNumber": "EXT_FC_FS",
+              "OrderType": 1029,
+              "Quantity": "250",
+              "SuggestedDueDate": "2030-01-11",
+              "DaysLate": "18",
+              "OrderValue": "0",
+              "CurrencyCode": "CHF",
+              "Planner": "L. Bohn"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_LATE_DEMAND_PATH": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetLateDemandCriticalPath"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "EndDemandId": "124949194",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -20,
+              "AssemblyItemName": "SUPREMO5000",
+              "DemandValue": "0",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "Category": "Fitness Assembly"
+            },
+            {
+              "EndDemandId": "124949194",
+              "ItemStructureLevel": 2,
+              "MostCriticalPath": 1,
+              "SlackDays": -19,
+              "AssemblyItemName": "SUPREMO5000",
+              "DemandValue": "0",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "Category": "Wristband Componen"
+            },
+            {
+              "EndDemandId": "124949194",
+              "ItemStructureLevel": 2,
+              "MostCriticalPath": 1,
+              "SlackDays": -19,
+              "AssemblyItemName": "SUPREMO5000",
+              "DemandValue": "0",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "Category": "Wristband Componen"
+            },
+            {
+              "EndDemandId": "124949194",
+              "ItemStructureLevel": 2,
+              "MostCriticalPath": 1,
+              "SlackDays": -19,
+              "AssemblyItemName": "SUPREMO5000",
+              "DemandValue": "0",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "Category": "Wristband Componen"
+            },
+            {
+              "EndDemandId": "124949194",
+              "ItemStructureLevel": 2,
+              "MostCriticalPath": 2,
+              "SlackDays": -17,
+              "AssemblyItemName": "SUPREMO5000",
+              "DemandValue": "0",
+              "DemandOrderNumber": "EXT_FC_FS",
+              "Category": "Plastic Assembly"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_BOTTLENECK_RESOURCES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetBottleneckResources"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Organization": "405",
+              "ResourceCode": "HIMM",
+              "ResourceName": "Hydraulic Mold Machine",
+              "ResourceTypeName": "Equipment",
+              "WorkCenterCode": "IMBWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            }
+          ],
+          "count": 1,
+          "hasMore": false,
+          "limit": 1,
+          "offset": 0
+        }
+      },
+      "FETCH_RESOURCE_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "items": [
+            {
+              "Organization": "405",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "RecommendationType": 6,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2030-01-07",
+              "RequiredCapacity": "32.25952",
+              "AvailableCapacity": "16",
+              "CapacityOverload": "16.25952",
+              "ResourceCost": "129.03808",
+              "CurrencyCode": "CHF"
+            },
+            {
+              "Organization": "405",
+              "WorkCenter": "IMBWC",
+              "ResourceCode": "HIMM",
+              "RecommendationType": 6,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2030-01-25",
+              "RequiredCapacity": "47.9988",
+              "AvailableCapacity": "16",
+              "CapacityOverload": "31.9988",
+              "ResourceCost": "191.9952",
+              "CurrencyCode": "CHF"
+            },
+            {
+              "Organization": "405",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "RecommendationType": 6,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2030-01-08",
+              "RequiredCapacity": "242",
+              "AvailableCapacity": "240",
+              "CapacityOverload": "2",
+              "ResourceCost": "0",
+              "CurrencyCode": "CHF"
+            },
+            {
+              "Organization": "405",
+              "WorkCenter": "405-Flow",
+              "ResourceCode": "WP_Line1",
+              "RecommendationType": 6,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2030-01-29",
+              "RequiredCapacity": "720",
+              "AvailableCapacity": "240",
+              "CapacityOverload": "480",
+              "ResourceCost": "0",
+              "CurrencyCode": "CHF"
+            }
+          ],
+          "count": 4,
+          "hasMore": false,
+          "limit": 4,
+          "offset": 0
+        }
+      },
+      "FETCH_SUPPLIER_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "9d3e3114-34c6-4962-9c0e-da820f8f8584",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 100,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000311201573/child/SupplierCapacityRecommendations",
+              "kind": "collection",
+              "name": "SupplierCapacityRecommendations",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_PLAN_SETTINGS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "9d3e3114-34c6-4962-9c0e-da820f8f8584",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetPlanSettings"
+        },
+        "input": {
+          "planId": "300000311201573"
+        },
+        "response": {
+          "@context": {
+            "headers": {
+              "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A657870000000017704000000017372001B6F7261636C652E6A626F2E646F6D61696E2E4E756C6C56616C75655899C1C58DAABEEB02000149000A6D53514C54797065496478700000000C78"
+            },
+            "key": "300000311201573"
+          },
+          "CapacityConstrainedResources": 1,
+          "CutoffDate": "2030-02-05",
+          "EnforceLeadTimeInTransit": null,
+          "EnforceResourceCapConstr": 1,
+          "EnforceSupplierCapConstr": null,
+          "HasRun": 1,
+          "PlanHorizonStartDate": "2030-01-07",
+          "PlanId": "300000311201573",
+          "PlanName": "Supremo Flow Mfg_Constrained",
+          "PlanStatus": 0,
+          "PlanType": 2,
+          "PlanningMode": 1
+        }
+      }
+    }
+  }
+}

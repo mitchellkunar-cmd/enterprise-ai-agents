@@ -1,0 +1,1759 @@
+{
+  "supportedObjectId": "300000349483264",
+  "name": "Planning Exceptions Advisor",
+  "description": "Supply plan list plus plan-wide supply, demand, item, resource and supplier exceptions for a supply plan, with each exception's Action Taken and Notes flags. Used by the Planning Exceptions Advisor to resolve the plan the user is in or names, then answer exception questions for that plan.",
+  "objectCode": "TER_SCM_PLANNING_EXCEPTIONS_ADVISOR",
+  "family": "SCM",
+  "product": "SUPPLY_CHAIN_PLANNING",
+  "objectSource": "HCM_SEARCH",
+  "restResourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans",
+  "seededFlag": false,
+  "mandatoryFlag": false,
+  "objectProperties": {
+    "jsonSchemaName": "supportedObjectProperties",
+    "jsonSchemaVersion": 1,
+    "tools": [
+      {
+        "name": "GetSupplyPlans",
+        "description": "Returns every supply plan as PlanId and PlanName (plus PlanType and HasRun). Use it to turn a plan name the user gives, or a plan name from the page context, into the PlanId every other function needs. Match the name ignoring case and minor wording differences.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans?onlyData=true&totalResults=true&limit=250&fields=PlanId,PlanName,PlanType,HasRun",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [],
+        "sampleQueries": [
+          {
+            "description": "This example response from the GetSupplyPlans function shows a collection of supply plans, each identified by PlanId and PlanName, along with their PlanType and HasRun status. It demonstrates how to retrieve a list of available supply plans to map plan names to their corresponding PlanId for further processing within the Planning Exceptions Advisor.",
+            "query": {
+              "items": [
+                {
+                  "PlanId": 300000175986807,
+                  "PlanName": "Supply Plan",
+                  "PlanType": 2,
+                  "HasRun": 1
+                },
+                {
+                  "PlanId": 300000143369386,
+                  "PlanName": "Global Order Promising",
+                  "PlanType": 2,
+                  "HasRun": 1
+                },
+                {
+                  "PlanId": 300000181952368,
+                  "PlanName": "Aut. Test: Vision Prod Plan",
+                  "PlanType": 3,
+                  "HasRun": 1
+                }
+              ],
+              "totalResults": 125,
+              "count": 3,
+              "hasMore": false,
+              "limit": 500,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptions",
+        "description": "Supply-order exceptions for the plan, highest order value first (up to 25 rows): substitute components, alternate resources/routings/suppliers/facilities, orders to reschedule in/out/cancel, past due orders, compressed lead times. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&limit=25&orderBy=OrderValue:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 4,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetSupplyExceptions shows a list of supply-order exceptions for a supply plan, ordered by highest OrderValue. Each record highlights key details such as Exception type, Item and ItemDescription, Organization, OrderNumber, OrderDate, Quantity, OrderValue with CurrencyCode, SourceOrganization, Planner, and flags for ActionTaken and Notes, helping planners identify and manage exceptions like alternate sourcing or substitute components.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9210",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771810",
+                  "OrderDate": "2028-04-07",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 187301,
+                  "OrderValue": 1873010,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 29,
+                  "Exception": "Planned Order uses Substitute Component",
+                  "Item": "SA9520",
+                  "ItemDescription": "Final Assembly 2 - Medium Speed",
+                  "Organization": "FS:A21",
+                  "SupplyOrderType": null,
+                  "OrderNumber": "36774183",
+                  "OrderDate": "2028-02-11",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 166771,
+                  "OrderValue": 1667710,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": "SA9410",
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": null,
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9310",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771920",
+                  "OrderDate": "2028-03-24",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 133790,
+                  "OrderValue": 1337900,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 523,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptionsByType",
+        "description": "Supply exceptions of one exception type for the plan (up to 25 rows, highest order value first). totalResults gives the count for that type. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&limit=25&q=Exception='{exceptionName}'&orderBy=OrderValue:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 7,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "exceptionName",
+            "dataType": "string",
+            "description": "Exact exception type name, for example Past Due Orders or Late Supply Pegged to Sales Order.",
+            "id": 8,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetSupplyExceptionsByType shows a list of supply exceptions of the type \"Order Sourced from Alternate Facility\" for a specific supply plan. Each record details key entities such as ExceptionId, Item, ItemDescription, Organization, SupplyOrderType, OrderNumber, OrderDate, Quantity, OrderValue, CurrencyCode, SourceOrganization, Planner, and flags for ActionTaken and Notes, highlighting unresolved exceptions assigned to planner G. Larkin.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9210",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771810",
+                  "OrderDate": "2028-04-07",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 187301,
+                  "OrderValue": 1873010,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9310",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771920",
+                  "OrderDate": "2028-03-24",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 133790,
+                  "OrderValue": 1337900,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9310",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A12",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36772049",
+                  "OrderDate": "2028-12-29",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 84501,
+                  "OrderValue": 845010,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A01",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 83,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptionsForItem",
+        "description": "Supply exceptions for one item in the plan (up to 25 rows). ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&limit=25&q=Item='{itemName}'&orderBy=OrderValue:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 11,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "itemName",
+            "dataType": "string",
+            "description": "Exact item number as it appears in the plan, for example SA9520.",
+            "id": 12,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a list of supply exceptions for the item \"SA9520\" within a specific supply plan, highlighting multiple planned orders that use a substitute component \"SA9410.\" Key entities include ExceptionId, Exception description, Item, ItemDescription, Organization, OrderNumber, OrderDate, Quantity, OrderValue with CurrencyCode, Planner, ActionTaken status, and Notes flag, illustrating unresolved exceptions tracked by the Planning Exceptions Advisor.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 29,
+                  "Exception": "Planned Order uses Substitute Component",
+                  "Item": "SA9520",
+                  "ItemDescription": "Final Assembly 2 - Medium Speed",
+                  "Organization": "FS:A21",
+                  "SupplyOrderType": null,
+                  "OrderNumber": "36774183",
+                  "OrderDate": "2028-02-11",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 166771,
+                  "OrderValue": 1667710,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": "SA9410",
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": null,
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 29,
+                  "Exception": "Planned Order uses Substitute Component",
+                  "Item": "SA9520",
+                  "ItemDescription": "Final Assembly 2 - Medium Speed",
+                  "Organization": "FS:A21",
+                  "SupplyOrderType": null,
+                  "OrderNumber": "36774177",
+                  "OrderDate": "2028-01-19",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 105275,
+                  "OrderValue": 1052750,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": "SA9410",
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": null,
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 29,
+                  "Exception": "Planned Order uses Substitute Component",
+                  "Item": "SA9520",
+                  "ItemDescription": "Final Assembly 2 - Medium Speed",
+                  "Organization": "FS:A21",
+                  "SupplyOrderType": null,
+                  "OrderNumber": "36774266",
+                  "OrderDate": "2028-12-01",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 78705,
+                  "OrderValue": 787050,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": "SA9410",
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": null,
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 108,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptionsWithNotes",
+        "description": "Supply exceptions in the plan that have at least one note (Notes = 1), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&limit=25&q=Notes=1&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 15,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of supply exceptions within a specific supply plan that have at least one note (Notes = 1). Each exception includes key details such as ExceptionId, Item, Supplier, ActionTaken status, and Notes flag, helping planners track and manage exceptions that require attention. The response also indicates the totalResults count and limits the output to 50 records.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptions",
+        "description": "Demand exceptions for the plan (up to 25 rows, in plan order): late demand, demand at risk, late replenishment, late supply pegged to demand, past due sales orders, quantity not satisfied. Use GetLateDemandExceptions to rank by lateness. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&limit=25&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 18,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetDemandExceptions shows a list of demand-related supply plan exceptions, specifically multiple instances of \"Late Supply Pegged to Forecast\" for item SA9510 within organization FS:D01. Each record includes key details such as ExceptionId, Exception type, Item, ItemDescription, DemandQuantity, DaysLate, SupplyOrderType, SupplyOrderNumber, SupplyDueDate, and flags for ActionTaken and Notes, illustrating unresolved late supply issues linked to forecasted demand.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774615",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774060",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order co-product",
+                  "SupplyOrderNumber": "36773753",
+                  "SupplyDueDate": "2028-01-05",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 3942,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetLateDemandExceptions",
+        "description": "Demand exceptions that are late (DaysLate greater than 0), most days late first, up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&limit=25&q=DaysLate>0&orderBy=DaysLate:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 21,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a list of up to 50 late demand exceptions for a supply plan, where each exception has a DaysLate value greater than zero and is ordered by the most days late first. Key entities include ExceptionId, Exception description, Item and ItemDescription, Organization, DemandQuantity, SupplyOrderType and SupplyOrderNumber, SupplyDueDate, along with ActionTaken and Notes flags indicating whether the exception has been addressed or annotated.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D02",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 10785,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 42,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36773493",
+                  "SupplyDueDate": "2028-03-31",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D02",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 10785,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 42,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36766736",
+                  "SupplyDueDate": "2028-03-24",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D02",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 10785,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 42,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36766872",
+                  "SupplyDueDate": "2028-04-07",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 2447,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptionsByType",
+        "description": "Demand exceptions of one exception type for the plan (up to 25 rows). totalResults gives the count for that type. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&limit=25&q=Exception='{exceptionName}'&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 24,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "exceptionName",
+            "dataType": "string",
+            "description": "Exact exception type name, for example Past Due Orders or Late Supply Pegged to Sales Order.",
+            "id": 25,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of demand exceptions of the type \"Late Supply Pegged to Forecast\" for a specific supply plan. It includes key details such as ExceptionId, Item, ItemDescription, Organization, DemandQuantity, DaysLate, SupplyOrderType, SupplyOrderNumber, SupplyDueDate, ActionTaken, and Notes, highlighting late supply issues and their current resolution status.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774615",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774060",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order co-product",
+                  "SupplyOrderNumber": "36773753",
+                  "SupplyDueDate": "2028-01-05",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 2340,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptionsForItem",
+        "description": "Demand exceptions for one item in the plan (up to 25 rows). ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&limit=25&q=Item='{itemName}'&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 28,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "itemName",
+            "dataType": "string",
+            "description": "Exact item number as it appears in the plan, for example SA9520.",
+            "id": 29,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of demand exceptions for the item \"SA9110\" within a specific supply plan. Each record details exceptions such as \"Late Supply Pegged to Forecast,\" including key data like DemandQuantity, DaysLate, SupplyOrderNumber, SupplyDueDate, and flags for ActionTaken and Notes, helping planners identify and manage late supply issues for that item.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 2797,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 17,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36773247",
+                  "SupplyDueDate": "2028-02-11",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 2797,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 17,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36772263",
+                  "SupplyDueDate": "2028-02-11",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9110",
+                  "ItemDescription": "Final Sellable Assembly",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 2797,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 17,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36771692",
+                  "SupplyDueDate": "2028-02-11",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 671,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptionsWithNotes",
+        "description": "Demand exceptions in the plan that have at least one note (Notes = 1), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&limit=25&q=Notes=1&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 32,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of demand exceptions within a supply plan that have at least one note (Notes = 1). It includes key details such as ExceptionId, Item, DemandOrderNumber, Customer, DemandQuantity, ActionTaken status, and Notes flag, helping planners track and manage demand-related issues with documented actions and comments. The sample currently returns no records but indicates the totalResults and pagination information.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetItemExceptions",
+        "description": "Item-level exceptions for the plan (shortages, excess, below safety stock), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/ItemExceptions?onlyData=true&totalResults=true&limit=25&fields=ExceptionId,Exception,Item,ItemDescription,Organization,Category,Planner,FromDate,ToDate,ExceptionQuantity,DaysOfShortage,ValueOfShortage,DaysOfExcess,CurrencyCode,SafetyStockTarget,ProjectedAvailableBalance,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 35,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetItemExceptions shows an empty collection of item-level exceptions for a specific supply plan, with no records returned. It includes metadata such as totalResults, count, limit, and links, indicating the structure used to report shortages, excesses, and safety stock exceptions along with their ActionTaken and Notes flags.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetItemExceptionsWithNotes",
+        "description": "Item exceptions in the plan that have at least one note (Notes = 1), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/ItemExceptions?onlyData=true&totalResults=true&limit=25&q=Notes=1&fields=ExceptionId,Exception,Item,ItemDescription,Organization,Category,Planner,FromDate,ToDate,ExceptionQuantity,DaysOfShortage,ValueOfShortage,DaysOfExcess,CurrencyCode,SafetyStockTarget,ProjectedAvailableBalance,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 38,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of item exceptions within a supply plan that have at least one note (Notes = 1). It includes key details such as ExceptionId, Item, ExceptionQuantity, ActionTaken status, and Notes flag, helping planners track and manage exceptions that require attention or have been actioned. The sample currently returns no records but indicates the totalResults and pagination information for up to 50 exceptions.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetResourceExceptions",
+        "description": "Resource capacity exceptions for the plan, most overloaded first (ResourceLoadRatio is load percent), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/ResourceExceptions?onlyData=true&totalResults=true&limit=25&q=ResourceLoadRatio>0&orderBy=ResourceLoadRatio:desc&fields=ExceptionId,Exception,WorkCenter,ResourceCode,Organization,StartConstraintDate,EndConstraintDate,RequiredCapacity,AvailableCapacity,ResourceLoadRatio,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 41,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a list of resource capacity exceptions for a supply plan, ordered by the highest ResourceLoadRatio indicating the most overloaded resources. Each record includes key details such as ExceptionId, Exception type, WorkCenter, ResourceCode, Organization, constraint dates, RequiredCapacity, AvailableCapacity, ResourceLoadRatio, and flags for ActionTaken and Notes. It highlights resources that exceed their available capacity, helping planners identify and address overload issues.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 14,
+                  "Exception": "Resource Overloaded",
+                  "WorkCenter": "ASWWC",
+                  "ResourceCode": "ABINM",
+                  "Organization": "FE:415",
+                  "StartConstraintDate": "2028-01-19",
+                  "EndConstraintDate": "2028-01-19",
+                  "RequiredCapacity": 590.99172,
+                  "AvailableCapacity": 16,
+                  "ResourceLoadRatio": 3693.6983,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 14,
+                  "Exception": "Resource Overloaded",
+                  "WorkCenter": "FVRWC",
+                  "ResourceCode": "AJIG",
+                  "Organization": "FE:410",
+                  "StartConstraintDate": "2028-01-20",
+                  "EndConstraintDate": "2028-01-20",
+                  "RequiredCapacity": 483.45165,
+                  "AvailableCapacity": 16,
+                  "ResourceLoadRatio": 3021.5728,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 14,
+                  "Exception": "Resource Overloaded",
+                  "WorkCenter": "FVRWC",
+                  "ResourceCode": "RTS",
+                  "Organization": "FE:410",
+                  "StartConstraintDate": "2028-01-20",
+                  "EndConstraintDate": "2028-01-20",
+                  "RequiredCapacity": 483.45165,
+                  "AvailableCapacity": 16,
+                  "ResourceLoadRatio": 3021.5728,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 498,
+              "count": 3,
+              "hasMore": true,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetResourceExceptionsWithNotes",
+        "description": "Resource exceptions in the plan that have at least one note (Notes = 1), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/ResourceExceptions?onlyData=true&totalResults=true&limit=25&q=Notes=1&fields=ExceptionId,Exception,WorkCenter,ResourceCode,Organization,StartConstraintDate,EndConstraintDate,RequiredCapacity,AvailableCapacity,ResourceLoadRatio,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 44,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example shows a response from the GetResourceExceptionsWithNotes function, returning a collection of resource exceptions within a supply plan that have at least one note (Notes = 1). It includes key data such as ExceptionId, WorkCenter, ResourceCode, ActionTaken status, and Notes flag, with pagination details like totalResults and limit. The sample response indicates no matching exceptions were found for the specified planId.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplierExceptions",
+        "description": "Supplier capacity exceptions for the plan, highest overload percent first, up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplierExceptions?onlyData=true&totalResults=true&limit=25&orderBy=OverloadPercent:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,Supplier,SupplierSite,FromDate,ToDate,RequiredCapacity,AvailableCapacity,OverloadPercent,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 47,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetSupplierExceptions shows a list of supplier capacity exceptions for a supply plan, ordered by highest OverloadPercent. Each record details the ExceptionId, Exception type, Item and ItemDescription, Supplier and SupplierSite, date range (FromDate to ToDate), RequiredCapacity, AvailableCapacity, OverloadPercent, and flags for ActionTaken and Notes, helping planners identify and manage supplier overload issues.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 15,
+                  "Exception": "Supplier Capacity Overloaded",
+                  "Item": "ECM10014",
+                  "ItemDescription": "2\" x 4.5\" Robotically Welded Steel Frame",
+                  "Organization": null,
+                  "Supplier": "Marx Extrusion and Fabrication",
+                  "SupplierSite": "Marx Supremo US",
+                  "FromDate": "2028-01-17",
+                  "ToDate": "2028-01-18",
+                  "RequiredCapacity": 2338,
+                  "AvailableCapacity": 300,
+                  "OverloadPercent": 779.3333,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 15,
+                  "Exception": "Supplier Capacity Overloaded",
+                  "Item": "ECM20039",
+                  "ItemDescription": "22 inch tilting touchscreen display",
+                  "Organization": null,
+                  "Supplier": "Liberty Electric",
+                  "SupplierSite": "LE Supremo US",
+                  "FromDate": "2028-01-14",
+                  "ToDate": "2028-01-14",
+                  "RequiredCapacity": 3940,
+                  "AvailableCapacity": 900,
+                  "OverloadPercent": 437.7778,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 15,
+                  "Exception": "Supplier Capacity Overloaded",
+                  "Item": "ECM10010",
+                  "ItemDescription": "1.5\" x 4\" Robotically Welded Steel Frame",
+                  "Organization": null,
+                  "Supplier": "Marx Extrusion and Fabrication",
+                  "SupplierSite": "Marx Supremo US",
+                  "FromDate": "2028-03-19",
+                  "ToDate": "2028-03-19",
+                  "RequiredCapacity": 833,
+                  "AvailableCapacity": 700,
+                  "OverloadPercent": 119,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 5,
+              "count": 3,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplierExceptionsWithNotes",
+        "description": "Supplier exceptions in the plan that have at least one note (Notes = 1), up to 25 rows. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplierExceptions?onlyData=true&totalResults=true&limit=25&q=Notes=1&fields=ExceptionId,Exception,Item,ItemDescription,Organization,Supplier,SupplierSite,FromDate,ToDate,RequiredCapacity,AvailableCapacity,OverloadPercent,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 50,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of supplier exceptions within a supply plan that have at least one note (Notes = 1). It includes key data such as ExceptionId, Exception details, Item and Supplier information, ActionTaken status, and Notes flags, with pagination details indicating no exceptions found in this case.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 50,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetItemNotes",
+        "description": "Returns planner notes (note text, note type, author, creation date and the context the note is attached to) for one plan and one item, organization, category, week or period value. Use it to read what a note says. Returns an empty items list when there are no notes.",
+        "operationType": "POST",
+        "resourcePath": "/fscmRestApi/scp/11.13.18.05/planningNotes/itemNotes",
+        "resourceType": "HCM_SEARCH",
+        "bodyTemplate": "{\"ItemName\":\"{itemName}\",\"PlanId\":\"{planId}\"}",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "itemName",
+            "dataType": "string",
+            "description": "Item number (or organization, category, week or period value) whose notes to read.",
+            "id": 53,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "planId",
+            "dataType": "string",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 54,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "Request body asking for the planner notes on item SA9520 in a supply plan.",
+            "query": {
+              "ItemName": "SA9520",
+              "PlanId": "300000222179886"
+            },
+            "sampleType": "request"
+          },
+          {
+            "description": "This example shows a response from the GetItemNotes function returning an empty items list, indicating that there are no planner notes available for the specified planId and itemName. The function retrieves notes including note text, note type, author, creation date, and context attached to a particular plan and item or related entity.",
+            "query": {
+              "items": [],
+              "count": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptionsNotActioned",
+        "description": "Supply exceptions in the plan that no planner has marked as actioned (ActionTaken = 2), highest order value first, up to 25 rows. Use totalResults as the plan-wide count of not-actioned supply exceptions. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count for the filter; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&q=ActionTaken=2&limit=25&orderBy=OrderValue:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 58,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a list of up to 25 supply exceptions from a supply plan where no planner has marked ActionTaken as completed (ActionTaken = 2). Each record highlights key details such as ExceptionId, Exception type, Item and ItemDescription, Organization, OrderNumber, OrderDate, Quantity, OrderValue with CurrencyCode, SourceOrganization, Planner, and whether Notes exist. The totalResults field indicates the overall count of not-actioned supply exceptions for the plan.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9210",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771810",
+                  "OrderDate": "2028-04-07",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 187301,
+                  "OrderValue": 1873010,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 29,
+                  "Exception": "Planned Order uses Substitute Component",
+                  "Item": "SA9520",
+                  "ItemDescription": "Final Assembly 2 - Medium Speed",
+                  "Organization": "FS:A21",
+                  "SupplyOrderType": null,
+                  "OrderNumber": "36774183",
+                  "OrderDate": "2028-02-11",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 166771,
+                  "OrderValue": 1667710,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": "SA9410",
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": null,
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 31,
+                  "Exception": "Order Sourced from Alternate Facility",
+                  "Item": "SD9310",
+                  "ItemDescription": "Tested Die",
+                  "Organization": "FS:A11",
+                  "SupplyOrderType": "Planned order",
+                  "OrderNumber": "36771920",
+                  "OrderDate": "2028-03-24",
+                  "OldDueDate": null,
+                  "DaysPastDue": null,
+                  "RescheduledDays": null,
+                  "Quantity": 133790,
+                  "OrderValue": 1337900,
+                  "CurrencyCode": "USD",
+                  "FirmStatus": null,
+                  "Supplier": null,
+                  "SupplierSite": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "SubstituteComponent": null,
+                  "SubstituteResourceCode": null,
+                  "AlternateRouting": null,
+                  "AlternateSupplier": null,
+                  "SourceOrganization": "FS:A02",
+                  "Planner": "G. Larkin",
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 523,
+              "count": 3,
+              "hasMore": true,
+              "limit": 25,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetSupplyExceptionsActioned",
+        "description": "Supply exceptions in the plan that a planner has marked as actioned (ActionTaken = 1), highest order value first, up to 25 rows. Use totalResults as the plan-wide count of actioned supply exceptions. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count for the filter; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/SupplyExceptions?onlyData=true&totalResults=true&q=ActionTaken=1&limit=25&orderBy=OrderValue:desc&fields=ExceptionId,Exception,Item,ItemDescription,Organization,SupplyOrderType,OrderNumber,OrderDate,OldDueDate,DaysPastDue,RescheduledDays,Quantity,OrderValue,CurrencyCode,FirmStatus,Supplier,SupplierSite,WorkCenter,ResourceCode,SubstituteComponent,SubstituteResourceCode,AlternateRouting,AlternateSupplier,SourceOrganization,Planner,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 61,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response from GetSupplyExceptionsActioned shows a collection of supply exceptions within a supply plan that have been marked as actioned by a planner (ActionTaken = 1). It includes key data such as ExceptionId, Item, OrderNumber, OrderValue, and Notes flags, with totalResults indicating the total count of such exceptions for the plan. In this sample, no actioned exceptions are returned (items is empty), and totalResults is zero.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 25,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptionsNotActioned",
+        "description": "Demand exceptions in the plan that no planner has marked as actioned (ActionTaken = 2), up to 25 rows. Use totalResults as the plan-wide count of not-actioned demand exceptions. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count for the filter; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&q=ActionTaken=2&limit=25&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 64,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a list of up to 25 demand exceptions from a supply plan where no planner has marked ActionTaken as 1 (actioned). Each record details key entities such as ExceptionId, Exception description, Item and ItemDescription, Organization, DemandQuantity, DaysLate, SupplyOrderType, SupplyOrderNumber, SupplyDueDate, along with ActionTaken and Notes flags, highlighting outstanding demand issues requiring attention.",
+            "query": {
+              "items": [
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774615",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order",
+                  "SupplyOrderNumber": "36774060",
+                  "SupplyDueDate": "2028-01-06",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                },
+                {
+                  "ExceptionId": 26,
+                  "Exception": "Late Supply Pegged to Forecast",
+                  "Item": "SA9510",
+                  "ItemDescription": "Final Assembly 2 - High Speed",
+                  "Organization": "FS:D01",
+                  "DemandOrderType": null,
+                  "DemandOrderNumber": null,
+                  "Customer": null,
+                  "CustomerSite": null,
+                  "DemandQuantity": 72771,
+                  "DemandSatisfiedDate": null,
+                  "QuantitySatisfiedByDemandDate": null,
+                  "DaysLate": 4,
+                  "QuantityMismatch": null,
+                  "SupplyOrderType": "Planned order co-product",
+                  "SupplyOrderNumber": "36773753",
+                  "SupplyDueDate": "2028-01-05",
+                  "ExceptionValue": null,
+                  "OrderValue": null,
+                  "WorkCenter": null,
+                  "ResourceCode": null,
+                  "Supplier": null,
+                  "ActionTaken": 2,
+                  "Notes": 0
+                }
+              ],
+              "totalResults": 3942,
+              "count": 3,
+              "hasMore": true,
+              "limit": 25,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "GetDemandExceptionsActioned",
+        "description": "Demand exceptions in the plan that a planner has marked as actioned (ActionTaken = 1), up to 25 rows. Use totalResults as the plan-wide count of actioned demand exceptions. ActionTaken is 1 when a planner has marked the exception as actioned and 2 when not. Notes is 1 when the exception has at least one note and 0 when not. totalResults is the full count for the filter; only the first rows are returned.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/DemandExceptions?onlyData=true&totalResults=true&q=ActionTaken=1&limit=25&fields=ExceptionId,Exception,Item,ItemDescription,Organization,DemandOrderType,DemandOrderNumber,Customer,CustomerSite,DemandQuantity,DemandSatisfiedDate,QuantitySatisfiedByDemandDate,DaysLate,QuantityMismatch,SupplyOrderType,SupplyOrderNumber,SupplyDueDate,ExceptionValue,OrderValue,WorkCenter,ResourceCode,Supplier,ActionTaken,Notes",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID of the supply plan (for example 300000222179886), as resolved by the workflow, the page context or GetSupplyPlans. The argument name is planId with a lower-case p. Never ask the user for it.",
+            "id": 67,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "This example response shows a collection of demand exceptions within a supply plan that have been marked as actioned by a planner (ActionTaken = 1). It includes key details such as ExceptionId, Item, DemandOrderNumber, Customer, DemandQuantity, and flags for ActionTaken and Notes, along with the totalResults count indicating the overall number of actioned demand exceptions for the plan.",
+            "query": {
+              "items": [],
+              "totalResults": 0,
+              "count": 0,
+              "hasMore": false,
+              "limit": 25,
+              "offset": 0
+            },
+            "sampleType": "response"
+          }
+        ]
+      },
+      {
+        "name": "FetchPlanChild",
+        "description": "Reads one child collection of a supply plan (SupplyExceptions, DemandExceptions, ItemExceptions, ResourceExceptions or SupplierExceptions) with one filter condition, a sort and a field list. Used by workflow code, which builds every argument.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlans/{planId}/child/{childName}?onlyData=true&totalResults=true&limit={limit}&q={filter}&orderBy={orderBy}&fields={fields}",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "planId",
+            "dataType": "integer",
+            "description": "15-digit plan ID.",
+            "id": 101,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "childName",
+            "dataType": "string",
+            "description": "Child collection name, for example SupplyExceptions.",
+            "id": 102,
+            "isToken": true,
+            "location": "path",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "limit",
+            "dataType": "integer",
+            "description": "Maximum rows to return (1 to 25).",
+            "id": 103,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "filter",
+            "dataType": "string",
+            "description": "One filter condition, for example ExceptionId=21 or Item='ITEM-1001'.",
+            "id": 104,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "orderBy",
+            "dataType": "string",
+            "description": "Sort, for example OrderValue:desc,OrderNumber:asc.",
+            "id": 105,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "fields",
+            "dataType": "string",
+            "description": "Comma-separated field list.",
+            "id": 106,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "Example request: the supply exceptions of item ITEM-1001 in Main Supply Plan, highest order value first, four fields.",
+            "sampleType": "request",
+            "query": {
+              "planId": "300000002936026",
+              "childName": "SupplyExceptions",
+              "limit": "1",
+              "filter": "Item='ITEM-1001'",
+              "orderBy": "OrderValue:desc,OrderNumber:asc",
+              "fields": "Item,OrderNumber,OrderValue,CurrencyCode"
+            }
+          },
+          {
+            "description": "Example response: one supply exception row with the plan-wide totalResults used for the answer heading.",
+            "sampleType": "response",
+            "query": {
+              "items": [
+                {
+                  "Item": "ITEM-1001",
+                  "OrderNumber": "159235()(1)(1)",
+                  "OrderValue": 582404.48,
+                  "CurrencyCode": null
+                }
+              ],
+              "totalResults": 1,
+              "count": 1,
+              "hasMore": false,
+              "limit": 1,
+              "offset": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

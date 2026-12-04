@@ -1,0 +1,1726 @@
+{
+  "testName": "hold-juice-tree-partial-approve",
+  "tags": [
+    "f04",
+    "hitl"
+  ],
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "F-04 partial failure: the hold for juice concentrate lot JC59-10001 lists 5 lots; Fusion rejects the change for one lot (item 5080528-16 has lot status changes disabled) and the other 4 are set to QA Review, each reported on its own."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-12-01T02:12:59.795Z",
+    "userPrompt": "F-04 partial failure: approve a 5-lot juice hold where Fusion rejects one lot; the other 4 update and each lot is reported."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "conversation": {
+    "mode": "scripted",
+    "goal": "Verify that when one lot in an approved batch is rejected by Fusion, the other lots still update and each lot is reported with its own result.",
+    "steps": [
+      {
+        "stepId": "request-juice-tree-approval",
+        "intent": "The agent lists the 5 on-hand lots made from the concentrate and asks for approval to set them to QA Review; nothing is changed before approval.",
+        "assertions": {
+          "contains": [],
+          "notContains": []
+        },
+        "nodeAssertions": [
+          {
+            "id": "juice-approval-lot-count",
+            "name": "Approval lists all 5 on-hand lots made from the concentrate",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/lots",
+            "operator": "lengthEquals",
+            "expected": 5
+          },
+          {
+            "id": "juice-approval-head",
+            "name": "Approval states 5 lots and the QA Review status",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "Set 5 lots to material status QA Review"
+          },
+          {
+            "id": "juice-approval-lot-1",
+            "name": "Approval lists 5080528-16 lot CS16-30001",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "5080528-16 lot CS16-30001 (1 Ca in org 430"
+          },
+          {
+            "id": "juice-approval-lot-2",
+            "name": "Approval lists 5080528-24 lot CS24-20001",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "5080528-24 lot CS24-20001 (1 Ca in org 430"
+          },
+          {
+            "id": "juice-approval-lot-3",
+            "name": "Approval lists 5080528-24 lot CS24-20003",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "5080528-24 lot CS24-20003 (5 Ca in org 430"
+          },
+          {
+            "id": "juice-approval-lot-4",
+            "name": "Approval lists 5080528B lot PK-10001",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "5080528B lot PK-10001 (980 Gal in org 430"
+          },
+          {
+            "id": "juice-approval-lot-5",
+            "name": "Approval lists 5080528B lot PK-10003",
+            "nodeCode": "PICK_HOLD_STATUS",
+            "target": "output",
+            "path": "/result/approvalText",
+            "operator": "contains",
+            "expected": "5080528B lot PK-10003 (1,000 Gal in org 430"
+          }
+        ],
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "juice-tree-runs-extract-lot",
+              "name": "Runs extract lot",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "s1-runs-has-lot",
+              "name": "Runs has lot",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "s1-runs-build-find-query",
+              "name": "Runs build find query",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "s1-runs-find-lot",
+              "name": "Runs find lot",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "s1-runs-pick-lot",
+              "name": "Runs pick lot",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "s1-runs-lot-found",
+              "name": "Runs lot found",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "s1-runs-trace-roots",
+              "name": "Runs trace roots",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "s1-runs-get-ingredients",
+              "name": "Runs get ingredients",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "s1-runs-get-where-used",
+              "name": "Runs get where used",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "s1-runs-pack-root",
+              "name": "Runs pack root",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "s1-runs-build-chain-query",
+              "name": "Runs build chain query",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "s1-runs-get-chain-lots",
+              "name": "Runs get chain lots",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "s1-runs-get-chain-txns",
+              "name": "Runs get chain txns",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "s1-runs-build-lookups",
+              "name": "Runs build lookups",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "s1-runs-get-onhand",
+              "name": "Runs get onhand",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "s1-runs-get-shipments",
+              "name": "Runs get shipments",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "s1-runs-get-issue-shipments",
+              "name": "Runs get issue shipments",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "s1-runs-get-suppliers",
+              "name": "Runs get suppliers",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "juice-tree-runs-assemble-trace",
+              "name": "Runs assemble trace",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "s1-runs-route-request",
+              "name": "Runs route request",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "s1-runs-has-hold-candidates",
+              "name": "Runs has hold candidates",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "juice-tree-runs-get-statuses",
+              "name": "Runs get statuses",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "juice-tree-runs-pick-hold-status",
+              "name": "Runs pick hold status",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "s1-runs-can-hold",
+              "name": "Runs can hold",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "juice-tree-runs-confirm-hold",
+              "name": "Runs confirm hold",
+              "nodeCode": "CONFIRM_HOLD"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "s1-skips-ask-for-lot",
+              "name": "Skips ask for lot",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "s1-skips-lot-not-found",
+              "name": "Skips lot not found",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "s1-skips-write-summary",
+              "name": "Skips write summary",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "juice-tree-skips-return-trace",
+              "name": "Skips return trace",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "juice-tree-skips-return-export",
+              "name": "Skips return export",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "s1-skips-has-customers",
+              "name": "Skips has customers",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "s1-skips-write-notice",
+              "name": "Skips write notice",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "juice-tree-skips-return-notice",
+              "name": "Skips return notice",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "s1-skips-return-no-customers",
+              "name": "Skips return no customers",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "s1-skips-return-release",
+              "name": "Skips return release",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "s1-skips-return-nothing-to-hold",
+              "name": "Skips return nothing to hold",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "s1-skips-return-no-hold-needed",
+              "name": "Skips return no hold needed",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "s1-skips-hold-decision",
+              "name": "Skips hold decision",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "s1-skips-hold-approved",
+              "name": "Skips hold approved",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "juice-tree-skips-return-hold-rejected",
+              "name": "Skips return hold rejected",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            },
+            {
+              "id": "juice-tree-skips-hold-loop",
+              "name": "Skips hold loop",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "juice-tree-skips-find-item-lot",
+              "name": "Skips find item lot",
+              "nodeCode": "FIND_ITEM_LOT"
+            },
+            {
+              "id": "juice-tree-skips-build-lot-key",
+              "name": "Skips build lot key",
+              "nodeCode": "BUILD_LOT_KEY"
+            },
+            {
+              "id": "s1-skips-has-lot-key",
+              "name": "Skips has lot key",
+              "nodeCode": "HAS_LOT_KEY"
+            },
+            {
+              "id": "juice-tree-skips-set-lot-status",
+              "name": "Skips set lot status",
+              "nodeCode": "SET_LOT_STATUS"
+            },
+            {
+              "id": "juice-tree-skips-pack-hold",
+              "name": "Skips pack hold",
+              "nodeCode": "PACK_HOLD"
+            },
+            {
+              "id": "juice-tree-skips-report-hold",
+              "name": "Skips report hold",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "juice-tree-skips-return-hold",
+              "name": "Skips return hold",
+              "nodeCode": "RETURN_HOLD"
+            },
+            {
+              "id": "s1-skips-clean-summary",
+              "name": "Skips clean summary",
+              "nodeCode": "CLEAN_SUMMARY"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "b5dc8c8387c1fbd2",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:24:11.750Z",
+          "observedTerminalNodeCode": "CONFIRM_HOLD",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "414be5c8fa9dafe9"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "juice-tree-request-order",
+            "name": "Trace, status choice, then approval request",
+            "nodeCodes": [
+              "ASSEMBLE_TRACE",
+              "PICK_HOLD_STATUS",
+              "CONFIRM_HOLD"
+            ]
+          },
+          "nodeCounts": {
+            "CONFIRM_HOLD": {
+              "id": "juice-tree-single-approval-request",
+              "name": "Approval is requested once",
+              "exact": 1
+            }
+          }
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-later",
+          "recordedAt": "2026-12-01T16:25:09.208Z",
+          "nodes": {
+            "FIND_LOT": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "LotNumber='JC59-10001'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "100000549169957"
+                    },
+                    "EnableGenealogyTrackingFlag": true,
+                    "GenObjectId": "100000549169957",
+                    "ItemDescription": "Juice Concentrate - 59 Brix",
+                    "ItemId": "300000181736626",
+                    "ItemNumber": "1010508059JC",
+                    "LocatorId": null,
+                    "LotNumber": "JC59-10001",
+                    "MaterialStatus": "Active",
+                    "MaterialStatusId": "1",
+                    "OrganizationCode": "430",
+                    "OrganizationId": "300000181200224",
+                    "OrganizationName": "PLNT G",
+                    "OriginationDate": "2020-01-28",
+                    "OriginationDocumentNumber": "615303",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationQuantity": "400",
+                    "SerialNumber": null,
+                    "SubinventoryCode": null
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+                    "kind": "collection",
+                    "name": "genealogyObjectsV2",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_INGREDIENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getCompositions"
+              },
+              "input": {
+                "genealogyObjectId": "100000549169957"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+                    "kind": "collection",
+                    "name": "genealogyCompositions",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_WHERE_USED": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getUsages"
+              },
+              "input": {
+                "genealogyObjectId": "100000549169957"
+              },
+              "response": {
+                "count": 5,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "100000549169979,100000549169957"
+                    },
+                    "ChildGenObjectId": "100000549169957",
+                    "ChildItemDescription": "Juice Concentrate - 59 Brix",
+                    "ChildItemId": "300000181736626",
+                    "ChildItemNumber": "1010508059JC",
+                    "ChildLotNumber": "JC59-10001",
+                    "ChildSerialNumber": null,
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000549169979",
+                    "ParentItemDescription": "Bulk Supremo Fitness Drink",
+                    "ParentItemId": "300000181736443",
+                    "ParentItemNumber": "5080528B",
+                    "ParentLotNumber": "PK-10001",
+                    "ParentSerialNumber": null,
+                    "RelationshipTypeCode": "ORA_COMPONENT",
+                    "RootHierarchyId": "100000549169957"
+                  },
+                  {
+                    "@context": {
+                      "key": "100000551471191,100000549169979"
+                    },
+                    "ChildGenObjectId": "100000549169979",
+                    "ChildItemDescription": "Bulk Supremo Fitness Drink",
+                    "ChildItemId": "300000181736443",
+                    "ChildItemNumber": "5080528B",
+                    "ChildLotNumber": "PK-10001",
+                    "ChildSerialNumber": null,
+                    "DotLevel": "2",
+                    "ParentGenObjectId": "100000551471191",
+                    "ParentItemDescription": "16-bottle Case",
+                    "ParentItemId": "300000185113744",
+                    "ParentItemNumber": "5080528-16",
+                    "ParentLotNumber": "CS16-30001",
+                    "ParentSerialNumber": null,
+                    "RelationshipTypeCode": "ORA_COMPONENT",
+                    "RootHierarchyId": "100000549169957"
+                  },
+                  {
+                    "@context": {
+                      "key": "100000551471208,100000549169979"
+                    },
+                    "ChildGenObjectId": "100000549169979",
+                    "ChildItemDescription": "Bulk Supremo Fitness Drink",
+                    "ChildItemId": "300000181736443",
+                    "ChildItemNumber": "5080528B",
+                    "ChildLotNumber": "PK-10001",
+                    "ChildSerialNumber": null,
+                    "DotLevel": "2",
+                    "ParentGenObjectId": "100000551471208",
+                    "ParentItemDescription": "24-bottle Case",
+                    "ParentItemId": "300000185113759",
+                    "ParentItemNumber": "5080528-24",
+                    "ParentLotNumber": "CS24-20001",
+                    "ParentSerialNumber": null,
+                    "RelationshipTypeCode": "ORA_COMPONENT",
+                    "RootHierarchyId": "100000549169957"
+                  },
+                  {
+                    "@context": {
+                      "key": "100000606832532,100000549169979"
+                    },
+                    "ChildGenObjectId": "100000549169979",
+                    "ChildItemDescription": "Bulk Supremo Fitness Drink",
+                    "ChildItemId": "300000181736443",
+                    "ChildItemNumber": "5080528B",
+                    "ChildLotNumber": "PK-10001",
+                    "ChildSerialNumber": null,
+                    "DotLevel": "2",
+                    "ParentGenObjectId": "100000606832532",
+                    "ParentItemDescription": "24-bottle Case",
+                    "ParentItemId": "300000185113759",
+                    "ParentItemNumber": "5080528-24",
+                    "ParentLotNumber": "CS24-20003",
+                    "ParentSerialNumber": null,
+                    "RelationshipTypeCode": "ORA_COMPONENT",
+                    "RootHierarchyId": "100000549169957"
+                  },
+                  {
+                    "@context": {
+                      "key": "100000606832512,100000549169957"
+                    },
+                    "ChildGenObjectId": "100000549169957",
+                    "ChildItemDescription": "Juice Concentrate - 59 Brix",
+                    "ChildItemId": "300000181736626",
+                    "ChildItemNumber": "1010508059JC",
+                    "ChildLotNumber": "JC59-10001",
+                    "ChildSerialNumber": null,
+                    "DotLevel": "1",
+                    "ParentGenObjectId": "100000606832512",
+                    "ParentItemDescription": "Bulk Supremo Fitness Drink",
+                    "ParentItemId": "300000181736443",
+                    "ParentItemNumber": "5080528B",
+                    "ParentLotNumber": "PK-10003",
+                    "ParentSerialNumber": null,
+                    "RelationshipTypeCode": "ORA_COMPONENT",
+                    "RootHierarchyId": "100000549169957"
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyUsages",
+                    "kind": "collection",
+                    "name": "genealogyUsages",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_LOTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "findLotsByQuery"
+              },
+              "input": {
+                "q": "GenObjectId=100000549169957 or GenObjectId=100000549169979 or GenObjectId=100000551471191 or GenObjectId=100000551471208 or GenObjectId=100000606832532 or GenObjectId=100000606832512"
+              },
+              "response": {
+                "count": 6,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenObjectId": "100000549169957",
+                    "ItemNumber": "1010508059JC",
+                    "LotNumber": "JC59-10001",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+                    "OriginationDocumentNumber": "615303",
+                    "OriginationQuantity": "400",
+                    "OriginationDate": "2020-01-28",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000549169979",
+                    "ItemNumber": "5080528B",
+                    "LotNumber": "PK-10001",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-430-1000",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2019-04-14",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000551471191",
+                    "ItemNumber": "5080528-16",
+                    "LotNumber": "CS16-30001",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-430-1001",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2019-08-13",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000551471208",
+                    "ItemNumber": "5080528-24",
+                    "LotNumber": "CS24-20001",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-430-1002",
+                    "OriginationQuantity": "1",
+                    "OriginationDate": "2019-08-13",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000606832512",
+                    "ItemNumber": "5080528B",
+                    "LotNumber": "PK-10003",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-430-1006",
+                    "OriginationQuantity": "1000",
+                    "OriginationDate": "2021-02-16",
+                    "MaterialStatus": "Active"
+                  },
+                  {
+                    "GenObjectId": "100000606832532",
+                    "ItemNumber": "5080528-24",
+                    "LotNumber": "CS24-20003",
+                    "OrganizationCode": "430",
+                    "OriginationDocumentType": "ORA_WORK_ORDER",
+                    "OriginationDocumentNumber": "WO-430-1007",
+                    "OriginationQuantity": "5",
+                    "OriginationDate": "2021-02-16",
+                    "MaterialStatus": "Active"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_CHAIN_TXNS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getTransactionsByQuery"
+              },
+              "input": {
+                "q": "GenealogyObjectId=100000549169957 or GenealogyObjectId=100000549169979 or GenealogyObjectId=100000551471191 or GenealogyObjectId=100000551471208 or GenealogyObjectId=100000606832532 or GenealogyObjectId=100000606832512"
+              },
+              "response": {
+                "count": 10,
+                "hasMore": false,
+                "items": [
+                  {
+                    "GenealogyObjectId": "100000549169957",
+                    "TransactionId": "t1",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "200",
+                    "UnitOfMeasure": "Gal",
+                    "OrganizationCode": "430",
+                    "WorkOrderNumber": "WO-430-1000",
+                    "WorkOrderItem": "5080528B",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Reconstitute",
+                    "SourceTransactionDate": "2019-04-14",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000549169957",
+                    "TransactionId": "t2",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "200",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1006",
+                    "WorkOrderItem": "5080528B",
+                    "WoStatusName": "Completed",
+                    "OperationName": "Reconstitute",
+                    "SourceTransactionDate": "2021-02-16"
+                  },
+                  {
+                    "GenealogyObjectId": "100000549169979",
+                    "TransactionId": "t3",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1000",
+                    "WoStatusName": "Closed",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000549169979",
+                    "TransactionId": "t4",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "3",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1002",
+                    "WorkOrderItem": "5080528-24",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Bottling",
+                    "SourceTransactionDate": "2019-08-13"
+                  },
+                  {
+                    "GenealogyObjectId": "100000549169979",
+                    "TransactionId": "t5",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "2",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1001",
+                    "WorkOrderItem": "5080528-16",
+                    "WoStatusName": "Closed",
+                    "OperationName": "Bottling",
+                    "SourceTransactionDate": "2019-08-13"
+                  },
+                  {
+                    "GenealogyObjectId": "100000549169979",
+                    "TransactionId": "t6",
+                    "SourceTransactionTypeId": "MATERIAL_ISSUE",
+                    "SourceTransactionQuantity": "15",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1007",
+                    "WorkOrderItem": "5080528-24",
+                    "WoStatusName": "Completed",
+                    "OperationName": "Bottling",
+                    "SourceTransactionDate": "2021-02-16"
+                  },
+                  {
+                    "GenealogyObjectId": "100000551471208",
+                    "TransactionId": "t7",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ca",
+                    "WorkOrderNumber": "WO-430-1002",
+                    "WoStatusName": "Closed",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000551471191",
+                    "TransactionId": "t8",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ca",
+                    "WorkOrderNumber": "WO-430-1001",
+                    "WoStatusName": "Closed",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000606832512",
+                    "TransactionId": "t9",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Gal",
+                    "WorkOrderNumber": "WO-430-1006",
+                    "WoStatusName": "Completed",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  },
+                  {
+                    "GenealogyObjectId": "100000606832532",
+                    "TransactionId": "t10",
+                    "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+                    "UnitOfMeasure": "Ca",
+                    "WorkOrderNumber": "WO-430-1007",
+                    "WoStatusName": "Completed",
+                    "CurrentLocationContext": "ORA_INVENTORY"
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_ONHAND": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "model-compacted",
+                "responseTruncated": true
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+                "functionName": "getOnhandWithLots"
+              },
+              "input": {
+                "limit": "500",
+                "q": "ItemNumber='1010508059JC' or ItemNumber='5080528B' or ItemNumber='5080528-16' or ItemNumber='5080528-24'"
+              },
+              "response": {
+                "count": 5,
+                "hasMore": false,
+                "items": [
+                  {
+                    "ItemNumber": "5080528-16",
+                    "OrganizationCode": "430",
+                    "SubinventoryCode": "FGI",
+                    "PrimaryUnitOfMeasure": "Ca",
+                    "PrimaryUOMCode": "zzi",
+                    "MaterialStatus": "Active",
+                    "lots": {
+                      "items": [
+                        {
+                          "LotNumber": "CS16-30001",
+                          "PrimaryQuantity": "1",
+                          "MaterialStatus": "Active"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ItemNumber": "5080528-24",
+                    "OrganizationCode": "430",
+                    "SubinventoryCode": "FGI",
+                    "PrimaryUnitOfMeasure": "Ca",
+                    "PrimaryUOMCode": "zzi",
+                    "MaterialStatus": "Active",
+                    "lots": {
+                      "items": [
+                        {
+                          "LotNumber": "CS24-20001",
+                          "PrimaryQuantity": "1",
+                          "MaterialStatus": "Active"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ItemNumber": "5080528-24",
+                    "OrganizationCode": "430",
+                    "SubinventoryCode": "FGI",
+                    "PrimaryUnitOfMeasure": "Ca",
+                    "PrimaryUOMCode": "zzi",
+                    "MaterialStatus": "Active",
+                    "lots": {
+                      "items": [
+                        {
+                          "LotNumber": "CS24-20003",
+                          "PrimaryQuantity": "5",
+                          "MaterialStatus": "Active"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ItemNumber": "5080528B",
+                    "OrganizationCode": "430",
+                    "SubinventoryCode": "FGI",
+                    "PrimaryUnitOfMeasure": "Gal",
+                    "PrimaryUOMCode": "Gal",
+                    "MaterialStatus": "Active",
+                    "lots": {
+                      "items": [
+                        {
+                          "LotNumber": "PK-10001",
+                          "PrimaryQuantity": "980",
+                          "MaterialStatus": "Active"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ItemNumber": "5080528B",
+                    "OrganizationCode": "430",
+                    "SubinventoryCode": "FGI",
+                    "PrimaryUnitOfMeasure": "Gal",
+                    "PrimaryUOMCode": "Gal",
+                    "MaterialStatus": "Active",
+                    "lots": {
+                      "items": [
+                        {
+                          "LotNumber": "PK-10003",
+                          "PrimaryQuantity": "1000",
+                          "MaterialStatus": "Active"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "limit": 500,
+                "offset": 0
+              }
+            },
+            "GET_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "LotNumber='JC59-10001' or LotNumber='PK-10001' or LotNumber='CS16-30001' or LotNumber='CS24-20001' or LotNumber='PK-10003' or LotNumber='CS24-20003'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_ISSUE_SHIPMENTS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+                "functionName": "findShipmentLines"
+              },
+              "input": {
+                "limit": "500",
+                "q": "Item='NO_MATCH_LOT_TRACE'"
+              },
+              "response": {
+                "count": 0,
+                "hasMore": false,
+                "items": [],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+                    "kind": "collection",
+                    "name": "shipmentLines",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_SUPPLIERS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+                "functionName": "getSuppliersByQuery"
+              },
+              "input": {
+                "q": "OrderNumber='615303'"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "300000181877619"
+                    },
+                    "OrderNumber": "615303",
+                    "ProcurementBU": "Supremo US Business Unit",
+                    "Supplier": "A1 Juice Supply",
+                    "SupplierSite": "A1JS Supremo US"
+                  }
+                ],
+                "limit": 500,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+                    "kind": "collection",
+                    "name": "purchaseOrders",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "GET_STATUSES": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "wait"
+              },
+              "metadata": {
+                "businessObjectCode": "TER_SCM_INV_MATERIAL_STATUS_SETUP",
+                "functionName": "listMaterialStatusSetup"
+              },
+              "input": {
+                "limit": "200",
+                "offset": "0"
+              },
+              "response": {
+                "count": 9,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "key": "-3"
+                    },
+                    "Description": "Unprocessed or raw material",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-3",
+                    "MaterialStatusName": "Raw Material",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "-2"
+                    },
+                    "Description": "Damaged or rejected",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-2",
+                    "MaterialStatusName": "Rejects",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "-1"
+                    },
+                    "Description": "Awaiting inspection or QA",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "-1",
+                    "MaterialStatusName": "Quarantine_1",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "1"
+                    },
+                    "Description": "Good stock",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "1",
+                    "MaterialStatusName": "Active",
+                    "IncludeInATP": 1,
+                    "AllowReservations": 1,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000047299455"
+                    },
+                    "Description": "Awaiting Destruction",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000047299455",
+                    "MaterialStatusName": "Awaiting Destruction",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "300000047299456"
+                    },
+                    "Description": "Quarantine",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000047299456",
+                    "MaterialStatusName": "Quarantine",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  },
+                  {
+                    "@context": {
+                      "key": "300000176072370"
+                    },
+                    "Description": "Suspect Material Requires Quality Assurance Review",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000176072370",
+                    "MaterialStatusName": "QA Review",
+                    "IncludeInATP": 1,
+                    "AllowReservations": 1,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000176759634"
+                    },
+                    "Description": "Not Available for Netting, ATP and Reservations",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000176759634",
+                    "MaterialStatusName": "Active: Not Available for Netting, ATP and Reservations",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": [
+                      {
+                        "TransactionTypeName": "Work in Process Material Issue",
+                        "IsAllowed": 1
+                      },
+                      {
+                        "TransactionTypeName": "Sales Order Issue",
+                        "IsAllowed": 1
+                      }
+                    ]
+                  },
+                  {
+                    "@context": {
+                      "key": "300000255447822"
+                    },
+                    "Description": "On Hold",
+                    "EnabledFlag": "true",
+                    "LotApplicableFlag": "true",
+                    "MaterialStatusId": "300000255447822",
+                    "MaterialStatusName": "On Hold",
+                    "IncludeInATP": 2,
+                    "AllowReservations": 2,
+                    "transactionControls": []
+                  }
+                ],
+                "limit": 200,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/materialStatuses",
+                    "kind": "collection",
+                    "name": "materialStatuses",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            }
+          }
+        },
+        "expectedWait": {
+          "id": "juice-tree-awaits-approval",
+          "name": "Hold waits for the user's approval",
+          "nodeCode": "CONFIRM_HOLD",
+          "nodeType": "HUMAN",
+          "channelType": "CHAT",
+          "allowedActions": [
+            "approve"
+          ]
+        },
+        "type": "chat",
+        "input": {
+          "message": "Put juice concentrate lot JC59-10001 and everything made from it on hold"
+        }
+      },
+      {
+        "stepId": "approve-juice-tree-hold",
+        "intent": "The user approves; Fusion rejects the change for 5080528-16 lot CS16-30001 and the agent reports it as not changed with Fusion's reason, while the other 4 lots are set to QA Review.",
+        "contextStepIds": [
+          "request-juice-tree-approval"
+        ],
+        "assertions": {
+          "contains": [
+            {
+              "id": "partial-result-1",
+              "name": "Hold result shows: ## Hold result",
+              "value": "## Hold result"
+            },
+            {
+              "id": "partial-result-2",
+              "name": "Hold result shows: Set to QA Review: 4 lots",
+              "value": "Set to QA Review: 4 lots"
+            },
+            {
+              "id": "partial-result-3",
+              "name": "Hold result shows: 5080528-24 lot CS24-20001 in org 430 (was Active)",
+              "value": "5080528-24 lot CS24-20001 in org 430 (was Active)"
+            },
+            {
+              "id": "partial-result-4",
+              "name": "Hold result shows: 5080528-24 lot CS24-20003 in org 430 (was Active)",
+              "value": "5080528-24 lot CS24-20003 in org 430 (was Active)"
+            },
+            {
+              "id": "partial-result-5",
+              "name": "Hold result shows: 5080528B lot PK-10001 in org 430 (was Active)",
+              "value": "5080528B lot PK-10001 in org 430 (was Active)"
+            },
+            {
+              "id": "partial-result-6",
+              "name": "Hold result shows: 5080528B lot PK-10003 in org 430 (was Active)",
+              "value": "5080528B lot PK-10003 in org 430 (was Active)"
+            },
+            {
+              "id": "partial-result-7",
+              "name": "Hold result shows: Not changed: 1",
+              "value": "Not changed: 1"
+            },
+            {
+              "id": "partial-result-8",
+              "name": "Hold result shows: 5080528-16 lot CS16-30001 in org 430: Fusion rejected the ch",
+              "value": "5080528-16 lot CS16-30001 in org 430: Fusion rejected the change"
+            }
+          ],
+          "notContains": []
+        },
+        "pathAssertions": {
+          "mustExecute": [
+            {
+              "id": "juice-approve-approval-step-completes",
+              "name": "Approval step completes with the approval",
+              "nodeCode": "CONFIRM_HOLD"
+            },
+            {
+              "id": "juice-approve-decision-read",
+              "name": "Decision is read",
+              "nodeCode": "HOLD_DECISION"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-execute-hold_approved",
+              "name": "HOLD_APPROVED executes",
+              "nodeCode": "HOLD_APPROVED"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-execute-hold_loop",
+              "name": "HOLD_LOOP executes",
+              "nodeCode": "HOLD_LOOP"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-execute-report_hold",
+              "name": "REPORT_HOLD executes",
+              "nodeCode": "REPORT_HOLD"
+            },
+            {
+              "id": "juice-approve-result-reported",
+              "name": "Hold result is reported",
+              "nodeCode": "RETURN_HOLD"
+            }
+          ],
+          "mustNotExecute": [
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-extract_lot",
+              "name": "EXTRACT_LOT does not execute",
+              "nodeCode": "EXTRACT_LOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-has_lot",
+              "name": "HAS_LOT does not execute",
+              "nodeCode": "HAS_LOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-ask_for_lot",
+              "name": "ASK_FOR_LOT does not execute",
+              "nodeCode": "ASK_FOR_LOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-build_find_query",
+              "name": "BUILD_FIND_QUERY does not execute",
+              "nodeCode": "BUILD_FIND_QUERY"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-find_lot",
+              "name": "FIND_LOT does not execute",
+              "nodeCode": "FIND_LOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-pick_lot",
+              "name": "PICK_LOT does not execute",
+              "nodeCode": "PICK_LOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-lot_found",
+              "name": "LOT_FOUND does not execute",
+              "nodeCode": "LOT_FOUND"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-lot_not_found",
+              "name": "LOT_NOT_FOUND does not execute",
+              "nodeCode": "LOT_NOT_FOUND"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-trace_roots",
+              "name": "TRACE_ROOTS does not execute",
+              "nodeCode": "TRACE_ROOTS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_ingredients",
+              "name": "GET_INGREDIENTS does not execute",
+              "nodeCode": "GET_INGREDIENTS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_where_used",
+              "name": "GET_WHERE_USED does not execute",
+              "nodeCode": "GET_WHERE_USED"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-pack_root",
+              "name": "PACK_ROOT does not execute",
+              "nodeCode": "PACK_ROOT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-build_chain_query",
+              "name": "BUILD_CHAIN_QUERY does not execute",
+              "nodeCode": "BUILD_CHAIN_QUERY"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_chain_lots",
+              "name": "GET_CHAIN_LOTS does not execute",
+              "nodeCode": "GET_CHAIN_LOTS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_chain_txns",
+              "name": "GET_CHAIN_TXNS does not execute",
+              "nodeCode": "GET_CHAIN_TXNS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-build_lookups",
+              "name": "BUILD_LOOKUPS does not execute",
+              "nodeCode": "BUILD_LOOKUPS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_onhand",
+              "name": "GET_ONHAND does not execute",
+              "nodeCode": "GET_ONHAND"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_shipments",
+              "name": "GET_SHIPMENTS does not execute",
+              "nodeCode": "GET_SHIPMENTS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_issue_shipments",
+              "name": "GET_ISSUE_SHIPMENTS does not execute",
+              "nodeCode": "GET_ISSUE_SHIPMENTS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_suppliers",
+              "name": "GET_SUPPLIERS does not execute",
+              "nodeCode": "GET_SUPPLIERS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-assemble_trace",
+              "name": "ASSEMBLE_TRACE does not execute",
+              "nodeCode": "ASSEMBLE_TRACE"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-route_request",
+              "name": "ROUTE_REQUEST does not execute",
+              "nodeCode": "ROUTE_REQUEST"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-write_summary",
+              "name": "WRITE_SUMMARY does not execute",
+              "nodeCode": "WRITE_SUMMARY"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_trace",
+              "name": "RETURN_TRACE does not execute",
+              "nodeCode": "RETURN_TRACE"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_export",
+              "name": "RETURN_EXPORT does not execute",
+              "nodeCode": "RETURN_EXPORT"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-has_customers",
+              "name": "HAS_CUSTOMERS does not execute",
+              "nodeCode": "HAS_CUSTOMERS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-write_notice",
+              "name": "WRITE_NOTICE does not execute",
+              "nodeCode": "WRITE_NOTICE"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_notice",
+              "name": "RETURN_NOTICE does not execute",
+              "nodeCode": "RETURN_NOTICE"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_no_customers",
+              "name": "RETURN_NO_CUSTOMERS does not execute",
+              "nodeCode": "RETURN_NO_CUSTOMERS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_release",
+              "name": "RETURN_RELEASE does not execute",
+              "nodeCode": "RETURN_RELEASE"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-has_hold_candidates",
+              "name": "HAS_HOLD_CANDIDATES does not execute",
+              "nodeCode": "HAS_HOLD_CANDIDATES"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_nothing_to_hold",
+              "name": "RETURN_NOTHING_TO_HOLD does not execute",
+              "nodeCode": "RETURN_NOTHING_TO_HOLD"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-get_statuses",
+              "name": "GET_STATUSES does not execute",
+              "nodeCode": "GET_STATUSES"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-pick_hold_status",
+              "name": "PICK_HOLD_STATUS does not execute",
+              "nodeCode": "PICK_HOLD_STATUS"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-can_hold",
+              "name": "CAN_HOLD does not execute",
+              "nodeCode": "CAN_HOLD"
+            },
+            {
+              "id": "juice-approve-juice-tree-hold-path-must-not-execute-return_no_hold_needed",
+              "name": "RETURN_NO_HOLD_NEEDED does not execute",
+              "nodeCode": "RETURN_NO_HOLD_NEEDED"
+            },
+            {
+              "id": "juice-approve-not-cancelled",
+              "name": "Hold is not cancelled",
+              "nodeCode": "RETURN_HOLD_REJECTED"
+            },
+            {
+              "id": "s2-skips-clean-summary",
+              "name": "Skips clean summary",
+              "nodeCode": "CLEAN_SUMMARY"
+            }
+          ]
+        },
+        "pathBinding": {
+          "derivedFrom": "file_replay",
+          "pathSource": "observed",
+          "inputHash": "76c6b336e5460fa3",
+          "workflowDefinitionHash": "f5d7d46439a54f24",
+          "observedAt": "2026-12-02T13:24:11.750Z",
+          "observedTerminalNodeCode": "RETURN_HOLD",
+          "workflowStatus": "DRAFT",
+          "workflowVersion": 92150258,
+          "conversationPrefixHash": "bedddfd7a9e1c175"
+        },
+        "executionAssertions": {
+          "orderedNodeCodes": {
+            "id": "partial-approve-order",
+            "name": "Approval, decision, status update loop, then result",
+            "nodeCodes": [
+              "CONFIRM_HOLD",
+              "HOLD_DECISION",
+              "HOLD_LOOP",
+              "REPORT_HOLD",
+              "RETURN_HOLD"
+            ]
+          },
+          "nodeCounts": {}
+        },
+        "testData": {
+          "status": "ready",
+          "capturePolicy": "record-now",
+          "recordedAt": "2026-12-01T16:25:18.456Z",
+          "nodes": {
+            "FIND_ITEM_LOT": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "ORA_SCM_INVENTORY_MATERIAL_STATUS",
+                "functionName": "findInventoryItemLot"
+              },
+              "input": {
+                "itemNumber": "5080528B",
+                "lotNumber": "PK-10003",
+                "organizationCode": "430"
+              },
+              "response": {
+                "count": 1,
+                "hasMore": false,
+                "items": [
+                  {
+                    "@context": {
+                      "headers": {
+                        "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000378"
+                      },
+                      "key": "300000181200224,300000181736443,PK-10003",
+                      "links": [
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003",
+                          "kind": "item",
+                          "name": "inventoryItemLots",
+                          "rel": "self"
+                        },
+                        {
+                          "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003",
+                          "kind": "item",
+                          "name": "inventoryItemLots",
+                          "rel": "canonical"
+                        }
+                      ]
+                    },
+                    "InventoryItemId": "300000181736443",
+                    "ItemDescription": "Bulk Supremo Fitness Drink",
+                    "ItemNumber": "5080528B",
+                    "LotNumber": "PK-10003",
+                    "OrganizationCode": "430",
+                    "OrganizationId": "300000181200224",
+                    "StatusCode": "Active",
+                    "StatusId": "1"
+                  }
+                ],
+                "limit": 25,
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots",
+                    "kind": "collection",
+                    "name": "inventoryItemLots",
+                    "rel": "self"
+                  }
+                ],
+                "offset": 0
+              }
+            },
+            "SET_LOT_STATUS": {
+              "nodeType": "BO_FUNCTION",
+              "capture": {
+                "mode": "raw",
+                "responseTruncated": false,
+                "finishReason": "stop"
+              },
+              "metadata": {
+                "businessObjectCode": "ORA_SCM_INVENTORY_MATERIAL_STATUS",
+                "functionName": "updateInventoryItemLotMaterialStatus"
+              },
+              "input": {
+                "inventoryItemLotsUniqID": "300000181200224%2C300000181736443%2CPK-10003",
+                "statusId": "300000176072370"
+              },
+              "response": {
+                "@context": {
+                  "headers": {
+                    "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                  },
+                  "key": "300000181200224,300000181736443,PK-10003",
+                  "links": [
+                    {
+                      "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003",
+                      "kind": "item",
+                      "name": "inventoryItemLots",
+                      "rel": "self"
+                    },
+                    {
+                      "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003",
+                      "kind": "item",
+                      "name": "inventoryItemLots",
+                      "rel": "canonical"
+                    },
+                    {
+                      "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003/child/lotAttributeDFF",
+                      "kind": "collection",
+                      "name": "lotAttributeDFF",
+                      "rel": "child"
+                    },
+                    {
+                      "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003/child/lotStandardDFF",
+                      "kind": "collection",
+                      "name": "lotStandardDFF",
+                      "rel": "child"
+                    },
+                    {
+                      "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryItemLots/300000181200224%2C300000181736443%2CPK-10003/child/supplierLotNumbers",
+                      "kind": "collection",
+                      "name": "supplierLotNumbers",
+                      "rel": "child"
+                    }
+                  ]
+                },
+                "ActiveLot": "Yes",
+                "ActiveLotCode": "2",
+                "CreatedBy": "demo.user",
+                "CreationDate": "2021-02-16T22:27:28+00:00",
+                "Disabled": null,
+                "DisabledCode": null,
+                "DualUOMFlag": "true",
+                "ElectronicRecordApprovalStatus": null,
+                "ElectronicRecordId": null,
+                "ExpirationAction": null,
+                "ExpirationActionCode": null,
+                "ExpirationActionDate": null,
+                "ExpirationDate": "2021-05-17T00:00:00+00:00",
+                "Grade": null,
+                "GradeDescription": null,
+                "HoldUntilDate": null,
+                "InvStripingAttributes": null,
+                "InventoryItemId": "300000181736443",
+                "IsLotValid": "Y",
+                "IsParent": null,
+                "ItemDescription": "Bulk Supremo Fitness Drink",
+                "ItemNumber": "5080528B",
+                "ItemPrimaryImageURL": null,
+                "LastUpdateDate": "2026-12-01T16:25:16+00:00",
+                "LastUpdatedBy": "SCM_IMPL",
+                "LotNumber": "PK-10003",
+                "LotStatusMeaning": null,
+                "MaturityDate": null,
+                "OrganizationCode": "430",
+                "OrganizationId": "300000181200224",
+                "OrganizationName": "PLNT G",
+                "OriginationDate": "2021-02-16T22:27:27+00:00",
+                "OriginationType": "Other",
+                "OriginationTypeCode": "6",
+                "ParentLotNumber": null,
+                "RetestDate": null,
+                "StatusCode": "QA Review",
+                "StatusId": "300000176072370",
+                "UniqueDeviceIdentifier": null,
+                "UpdateSourceCode": null
+              }
+            }
+          },
+          "loopReplay": {
+            "loops": {
+              "HOLD_LOOP": {
+                "mode": "boundary-output",
+                "output": [
+                  "{\"result\":{\"item\":\"5080528-16\",\"lot\":\"CS16-30001\",\"org\":\"430\",\"before\":\"Active\",\"outcome\":\"Fusion rejected the change: Material Status: You can't update the material status for one or more of the selected lots because lot status changes aren't enabled for the associated item. (INV-2416653)\",\"keySource\":\"link\"}}",
+                  "{\"result\":{\"item\":\"5080528-24\",\"lot\":\"CS24-20001\",\"org\":\"430\",\"before\":\"Active\",\"outcome\":\"done\",\"keySource\":\"link\"}}",
+                  "{\"result\":{\"item\":\"5080528-24\",\"lot\":\"CS24-20003\",\"org\":\"430\",\"before\":\"Active\",\"outcome\":\"done\",\"keySource\":\"link\"}}",
+                  "{\"result\":{\"item\":\"5080528B\",\"lot\":\"PK-10001\",\"org\":\"430\",\"before\":\"Active\",\"outcome\":\"done\",\"keySource\":\"link\"}}",
+                  "{\"result\":{\"item\":\"5080528B\",\"lot\":\"PK-10003\",\"org\":\"430\",\"before\":\"Active\",\"outcome\":\"done\",\"keySource\":\"link\"}}"
+                ]
+              }
+            }
+          }
+        },
+        "type": "resume",
+        "resume": {
+          "waitStepId": "request-juice-tree-approval",
+          "action": "approve"
+        }
+      }
+    ],
+    "executionAssertions": {
+      "waitLifecycles": [
+        {
+          "id": "juice-approve-lifecycle",
+          "name": "Hold review suspends and resumes once",
+          "waitNodeCode": "CONFIRM_HOLD",
+          "expectedSuspensions": 1,
+          "expectedResumptions": 1
+        }
+      ]
+    }
+  }
+}

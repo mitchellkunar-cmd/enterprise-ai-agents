@@ -1,0 +1,207 @@
+{
+  "testName": "fetch-page-empty-data",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "FETCH_PAGE-empty-data",
+    "kind": "data-variation",
+    "intent": "Every planned page comes back empty although rows were counted: the report must say the read was partial."
+  },
+  "workflow": {
+    "workflowCode": "AR_DUPLICATE_TRX_NUMBER_AUDIT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-26T17:58:21.284Z",
+    "userPrompt": "Start building the duplicate transaction number audit"
+  },
+  "input": {
+    "message": "Audit duplicate transaction numbers for invoices created since 2026-01-01"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT"
+    ],
+    "mustNotExecute": []
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-10-26T17:58:21.296Z",
+    "generationPrompt": "Alternate path: fetch-page-empty-data",
+    "nodes": {
+      "COUNT_CREDIT_MEMOS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CustomerTransactionId>0",
+          "pOffset": "0",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1419821,
+              "TransactionNumber": "1",
+              "TransactionSource": "Channel Revenue Management",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2024-08-28",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Fusion Fitness Club",
+              "EnteredAmount": -2000
+            },
+            {
+              "CustomerTransactionId": 8971,
+              "TransactionNumber": "1001086",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-22",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -370.22
+            },
+            {
+              "CustomerTransactionId": 9217,
+              "TransactionNumber": "1001438",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "LAF Enterprises",
+              "EnteredAmount": -387.86
+            },
+            {
+              "CustomerTransactionId": 9215,
+              "TransactionNumber": "1001439",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -145.06
+            }
+          ],
+          "totalResults": 2161,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "COUNT_INVOICES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CreationDate>='2026-01-01'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1554824,
+              "TransactionNumber": "10001",
+              "TransactionSource": "ORA_Lease Accounting Transaction",
+              "TransactionType": "ORA_Lease Invoice",
+              "TransactionDate": "2026-02-01",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "Business World",
+              "EnteredAmount": 13080
+            },
+            {
+              "CustomerTransactionId": 300000323102544,
+              "TransactionNumber": "140765",
+              "TransactionSource": "Manual",
+              "TransactionType": "Invoice",
+              "TransactionDate": "2026-01-11",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Bradshaw Hotels",
+              "EnteredAmount": 73657.5
+            },
+            {
+              "CustomerTransactionId": 1554822,
+              "TransactionNumber": "10002",
+              "TransactionSource": "ORA_Lease Accounting Transaction",
+              "TransactionType": "ORA_Lease Invoice",
+              "TransactionDate": "2025-12-01",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "Business World",
+              "EnteredAmount": 13080
+            },
+            {
+              "CustomerTransactionId": 1554827,
+              "TransactionNumber": "10003",
+              "TransactionSource": "ORA_Lease Accounting Transaction",
+              "TransactionType": "ORA_Lease Invoice",
+              "TransactionDate": "2026-02-01",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "Dixon Industries",
+              "EnteredAmount": 1071.68
+            }
+          ],
+          "totalResults": 527,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "FETCH_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CreationDate>='2026-01-01'",
+          "pOffset": 500,
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [],
+          "totalResults": 0,
+          "count": 0,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      }
+    }
+  }
+}

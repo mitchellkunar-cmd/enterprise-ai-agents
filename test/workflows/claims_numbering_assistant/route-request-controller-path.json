@@ -1,0 +1,173 @@
+{
+  "testName": "route-request-controller-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "ROUTE_REQUEST-controller-path",
+    "kind": "branch-path",
+    "intent": "ROUTE_REQUEST takes the controller branch for a reservation; the block starts above the highest C- number in Receivables."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_NUMBERING_ASSISTANT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-28T16:03:31.740Z",
+    "userPrompt": "Combine the audit, controller, load and chat front end into one agent"
+  },
+  "input": {
+    "message": "Reserve 25 Claims numbers for tonight's load"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "DETECT_REQUEST",
+      "IS_CHAT_MESSAGE",
+      "CLASSIFY_REQUEST",
+      "PREPARE_REQUEST",
+      "ROUTE_REQUEST",
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS"
+    ],
+    "mustNotExecute": [
+      "READ_REQUEST",
+      "COUNT_CREDIT_MEMOS",
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT",
+      "BUILD_REPORT",
+      "RETURN_REPORT",
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "IS_SUBMIT",
+      "SUBMIT_IMPORT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RECONCILIATION",
+      "WAIT_FOR_LOAD",
+      "RETURN_INVALID",
+      "RETURN_ANSWER"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The agent reserves 25 Claims numbers in C- plus seven digits, starting one above the highest C- number in the replayed invoice and credit memo lookups, and warns that the numbers are not held until the load completes.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The request is treated as a reservation of 25 numbers.",
+      "The first and last numbers follow from the highest C- number in the replayed lookups.",
+      "Numbers use C- followed by seven digits.",
+      "The reply says the numbers should be used in the next load and are not held in Receivables until it completes."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "ROUTE_REQUEST-controller-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "acbffaf4d3ce4db7"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-28T16:03:38.394Z",
+    "nodes": {
+      "FIND_HIGHEST_INVOICE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "67baf946-f21a-43f8-8443-10e11b7545b0",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+              "kind": "collection",
+              "name": "receivablesInvoices",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FIND_HIGHEST_CREDIT_MEMO": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "67baf946-f21a-43f8-8443-10e11b7545b0",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesCreditMemos",
+              "kind": "collection",
+              "name": "receivablesCreditMemos",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      }
+    }
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "23899ec32bb355e9",
+    "workflowDefinitionHash": "e52cb07a8f64cc5e",
+    "observedAt": "2026-10-28T16:03:38.394Z",
+    "observedTerminalNodeCode": "RETURN_NUMBERS",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 89135936
+  }
+}

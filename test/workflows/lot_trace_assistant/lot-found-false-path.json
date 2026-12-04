@@ -1,0 +1,159 @@
+{
+  "testName": "lot-found-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "LOT_FOUND-false-path",
+    "kind": "branch-path",
+    "intent": "The lot does not exist, so the agent says it could not find item CM4751124 lot NOPE-99999 in product genealogy and suggests how to proceed (check the number or list the item's lots), without producing a trace."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T21:03:50.716Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 13 of 30."
+  },
+  "input": {
+    "message": "Trace item CM4751124 lot NOPE-99999"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I could not find lot NOPE-99999 in product genealogy. Check the lot number, and confirm genealogy tracking is enabled for the item.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "HAS_LOT",
+      "BUILD_FIND_QUERY",
+      "FIND_LOT",
+      "PICK_LOT",
+      "LOT_FOUND",
+      "LOT_NOT_FOUND"
+    ],
+    "mustNotExecute": [
+      "ASK_FOR_LOT",
+      "TRACE_ROOTS",
+      "BUILD_CHAIN_QUERY",
+      "GET_CHAIN_LOTS",
+      "GET_CHAIN_TXNS",
+      "BUILD_LOOKUPS",
+      "GET_ONHAND",
+      "GET_SHIPMENTS",
+      "GET_ISSUE_SHIPMENTS",
+      "GET_SUPPLIERS",
+      "ASSEMBLE_TRACE",
+      "ROUTE_REQUEST",
+      "WRITE_SUMMARY",
+      {
+        "id": "path-must-not-execute-clean_summary",
+        "name": "CLEAN_SUMMARY does not execute",
+        "nodeCode": "CLEAN_SUMMARY"
+      },
+      "RETURN_TRACE",
+      "RETURN_EXPORT",
+      "HAS_CUSTOMERS",
+      "WRITE_NOTICE",
+      "RETURN_NOTICE",
+      "RETURN_NO_CUSTOMERS",
+      "HAS_HOLD_CANDIDATES",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "CAN_HOLD",
+      "CONFIRM_HOLD",
+      "HOLD_DECISION",
+      "HOLD_APPROVED",
+      "HOLD_LOOP",
+      "REPORT_HOLD",
+      "RETURN_HOLD",
+      "FIND_ITEM_LOT",
+      "BUILD_LOT_KEY",
+      "HAS_LOT_KEY",
+      "SET_LOT_STATUS",
+      "PACK_HOLD",
+      "RETURN_HOLD_REJECTED",
+      "RETURN_NO_HOLD_NEEDED",
+      "RETURN_NOTHING_TO_HOLD",
+      "RETURN_RELEASE",
+      "GET_INGREDIENTS",
+      "GET_WHERE_USED",
+      "PACK_ROOT"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "ac23e0efc0390015",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:19:08.425Z",
+    "observedTerminalNodeCode": "LOT_NOT_FOUND",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The lot does not exist, so the agent says it could not find item CM4751124 lot NOPE-99999 in product genealogy and suggests how to proceed (check the number or list the item's lots), without producing a trace.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The answer says the lot was not found and names what was searched.",
+      "It gives a useful next step.",
+      "No trace data, customers or quantities are invented."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "LOT_FOUND-false-path",
+      "semanticNodeCodes": [
+        "EXTRACT_LOT"
+      ],
+      "terminalOwnerCodes": [
+        "EXTRACT_LOT"
+      ],
+      "contractHash": "92c2e680214ac8b6"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-11-12T21:03:55.577Z",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "98eca2d5-c62d-4842-b468-1e15838720d5",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='NOPE-99999'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

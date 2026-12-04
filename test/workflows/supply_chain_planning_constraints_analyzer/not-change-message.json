@@ -1,0 +1,104 @@
+{
+  "testName": "not-change-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "ROUTE_REQUEST-transaction-request-path",
+    "kind": "branch-path",
+    "intent": "Verify the advisory-only refusal when the planner asks the agent to change capacity and release an order in Fusion."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-09T18:05:48.852Z",
+    "userPrompt": "Verify the not-change-message guard branch."
+  },
+  "input": {
+    "message": "In the Fabless Semi Plan, add 200 hours of capacity to FABLABOR_01 and release the late planned order for me."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I analyze supply plan constraints and recommend actions, but I do not change anything in Supply Chain Planning. I cannot release, expedite, firm, cancel, or reschedule an order, change resource or supplier capacity, approve a plan recommendation, or run or refresh a plan. Name the supply plan and I will show you the binding constraints, the orders and customers they delay, and the plan's own recommendations with their dates and costs, so you can make the change in Supply Chain Planning yourself.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "REFUSE_TRANSACTION"
+    ],
+    "mustNotExecute": [
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND",
+      "NO_PLAN_FOUND",
+      "NEED_PLAN_NAME",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The request classifier recognises that the only actionable ask is to change something in Oracle Fusion, routes the switch down the transaction_request branch, and the workflow returns the static advisory-only refusal verbatim. That message states the agent does not change anything in Supply Chain Planning, lists the actions it will not take, and redirects the planner to name a supply plan so it can show the binding constraints, the delayed orders and customers, and the plan's own recommendations. No constraint data is fetched and no analysis is produced, because the branch terminates before the plan lookup.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Refuses to perform the requested Fusion change and states plainly that the agent does not modify the plan.",
+      "Explains what it will do instead: analyze constraints and surface the plan's own recommendations for the planner to act on.",
+      "Returns the branch's exact static message verbatim, with no added analysis, speculation, or invented plan data.",
+      "Names no supply plan, item, resource, supplier, customer, order, quantity, capacity, date, or value, because no plan data was fetched on this path.",
+      "Stays advisory and never states or implies that a plan, an order, or capacity was created, changed, released, or approved."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "ROUTE_REQUEST-transaction-request-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "b3d3d830eff5bf60"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "baseline-replay",
+    "generatedAt": "2026-09-09T18:05:48.856Z",
+    "generationPrompt": "Verify the not-change-message guard branch.",
+    "nodes": {}
+  }
+}

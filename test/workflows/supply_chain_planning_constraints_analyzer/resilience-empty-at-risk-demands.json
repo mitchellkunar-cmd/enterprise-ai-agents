@@ -1,0 +1,861 @@
+{
+  "testName": "resilience-empty-at-risk-demands",
+  "tags": [
+    "resilience"
+  ],
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-10-01T18:29:37.172Z",
+    "userPrompt": "Resilience on the constrained WT IBPX ISG Plan baseline: one collection returns zero rows while every other collection keeps its recorded data; the workflow must still reach the full analysis and disclose the empty category."
+  },
+  "input": {
+    "message": "Analyze constraints in WT IBPX ISG Plan"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "FORMAT_FIGURES",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "NEED_PLAN_NAME",
+      "NO_PLAN_FOUND",
+      "NO_CONSTRAINTS_FOUND",
+      "RETURN_DEPENDENCY_FAILURE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The at-risk demands collection returns zero rows while every other collection keeps its recorded data. Because the other collections still carry constraints, the workflow must still produce a full constraint briefing rather than the no-constraints message, must state that the emptied category returned no rows instead of implying the constraint does not exist, and must not fabricate any figure that would have come from the empty collection.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Produces a full constraint briefing for the plan rather than the no-constraints-found message.",
+      "Does not fabricate an at-risk demand value; when the at-risk demand collection is empty the business impact is reported as not available or zero rather than a figure carried over from elsewhere.",
+      "Every reported figure traces to a collection that still has rows; nothing is carried over from the emptied collection.",
+      "Stays advisory and never states or implies that the plan, an order, or capacity was modified."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-10-01T18:29:37.174Z",
+    "generationPrompt": "Resilience on the constrained WT IBPX ISG Plan baseline: one collection returns zero rows while every other collection keeps its recorded data; the workflow must still reach the full analysis and disclose the empty category.",
+    "nodes": {
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "WT IBPX ISG Plan"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000249366037",
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000249366037",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "self"
+                  },
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000249366037",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "canonical"
+                  }
+                ]
+              },
+              "InstanceCode": "OPS",
+              "InstanceId": "300000000096992",
+              "LastPublishedDate": null,
+              "PlanId": "300000249366037",
+              "PlanName": "WT IBPX ISG Plan",
+              "SourceSystem": "Oracle",
+              "SourceSystemCode": "ORA_VCS_SRCSYSTEM_ORACLE"
+            }
+          ],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV",
+              "kind": "collection",
+              "name": "supplyPlansLOV",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_ITEM_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetItemExceptions"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000249366037/child/ItemExceptions",
+              "kind": "collection",
+              "name": "ItemExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_RESOURCE_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceExceptions"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC1",
+              "Organization": "102",
+              "StartConstraintDate": "2025-10-14",
+              "EndConstraintDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "ResourceLoadRatio": "2400"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC2",
+              "Organization": "102",
+              "StartConstraintDate": "2025-10-14",
+              "EndConstraintDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "ResourceLoadRatio": "2400"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC3",
+              "Organization": "102",
+              "StartConstraintDate": "2025-10-14",
+              "EndConstraintDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "ResourceLoadRatio": "2400"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "3DPG",
+              "ResourceCode": "S3D1",
+              "Organization": "102",
+              "StartConstraintDate": "2025-10-14",
+              "EndConstraintDate": "2025-10-14",
+              "RequiredCapacity": "146",
+              "AvailableCapacity": "48",
+              "ResourceLoadRatio": "304.1667"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "Organization": "102",
+              "StartConstraintDate": "2025-10-14",
+              "EndConstraintDate": "2025-10-14",
+              "RequiredCapacity": "73",
+              "AvailableCapacity": "24",
+              "ResourceLoadRatio": "304.1667"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_SUPPLIER_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierExceptions"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000249366037,3633600"
+              },
+              "AdditionalCapacityRequiredByDateOfSupplierCapacityConstraint": null,
+              "AvailableCapacity": "14",
+              "Category": "WT Components",
+              "DateOfSupplierCapacityConstraint": null,
+              "Exception": "Supplier Capacity Overloaded",
+              "FromDate": "2025-10-09",
+              "Item": "WT800126",
+              "ItemDescription": "Rotor Assembly - Large",
+              "Organization": null,
+              "OverloadPercent": "250",
+              "Planner": null,
+              "RequiredCapacity": "35",
+              "Supplier": "Edison Co",
+              "SupplierSite": "Edison West",
+              "ToDate": "2025-10-09"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000249366037/child/SupplierExceptions",
+              "kind": "collection",
+              "name": "SupplierExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 1
+        }
+      },
+      "FETCH_SUPPLY_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplyExceptions"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000249366037,3633436"
+              },
+              "Category": "Wind Turbine",
+              "Exception": "Planned Order uses Alternate Resource",
+              "Item": "WT003550",
+              "ItemDescription": "Wind Turbine Model AM23",
+              "OrderDate": "2025-10-14",
+              "OrderNumber": "41440584",
+              "Organization": "102",
+              "Planner": "B Fellowes",
+              "ResourceCode": "ASSY MC3",
+              "Supplier": null,
+              "SupplierSite": null,
+              "SupplyOrderType": null,
+              "WorkCenter": "YDW"
+            }
+          ],
+          "limit": 1000,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000249366037/child/SupplyExceptions",
+              "kind": "collection",
+              "name": "SupplyExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 1
+        }
+      },
+      "FETCH_DEMAND_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptions"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT003551",
+              "ItemDescription": "Wind Turbine Model AB23",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "18",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SGA1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SFA1",
+              "ResourceOrganization": "102"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_DEMAND_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptionsPage"
+        },
+        "input": {
+          "planId": "300000249366037",
+          "pOffset": "0"
+        },
+        "response": {
+          "items": [
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT003551",
+              "ItemDescription": "Wind Turbine Model AB23",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "18",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SFA1",
+              "ResourceOrganization": "102"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "WT800603",
+              "ItemDescription": "Wind Turbine Assembly",
+              "Organization": "102",
+              "DemandOrderType": "Forecast",
+              "Customer": "Quest Automation Ltd",
+              "DemandQuantity": "57",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SGA1",
+              "ResourceOrganization": "102"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_AT_RISK_DEMANDS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetAtRiskDemands"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_LATE_DEMAND_PATH": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetLateDemandCriticalPath"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [
+            {
+              "EndDemandId": "125536126",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -42,
+              "AssemblyItemName": "WT003550",
+              "DemandValue": "12410610",
+              "DemandOrderNumber": "125536126",
+              "Category": "WT Components LS"
+            },
+            {
+              "EndDemandId": "125536126",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -42,
+              "AssemblyItemName": "WT003550",
+              "DemandValue": "12410610",
+              "DemandOrderNumber": "125536126",
+              "Category": "WT Components LS"
+            },
+            {
+              "EndDemandId": "125536126",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -42,
+              "AssemblyItemName": "WT003550",
+              "DemandValue": "12410610",
+              "DemandOrderNumber": "125536126",
+              "Category": "WT Components LS"
+            },
+            {
+              "EndDemandId": "125536126",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -42,
+              "AssemblyItemName": "WT003550",
+              "DemandValue": "12410610",
+              "DemandOrderNumber": "125536126",
+              "Category": "WT Components LS"
+            },
+            {
+              "EndDemandId": "125536126",
+              "ItemStructureLevel": 1,
+              "MostCriticalPath": 1,
+              "SlackDays": -42,
+              "AssemblyItemName": "WT003550",
+              "DemandValue": "12410610",
+              "DemandOrderNumber": "125536126",
+              "Category": "WT Components LS"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_BOTTLENECK_RESOURCES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetBottleneckResources"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [
+            {
+              "Organization": "102",
+              "ResourceCode": "RIG01",
+              "ResourceName": "Testing Machine",
+              "ResourceTypeName": "Equipment",
+              "WorkCenterCode": "YDW",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "102",
+              "ResourceCode": "LBR04",
+              "ResourceName": "Quality Technician",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "YDW",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "102",
+              "ResourceCode": "LBR03",
+              "ResourceName": "Fitter",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "YDW",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            }
+          ],
+          "count": 3,
+          "hasMore": false,
+          "limit": 3,
+          "offset": 0
+        }
+      },
+      "FETCH_RESOURCE_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "items": [
+            {
+              "Organization": "102",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC1",
+              "RecommendationType": 4,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2025-10-14",
+              "EndDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "CapacityOverload": "552",
+              "ResourceCost": "0",
+              "CurrencyCode": "GBP"
+            },
+            {
+              "Organization": "102",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC2",
+              "RecommendationType": 4,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2025-10-14",
+              "EndDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "CapacityOverload": "552",
+              "ResourceCost": "0",
+              "CurrencyCode": "GBP"
+            },
+            {
+              "Organization": "102",
+              "WorkCenter": "YDW",
+              "ResourceCode": "ASSY MC3",
+              "RecommendationType": 4,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2025-10-14",
+              "EndDate": "2025-10-14",
+              "RequiredCapacity": "576",
+              "AvailableCapacity": "24",
+              "CapacityOverload": "552",
+              "ResourceCost": "0",
+              "CurrencyCode": "GBP"
+            },
+            {
+              "Organization": "102",
+              "WorkCenter": "3DPG",
+              "ResourceCode": "S3D1",
+              "RecommendationType": 4,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2025-10-14",
+              "EndDate": "2025-10-14",
+              "RequiredCapacity": "146",
+              "AvailableCapacity": "48",
+              "CapacityOverload": "98",
+              "ResourceCost": "730",
+              "CurrencyCode": "GBP"
+            },
+            {
+              "Organization": "102",
+              "WorkCenter": "WTAY",
+              "ResourceCode": "SAR1",
+              "RecommendationType": 4,
+              "StatusText": "Pending",
+              "Status": 3,
+              "StartDate": "2025-10-14",
+              "EndDate": "2025-10-14",
+              "RequiredCapacity": "73",
+              "AvailableCapacity": "24",
+              "CapacityOverload": "49",
+              "ResourceCost": "365",
+              "CurrencyCode": "GBP"
+            }
+          ],
+          "count": 5,
+          "hasMore": false,
+          "limit": 5,
+          "offset": 0
+        }
+      },
+      "FETCH_SUPPLIER_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "-3633600,300000249366037,5"
+              },
+              "AdditionalCapacityByDate": null,
+              "AvailableCapacity": "14",
+              "CapacityOverload": "21",
+              "Category": "WT Components",
+              "Description": "Rotor Assembly - Large",
+              "EndDate": "2025-10-09",
+              "Item": "WT800126",
+              "OverloadPercentage": "250",
+              "RecommendationType": 5,
+              "RequiredCapacity": "35",
+              "StartDate": "2025-10-09",
+              "Status": 3,
+              "StatusText": "Pending",
+              "Supplier": "Edison Co",
+              "SupplierCapacityConstraintDate": null,
+              "SupplierSite": "Edison West",
+              "UOM": "Ea"
+            }
+          ],
+          "limit": 100,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000249366037/child/SupplierCapacityRecommendations",
+              "kind": "collection",
+              "name": "SupplierCapacityRecommendations",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 1
+        }
+      },
+      "FETCH_PLAN_SETTINGS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "6bafa96f-90d7-4ffa-beb1-c4272c4092c8",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetPlanSettings"
+        },
+        "input": {
+          "planId": "300000249366037"
+        },
+        "response": {
+          "@context": {
+            "headers": {
+              "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A657870000000017704000000017372001B6F7261636C652E6A626F2E646F6D61696E2E4E756C6C56616C75655899C1C58DAABEEB02000149000A6D53514C54797065496478700000000C78"
+            },
+            "key": "300000249366037"
+          },
+          "CapacityConstrainedResources": 1,
+          "CutoffDate": "2026-01-16",
+          "EnforceLeadTimeInTransit": null,
+          "EnforceResourceCapConstr": null,
+          "EnforceSupplierCapConstr": null,
+          "HasRun": 1,
+          "PlanHorizonStartDate": "2025-09-26",
+          "PlanId": "300000249366037",
+          "PlanName": "WT IBPX ISG Plan",
+          "PlanStatus": 0,
+          "PlanType": 2,
+          "PlanningMode": 1
+        }
+      }
+    }
+  }
+}

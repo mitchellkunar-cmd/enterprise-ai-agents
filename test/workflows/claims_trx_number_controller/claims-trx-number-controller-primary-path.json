@@ -1,0 +1,128 @@
+{
+  "testName": "claims-trx-number-controller-primary-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "primary-path",
+    "kind": "primary-path",
+    "intent": "Ask for the next Claims number; both highest-number lookups run and the reply gives one C- number with the JSON block."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_TRX_NUMBER_CONTROLLER"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-26T17:55:32.614Z",
+    "userPrompt": "Start building the Claims transaction number controller",
+    "modelNotes": "Primary path: one number requested, both Receivables lookups run, numbers assigned by code."
+  },
+  "input": {
+    "message": "What is the next Claims transaction number?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS"
+    ],
+    "mustNotExecute": []
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-26T17:55:36.381Z",
+    "nodes": {
+      "FIND_HIGHEST_INVOICE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7e643adf-6052-4ce5-9c96-f15c1e4fe202",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+              "kind": "collection",
+              "name": "receivablesInvoices",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FIND_HIGHEST_CREDIT_MEMO": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "7e643adf-6052-4ce5-9c96-f15c1e4fe202",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesCreditMemos",
+              "kind": "collection",
+              "name": "receivablesCreditMemos",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      }
+    }
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "86baad8783ac676d",
+    "workflowDefinitionHash": "09c1ee1c5b7d673c",
+    "observedAt": "2026-10-26T17:55:36.381Z",
+    "observedTerminalNodeCode": "RETURN_NUMBERS",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 88969611
+  }
+}

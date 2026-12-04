@@ -1,0 +1,80 @@
+{
+  "testName": "reconcile-range-not-created",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Reconcile path with no transactions from the first number upward: every number in the range is reported missing, without submitting or waiting."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_AUTOINVOICE_LOAD"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-27T13:22:35.965Z",
+    "userPrompt": "Build out the load and reconcile nodes"
+  },
+  "input": {
+    "message": "Reconcile C-0000101 to C-0000103"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "READ_LOAD_REQUEST",
+      "IS_SUBMIT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RESULT"
+    ],
+    "mustNotExecute": [
+      "SUBMIT_IMPORT",
+      "WAIT_FOR_LOAD",
+      "RETURN_INVALID"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-10-27T13:22:35.987Z",
+    "generationPrompt": "Reconcile a range with nothing created",
+    "nodes": {
+      "CHECK_CREATED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "TransactionNumber>='UKJAN1209'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [],
+          "totalResults": 0,
+          "count": 0,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      }
+    }
+  }
+}

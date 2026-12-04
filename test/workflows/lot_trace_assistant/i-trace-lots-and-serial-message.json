@@ -1,0 +1,127 @@
+{
+  "testName": "i-trace-lots-and-serial-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "HAS_LOT-false-path",
+    "kind": "branch-path",
+    "intent": "A greeting with no lot, serial or item gets the fixed help text: what the assistant does, example questions and the follow-ups available after a trace."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T21:40:39.646Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 14 of 30 (synthetic override of recorded data)."
+  },
+  "input": {
+    "message": "Hi, what can you do?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I trace lots and serial numbers through Oracle Fusion product genealogy: where they came from (ingredient lots and suppliers), where they went (finished products, customers and stock), with quantities and a balance check.\n\nTry one of these:\n- Trace item FBC-20025 lot CCEB00003\n- Which customers received anything made from item CM4751124 lot LOT-200001?\n- Trace serial AS475-31001\n- Which lots does item CM4751124 have?\n\nAfter a trace you can ask:\n- Show me the traceability in table form\n- Draft a notice to the affected customers\n- Put the on-hand lots on hold (I ask for your approval before changing anything)",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "HAS_LOT",
+      "ASK_FOR_LOT"
+    ],
+    "mustNotExecute": [
+      "BUILD_FIND_QUERY",
+      "FIND_LOT",
+      "PICK_LOT",
+      "LOT_FOUND",
+      "TRACE_ROOTS",
+      "BUILD_CHAIN_QUERY",
+      "GET_CHAIN_LOTS",
+      "GET_CHAIN_TXNS",
+      "BUILD_LOOKUPS",
+      "GET_ONHAND",
+      "GET_SHIPMENTS",
+      "GET_ISSUE_SHIPMENTS",
+      "GET_SUPPLIERS",
+      "ASSEMBLE_TRACE",
+      "ROUTE_REQUEST",
+      "WRITE_SUMMARY",
+      {
+        "id": "path-must-not-execute-clean_summary",
+        "name": "CLEAN_SUMMARY does not execute",
+        "nodeCode": "CLEAN_SUMMARY"
+      },
+      "RETURN_TRACE",
+      "RETURN_EXPORT",
+      "HAS_CUSTOMERS",
+      "WRITE_NOTICE",
+      "RETURN_NOTICE",
+      "RETURN_NO_CUSTOMERS",
+      "HAS_HOLD_CANDIDATES",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "CAN_HOLD",
+      "CONFIRM_HOLD",
+      "HOLD_DECISION",
+      "HOLD_APPROVED",
+      "HOLD_LOOP",
+      "REPORT_HOLD",
+      "RETURN_HOLD",
+      "FIND_ITEM_LOT",
+      "BUILD_LOT_KEY",
+      "HAS_LOT_KEY",
+      "SET_LOT_STATUS",
+      "PACK_HOLD",
+      "RETURN_HOLD_REJECTED",
+      "RETURN_NO_HOLD_NEEDED",
+      "RETURN_NOTHING_TO_HOLD",
+      "RETURN_RELEASE",
+      "GET_INGREDIENTS",
+      "GET_WHERE_USED",
+      "PACK_ROOT",
+      "LOT_NOT_FOUND"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "2afc25f2cf285f4d",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:18:58.605Z",
+    "observedTerminalNodeCode": "ASK_FOR_LOT",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "A greeting with no lot, serial or item gets the fixed help text: what the assistant does, example questions and the follow-ups available after a trace.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The output is the help text and asks for no data.",
+      "No lot, item or trace data is invented."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "HAS_LOT-false-path",
+      "semanticNodeCodes": [
+        "EXTRACT_LOT"
+      ],
+      "terminalOwnerCodes": [
+        "EXTRACT_LOT"
+      ],
+      "contractHash": "dd11a62a401b3c4a"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "baseline-replay",
+    "generatedAt": "2026-11-12T21:40:39.664Z",
+    "generationPrompt": "Scenario 14: i-trace-lots-and-serial-message",
+    "nodes": {}
+  }
+}

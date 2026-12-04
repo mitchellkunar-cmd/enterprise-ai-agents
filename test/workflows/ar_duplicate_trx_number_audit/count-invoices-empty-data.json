@@ -1,0 +1,210 @@
+{
+  "testName": "count-invoices-empty-data",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "COUNT_INVOICES-empty-data",
+    "kind": "data-variation",
+    "intent": "No invoices match the creation-date filter: only credit memo pages are planned and scanned."
+  },
+  "workflow": {
+    "workflowCode": "AR_DUPLICATE_TRX_NUMBER_AUDIT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-26T17:58:21.043Z",
+    "userPrompt": "Start building the duplicate transaction number audit"
+  },
+  "input": {
+    "message": "Audit duplicate transaction numbers for invoices created since 2026-01-01"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "BUILD_REPORT",
+      "RETURN_REPORT"
+    ],
+    "mustNotExecute": []
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-10-26T17:58:21.053Z",
+    "generationPrompt": "Alternate path: count-invoices-empty-data",
+    "nodes": {
+      "COUNT_CREDIT_MEMOS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CustomerTransactionId>0",
+          "pOffset": "0",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1419821,
+              "TransactionNumber": "1",
+              "TransactionSource": "Channel Revenue Management",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2024-08-28",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Fusion Fitness Club",
+              "EnteredAmount": -2000
+            },
+            {
+              "CustomerTransactionId": 8971,
+              "TransactionNumber": "1001086",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-22",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -370.22
+            },
+            {
+              "CustomerTransactionId": 9217,
+              "TransactionNumber": "1001438",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "LAF Enterprises",
+              "EnteredAmount": -387.86
+            },
+            {
+              "CustomerTransactionId": 9215,
+              "TransactionNumber": "1001439",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -145.06
+            }
+          ],
+          "totalResults": 2161,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "COUNT_INVOICES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CreationDate>='2026-01-01'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [],
+          "totalResults": 0,
+          "count": 0,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "FETCH_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CreationDate>='2026-01-01'",
+          "pOffset": 500,
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1553920,
+              "TransactionNumber": "1441921",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Invoice",
+              "TransactionDate": "2025-12-18",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Bradshaw Hotels",
+              "EnteredAmount": 120157.8
+            },
+            {
+              "CustomerTransactionId": 1553855,
+              "TransactionNumber": "1441922",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Invoice",
+              "TransactionDate": "2025-12-10",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Fusion Fitness Club",
+              "EnteredAmount": 27263
+            },
+            {
+              "CustomerTransactionId": 1553921,
+              "TransactionNumber": "1441923",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Invoice",
+              "TransactionDate": "2025-12-19",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Bradshaw Hotels",
+              "EnteredAmount": 15692.25
+            },
+            {
+              "CustomerTransactionId": 1553856,
+              "TransactionNumber": "1441924",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Invoice",
+              "TransactionDate": "2025-12-11",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Fusion Fitness Club",
+              "EnteredAmount": 180000
+            }
+          ],
+          "totalResults": 527,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      }
+    }
+  }
+}

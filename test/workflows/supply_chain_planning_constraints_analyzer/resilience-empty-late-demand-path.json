@@ -1,0 +1,814 @@
+{
+  "testName": "resilience-empty-late-demand-path",
+  "tags": [
+    "resilience"
+  ],
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-30T21:02:11.238Z",
+    "userPrompt": "Resilience: FETCH_LATE_DEMAND_PATH returns zero rows while all other collections keep recorded multi-level-bom-path data; the workflow must still reach the full analysis and disclose the empty category."
+  },
+  "input": {
+    "message": "Why is my supply plan named Supremo Fitness Constrained running late? Show me the binding constraints, what is really driving them, and what I should do about it."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "NEED_PLAN_NAME",
+      "NO_PLAN_FOUND",
+      "NO_CONSTRAINTS_FOUND",
+      "RETURN_DEPENDENCY_FAILURE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The late-demand critical path collection returns zero rows while every other collection keeps its recorded data. Because the other collections still carry constraints, the workflow must still produce a full constraint briefing rather than the no-constraints message, must state that the emptied category returned no rows instead of implying the constraint does not exist, and must not fabricate any figure that would have come from the empty collection.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Produces a full constraint briefing for the plan rather than the no-constraints-found message.",
+      "Omits the multi-level supply path section or states that no multi-level supply path rows were returned, and does not name a deep bottleneck item, BOM level, or purchased component, because the critical-path collection is empty.",
+      "Every reported figure traces to a collection that still has rows; nothing is carried over from the emptied collection.",
+      "Stays advisory and never states or implies that the plan, an order, or capacity was modified."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-09-30T21:02:11.239Z",
+    "generationPrompt": "Resilience: FETCH_LATE_DEMAND_PATH returns zero rows while all other collections keep recorded multi-level-bom-path data; the workflow must still reach the full analysis and disclose the empty category.",
+    "nodes": {
+      "FETCH_ITEM_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "a8279f1e-aad0-4061-aa42-95df6cfba5e5",
+          "finishReason": "error"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetItemExceptions"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 200,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000304178547/child/ItemExceptions",
+              "kind": "collection",
+              "name": "ItemExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_RESOURCE_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceExceptions"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "TBSWC",
+              "ResourceCode": "SBMACH",
+              "Organization": "FE:415",
+              "StartConstraintDate": "2028-02-18",
+              "EndConstraintDate": "2028-02-18",
+              "RequiredCapacity": "133.57158",
+              "AvailableCapacity": "120",
+              "ResourceLoadRatio": "111.3097"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "TBSWC",
+              "ResourceCode": "TECHL2",
+              "Organization": "FE:415",
+              "StartConstraintDate": "2028-02-18",
+              "EndConstraintDate": "2028-02-18",
+              "RequiredCapacity": "133.57158",
+              "AvailableCapacity": "120",
+              "ResourceLoadRatio": "111.3097"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "TCTWC",
+              "ResourceCode": "QA1",
+              "Organization": "FE:415",
+              "StartConstraintDate": "2028-02-18",
+              "EndConstraintDate": "2028-02-18",
+              "RequiredCapacity": "165.38426",
+              "AvailableCapacity": "160",
+              "ResourceLoadRatio": "103.3652"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "THSWC",
+              "ResourceCode": "OPTR",
+              "Organization": "FE:415",
+              "StartConstraintDate": "2028-02-18",
+              "EndConstraintDate": "2028-02-18",
+              "RequiredCapacity": "133.57158",
+              "AvailableCapacity": "120",
+              "ResourceLoadRatio": "111.3097"
+            },
+            {
+              "Exception": "Resource Overloaded",
+              "WorkCenter": "TPWC",
+              "ResourceCode": "PCKR",
+              "Organization": "FE:415",
+              "StartConstraintDate": "2028-02-18",
+              "EndConstraintDate": "2028-02-18",
+              "RequiredCapacity": "165.38426",
+              "AvailableCapacity": "160",
+              "ResourceLoadRatio": "103.3652"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "FETCH_SUPPLIER_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "a8279f1e-aad0-4061-aa42-95df6cfba5e5",
+          "finishReason": "error"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierExceptions"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 200,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000304178547/child/SupplierExceptions",
+              "kind": "collection",
+              "name": "SupplierExceptions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_SUPPLY_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplyExceptions"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Exception": "Orders To Be Rescheduled Out",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:410",
+              "SupplyOrderType": "Work order",
+              "Category": "Treadmills",
+              "Planner": "G. Larkin"
+            },
+            {
+              "Exception": "Planned Order uses Substitute Component",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:410",
+              "Category": "Treadmills",
+              "Planner": "G. Larkin"
+            },
+            {
+              "Exception": "Planned Order uses Alternate Resource",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:410",
+              "WorkCenter": "TPTWC",
+              "ResourceCode": "PTMACH1",
+              "Category": "Treadmills",
+              "Planner": "G. Larkin"
+            },
+            {
+              "Exception": "Orders To Be Rescheduled Out",
+              "Item": "FIT21000",
+              "ItemDescription": "FIT 21000 Treadmill",
+              "Organization": "FE:410",
+              "SupplyOrderType": "Work order",
+              "Category": "Treadmills",
+              "Planner": "G. Larkin"
+            },
+            {
+              "Exception": "Planned Order uses Substitute Component",
+              "Item": "FIT21000",
+              "ItemDescription": "FIT 21000 Treadmill",
+              "Organization": "FE:410",
+              "Category": "Treadmills",
+              "Planner": "G. Larkin"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "FETCH_DEMAND_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptions"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509934"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509521"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Purchase order",
+              "SupplyOrderNumber": "PO#1042()(1)(1)"
+            },
+            {
+              "Exception": "Demand at Risk Due to Insufficient Lead Time",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509521",
+              "RequiredLeadTime": "0",
+              "AvailableLeadTime": "0"
+            },
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "WorkCenter": "TPWC",
+              "ResourceCode": "PCKR"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "FETCH_DEMAND_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptionsPage"
+        },
+        "input": {
+          "planId": "300000304178547",
+          "pOffset": "0"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Exception": "Demand at Risk Due to Resource Shortage",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "WorkCenter": "TPWC",
+              "ResourceCode": "PCKR"
+            },
+            {
+              "Exception": "Demand at Risk Due to Insufficient Lead Time",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509521",
+              "RequiredLeadTime": "0",
+              "AvailableLeadTime": "0"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509521"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Planned order",
+              "SupplyOrderNumber": "40509934"
+            },
+            {
+              "Exception": "Late Supply Pegged to Forecast",
+              "Item": "FIT20000",
+              "ItemDescription": "FIT 20000 Treadmill",
+              "Organization": "FE:510",
+              "DemandQuantity": "551",
+              "DaysLate": "7",
+              "SupplyOrderType": "Purchase order",
+              "SupplyOrderNumber": "PO#1042()(1)(1)"
+            }
+          ],
+          "limit": 200,
+          "offset": 0
+        }
+      },
+      "FETCH_AT_RISK_DEMANDS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetAtRiskDemands"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Item": "FIT23000",
+              "Organization": "FE:510",
+              "UOM": "Ea",
+              "DaysLate": "0",
+              "OrderValue": "2838000",
+              "CurrencyCode": "USD",
+              "Status": 1,
+              "Planner": "G. Larkin"
+            },
+            {
+              "Item": "FIT23000",
+              "Organization": "FE:510",
+              "UOM": "Ea",
+              "DaysLate": "0",
+              "OrderValue": "2715000",
+              "CurrencyCode": "USD",
+              "Status": 1,
+              "Planner": "G. Larkin"
+            },
+            {
+              "Item": "FIT23000",
+              "Organization": "FE:510",
+              "UOM": "Ea",
+              "DaysLate": "0",
+              "OrderValue": "2496000",
+              "CurrencyCode": "USD",
+              "Status": 1,
+              "Planner": "G. Larkin"
+            },
+            {
+              "Item": "FIT22000",
+              "Organization": "FE:510",
+              "UOM": "Ea",
+              "DaysLate": "0",
+              "OrderValue": "2472400",
+              "CurrencyCode": "USD",
+              "Status": 1,
+              "Planner": "G. Larkin"
+            },
+            {
+              "Item": "FIT22000",
+              "Organization": "FE:510",
+              "UOM": "Ea",
+              "DaysLate": "0",
+              "OrderValue": "2394000",
+              "CurrencyCode": "USD",
+              "Status": 1,
+              "Planner": "G. Larkin"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "a8279f1e-aad0-4061-aa42-95df6cfba5e5",
+          "finishReason": "error"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "Supremo Fitness Constrained"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000304178547",
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000304178547",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "self"
+                  },
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000304178547",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "canonical"
+                  }
+                ]
+              },
+              "InstanceCode": "FE",
+              "InstanceId": "300000180335179",
+              "LastPublishedDate": null,
+              "PlanId": "300000304178547",
+              "PlanName": "Supremo Fitness Constrained",
+              "SourceSystem": "External",
+              "SourceSystemCode": "ORA_VCS_SRCSYSTEM_EXTERNAL"
+            }
+          ],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV",
+              "kind": "collection",
+              "name": "supplyPlansLOV",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_LATE_DEMAND_PATH": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetLateDemandCriticalPath"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_BOTTLENECK_RESOURCES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetBottleneckResources"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Organization": "FE:410",
+              "ResourceCode": "OPTR",
+              "ResourceName": "Operator",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "TACWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "FE:410",
+              "ResourceCode": "OPTR",
+              "ResourceName": "Operator",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "TFDWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "FE:410",
+              "ResourceCode": "PCKR",
+              "ResourceName": "Packer",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "TPCKWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "FE:410",
+              "ResourceCode": "QA2",
+              "ResourceName": "Quality Assurance 2",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "TPTWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            },
+            {
+              "Organization": "FE:410",
+              "ResourceCode": "OPTR",
+              "ResourceName": "Operator",
+              "ResourceTypeName": "Crew",
+              "WorkCenterCode": "TPWC",
+              "BottleneckIndicator": 2,
+              "Bottleneck": "No",
+              "EfficiencyPercent": "100",
+              "UtilizationPercent": "100"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "FETCH_RESOURCE_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "Organization": "FE:415",
+              "WorkCenter": "TPWC",
+              "ResourceCode": "PCKR",
+              "RecommendationType": 4,
+              "Status": 3,
+              "StatusText": "Pending",
+              "StartDate": "2028-02-18",
+              "EndDate": "2028-02-18",
+              "RequiredCapacity": "165.38426",
+              "AvailableCapacity": "160",
+              "CapacityOverload": "5.38426",
+              "ResourceCost": "744229.17",
+              "CurrencyCode": "USD"
+            },
+            {
+              "Organization": "FE:415",
+              "WorkCenter": "TCTWC",
+              "ResourceCode": "CTMACH1",
+              "RecommendationType": 4,
+              "Status": 3,
+              "StatusText": "Pending",
+              "StartDate": "2028-01-14",
+              "EndDate": "2028-01-14",
+              "RequiredCapacity": "85.62076",
+              "AvailableCapacity": "80",
+              "CapacityOverload": "5.62076",
+              "ResourceCost": "128431.14",
+              "CurrencyCode": "USD"
+            },
+            {
+              "Organization": "FE:415",
+              "WorkCenter": "TCTWC",
+              "ResourceCode": "CTMACH1",
+              "RecommendationType": 4,
+              "Status": 3,
+              "StatusText": "Pending",
+              "StartDate": "2028-01-21",
+              "EndDate": "2028-01-21",
+              "RequiredCapacity": "89.90656",
+              "AvailableCapacity": "80",
+              "CapacityOverload": "9.90656",
+              "ResourceCost": "134859.84",
+              "CurrencyCode": "USD"
+            },
+            {
+              "Organization": "FE:415",
+              "WorkCenter": "TCTWC",
+              "ResourceCode": "CTMACH1",
+              "RecommendationType": 4,
+              "Status": 3,
+              "StatusText": "Pending",
+              "StartDate": "2028-02-18",
+              "EndDate": "2028-02-18",
+              "RequiredCapacity": "85.43028",
+              "AvailableCapacity": "80",
+              "CapacityOverload": "5.43028",
+              "ResourceCost": "128145.42",
+              "CurrencyCode": "USD"
+            },
+            {
+              "Organization": "FE:415",
+              "WorkCenter": "TCTWC",
+              "ResourceCode": "CTMACH1",
+              "RecommendationType": 4,
+              "Status": 3,
+              "StatusText": "Pending",
+              "StartDate": "2028-06-16",
+              "EndDate": "2028-06-16",
+              "RequiredCapacity": "82.6207",
+              "AvailableCapacity": "80",
+              "CapacityOverload": "2.6207",
+              "ResourceCost": "123931.05",
+              "CurrencyCode": "USD"
+            }
+          ],
+          "limit": 200
+        }
+      },
+      "FETCH_SUPPLIER_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "a8279f1e-aad0-4061-aa42-95df6cfba5e5",
+          "finishReason": "error"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 100,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlans/300000304178547/child/SupplierCapacityRecommendations",
+              "kind": "collection",
+              "name": "SupplierCapacityRecommendations",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_PLAN_SETTINGS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetPlanSettings"
+        },
+        "input": {
+          "planId": "300000304178547"
+        },
+        "response": {
+          "PlanId": 300000304178547,
+          "PlanName": "Supremo Fitness Constrained",
+          "PlanType": 3,
+          "PlanStatus": 0,
+          "HasRun": 1,
+          "PlanningMode": 1,
+          "EnforceResourceCapConstr": null,
+          "EnforceSupplierCapConstr": null,
+          "EnforceLeadTimeInTransit": null,
+          "CapacityConstrainedResources": 2,
+          "PlanHorizonStartDate": "2028-01-03",
+          "CutoffDate": "2028-12-31"
+        }
+      }
+    }
+  }
+}

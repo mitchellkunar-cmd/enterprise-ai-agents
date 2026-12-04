@@ -1,0 +1,100 @@
+{
+  "supportedObjectId": "300000333909192",
+  "name": "Receivables FBDI Import",
+  "description": "Submits an AutoInvoice FBDI ZIP to Oracle ERP Integrations with importBulkData, which uploads the file to the Receivables import account, runs Load Interface File for Import and then the import job named in the request.",
+  "objectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESFBDIIMPORT",
+  "family": "FIN",
+  "product": "RECEIVABLES",
+  "objectSource": "HCM_SEARCH",
+  "restResourcePath": "/fscmRestApi/resources/11.13.18.05/erpintegrations",
+  "seededFlag": false,
+  "mandatoryFlag": false,
+  "objectProperties": {
+    "jsonSchemaName": "supportedObjectProperties",
+    "jsonSchemaVersion": 1,
+    "tools": [
+      {
+        "name": "ImportBulkData",
+        "description": "Submit a base64-encoded FBDI ZIP with the importBulkData operation. Oracle uploads the ZIP to the given UCM document account, loads the interface tables, and submits the job named in jobName with the comma-separated parameterList. Returns ReqstId, the ESS request id of the load.",
+        "operationType": "POST",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/erpintegrations",
+        "resourceType": "HCM_SEARCH",
+        "bodyTemplate": "{\"OperationName\":\"importBulkData\",\"DocumentContent\":\"{fileContent}\",\"ContentType\":\"zip\",\"FileName\":\"{fileName}\",\"DocumentAccount\":\"{documentAccount}\",\"JobName\":\"{jobName}\",\"ParameterList\":\"{parameterList}\",\"CallbackURL\":\"#NULL\",\"NotificationCode\":\"10\",\"JobOptions\":\"{jobOptions}\"}",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "fileContent",
+            "dataType": "string",
+            "description": "Base64-encoded FBDI ZIP containing RaInterfaceLinesAll.csv.",
+            "id": 2,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "fileName",
+            "dataType": "string",
+            "description": "File name of the ZIP, for example ClaimsLoad_20261027.zip.",
+            "id": 3,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "documentAccount",
+            "dataType": "string",
+            "description": "UCM document account for Receivables imports.",
+            "id": 4,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": "fin$/receivables$/import$"
+          },
+          {
+            "name": "jobName",
+            "dataType": "string",
+            "description": "ESS job path and job definition name separated by a comma.",
+            "id": 5,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "parameterList",
+            "dataType": "string",
+            "description": "Comma-separated job parameters in the job's order, #NULL for unused positions.",
+            "id": 6,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "jobOptions",
+            "dataType": "string",
+            "description": "Optional importBulkData job options; empty when not needed.",
+            "id": 7,
+            "isToken": true,
+            "location": "body",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "sampleQueries": [
+          {
+            "description": "",
+            "query": "",
+            "sampleType": "request"
+          }
+        ]
+      }
+    ]
+  }
+}

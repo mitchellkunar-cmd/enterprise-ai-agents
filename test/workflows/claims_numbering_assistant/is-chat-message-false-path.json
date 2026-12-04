@@ -1,0 +1,361 @@
+{
+  "testName": "is-chat-message-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "IS_CHAT_MESSAGE-false-path",
+    "kind": "branch-path",
+    "intent": "An integration JSON request skips the classifier and runs the duplicate audit with its creation date."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_NUMBERING_ASSISTANT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-28T16:04:38.330Z",
+    "userPrompt": "Combine the audit, controller, load and chat front end into one agent"
+  },
+  "input": {
+    "message": "{\"action\":\"audit\",\"createdFrom\":\"2026-10-01\"}"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [
+      "## Duplicate transaction number audit",
+      "created on or after 2026-10-01",
+      "Read-only: this audit changes nothing in Receivables."
+    ],
+    "notContains": [
+      "outside what I can do",
+      "could not be read"
+    ]
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "DETECT_REQUEST",
+      "IS_CHAT_MESSAGE",
+      "PREPARE_REQUEST",
+      "ROUTE_REQUEST",
+      "READ_REQUEST",
+      "COUNT_CREDIT_MEMOS",
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT",
+      "BUILD_REPORT",
+      "RETURN_REPORT"
+    ],
+    "mustNotExecute": [
+      "CLASSIFY_REQUEST",
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS",
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "IS_SUBMIT",
+      "SUBMIT_IMPORT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RECONCILIATION",
+      "WAIT_FOR_LOAD",
+      "RETURN_INVALID",
+      "RETURN_ANSWER"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "401ba1a3f66d7e5f",
+    "workflowDefinitionHash": "e52cb07a8f64cc5e",
+    "observedAt": "2026-10-28T16:04:50.983Z",
+    "observedTerminalNodeCode": "RETURN_REPORT",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 89135936
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "COUNT_CREDIT_MEMOS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CustomerTransactionId>0",
+          "pOffset": "0",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1419821,
+              "TransactionNumber": "1",
+              "TransactionSource": "Channel Revenue Management",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2024-08-28",
+              "BusinessUnit": "Supremo US Business Unit",
+              "BillToCustomerName": "Fusion Fitness Club",
+              "EnteredAmount": -2000
+            },
+            {
+              "CustomerTransactionId": 8971,
+              "TransactionNumber": "1001086",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-22",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -370.22
+            },
+            {
+              "CustomerTransactionId": 9217,
+              "TransactionNumber": "1001438",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "LAF Enterprises",
+              "EnteredAmount": -387.86
+            },
+            {
+              "CustomerTransactionId": 9215,
+              "TransactionNumber": "1001439",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2012-01-28",
+              "BusinessUnit": "US1 Business Unit",
+              "BillToCustomerName": "ABC Application Software",
+              "EnteredAmount": -145.06
+            }
+          ],
+          "totalResults": 2161,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "COUNT_INVOICES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "595a88a8-0cb4-408b-8fc9-9f16749a035d",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CreationDate>='2026-10-01'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+              "kind": "collection",
+              "name": "receivablesInvoices",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 0
+        }
+      },
+      "FETCH_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "CustomerTransactionId>0",
+          "pOffset": 2000,
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 1349086,
+              "TransactionNumber": "1383108",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2023-01-06",
+              "BusinessUnit": "France Business Unit",
+              "BillToCustomerName": "Crédit France",
+              "EnteredAmount": -3556.8
+            },
+            {
+              "CustomerTransactionId": 1349157,
+              "TransactionNumber": "1383109",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2023-01-05",
+              "BusinessUnit": "France Business Unit",
+              "BillToCustomerName": "Dixon Industries",
+              "EnteredAmount": -8659
+            },
+            {
+              "CustomerTransactionId": 1349080,
+              "TransactionNumber": "1383110",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2023-01-04",
+              "BusinessUnit": "France Business Unit",
+              "BillToCustomerName": "Dixon Industries",
+              "EnteredAmount": -8000.4
+            },
+            {
+              "CustomerTransactionId": 1349077,
+              "TransactionNumber": "1383111",
+              "TransactionSource": "Receivables Import",
+              "TransactionType": "Credit Memo",
+              "TransactionDate": "2023-01-03",
+              "BusinessUnit": "France Business Unit",
+              "BillToCustomerName": "Telecom France",
+              "EnteredAmount": -4668
+            }
+          ],
+          "totalResults": 2161,
+          "count": 4,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 2000
+        }
+      },
+      "FIND_HIGHEST_INVOICE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": null,
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 300000101,
+              "TransactionNumber": "C-0000100",
+              "TransactionSource": "CLAIMS_FBDI",
+              "TransactionType": "Claims Invoice",
+              "TransactionDate": "2026-10-20",
+              "BusinessUnit": "US1 Business Unit"
+            }
+          ],
+          "totalResults": 1,
+          "count": 1,
+          "hasMore": false,
+          "limit": 25,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "FIND_HIGHEST_CREDIT_MEMO": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "totalResults": 0,
+          "count": 0,
+          "hasMore": false,
+          "limit": 25,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "SUBMIT_IMPORT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESFBDIIMPORT",
+          "functionName": "ImportBulkData"
+        },
+        "input": null,
+        "response": {
+          "ReqstId": "1000001",
+          "OperationName": "importBulkData"
+        }
+      },
+      "CHECK_CREATED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": null,
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 300000101,
+              "TransactionNumber": "C-0000101",
+              "TransactionSource": "CLAIMS_FBDI",
+              "TransactionType": "Claims Invoice"
+            },
+            {
+              "CustomerTransactionId": 300000102,
+              "TransactionNumber": "C-0000102",
+              "TransactionSource": "CLAIMS_FBDI",
+              "TransactionType": "Claims Invoice"
+            }
+          ],
+          "totalResults": 2,
+          "count": 2,
+          "hasMore": false,
+          "limit": 500,
+          "offset": 0,
+          "links": []
+        }
+      }
+    }
+  }
+}

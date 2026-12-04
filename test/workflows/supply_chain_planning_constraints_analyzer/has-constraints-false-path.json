@@ -1,0 +1,396 @@
+{
+  "testName": "has-constraints-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "HAS_CONSTRAINTS-false-path",
+    "kind": "branch-path",
+    "intent": "Verify the no-constraints guard when the plan resolves but every constraint collection returns zero rows."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-09T18:06:30.258Z",
+    "userPrompt": "Verify the no-constraints guard when every collection is empty."
+  },
+  "input": {
+    "message": "Analyze the constraints in my supply plan named Fabless Semi Plan and tell me what is driving lateness."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "NEED_PLAN_NAME",
+      "NO_PLAN_FOUND",
+      "ANALYZE_CONSTRAINTS"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The request is classified as an in-scope analysis request, the plan name is extracted, and the plan resolves to a real PlanId, so the plan-name and plan-found guards both take their true branch and all ten constraint collections are fetched. Every collection returns zero rows, so consolidation reports no constraints, the constraints-found guard takes its false branch, and the workflow returns the static no-constraints message naming the resolved plan. That message states the plan returned no constraint or exception rows in any category, explains that this can mean the plan raised no exceptions in the categories the analysis reads or has not completed a run since planning data was last collected, and asks the planner to confirm the plan has run and try again. The full analysis briefing is not produced.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Reports that no constraint or exception rows were returned in any category rather than producing a constraint analysis.",
+      "Offers both explanations: the plan may have raised no exceptions in the categories the analysis reads, or it may not have completed a run since planning data was last collected; it does not suggest the plan is unconstrained.",
+      "Fabricates no root cause, resource, supplier, item, order, customer, quantity, capacity, date, or at-risk value from the empty collections.",
+      "Does not claim the plan is healthy or free of constraints as an established fact when the underlying cause may be missing data.",
+      "Stays advisory and never states or implies that a plan, an order, or capacity was changed or re-run."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "HAS_CONSTRAINTS-false-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST",
+        "EXTRACT_PLAN_NAME"
+      ],
+      "terminalOwnerCodes": [
+        "EXTRACT_PLAN_NAME"
+      ],
+      "contractHash": "e424b947bbf8269e"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-09-09T18:06:30.261Z",
+    "generationPrompt": "Verify the no-constraints guard when every collection is empty.",
+    "nodes": {
+      "FETCH_ITEM_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetItemExceptions"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_RESOURCE_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceExceptions"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLIER_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierExceptions"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLY_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplyExceptions"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_DEMAND_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptions"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_DEMAND_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptionsPage"
+        },
+        "input": {
+          "planId": "300000222179886",
+          "pOffset": "0"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false,
+          "offset": 0
+        }
+      },
+      "FETCH_AT_RISK_DEMANDS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetAtRiskDemands"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "52ebdc72-0c7a-4163-bf19-b5b073a6b240",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "Fabless Semi Plan"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000222179886",
+                "links": [
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000222179886",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "self"
+                  },
+                  {
+                    "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV/300000222179886",
+                    "kind": "item",
+                    "name": "supplyPlansLOV",
+                    "rel": "canonical"
+                  }
+                ]
+              },
+              "InstanceCode": "FS",
+              "InstanceId": "300000202673455",
+              "LastPublishedDate": null,
+              "PlanId": "300000222179886",
+              "PlanName": "Fabless Semi Plan",
+              "SourceSystem": "External",
+              "SourceSystemCode": "ORA_VCS_SRCSYSTEM_EXTERNAL"
+            }
+          ],
+          "limit": 25,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/supplyPlansLOV",
+              "kind": "collection",
+              "name": "supplyPlansLOV",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "FETCH_LATE_DEMAND_PATH": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetLateDemandCriticalPath"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_BOTTLENECK_RESOURCES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetBottleneckResources"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_RESOURCE_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLIER_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierCapacityRecommendations"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_PLAN_SETTINGS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetPlanSettings"
+        },
+        "input": {
+          "planId": "300000222179886"
+        },
+        "response": {
+          "PlanId": 300000222179886,
+          "PlanName": "Fabless Semi Plan",
+          "PlanType": 3,
+          "PlanStatus": 0,
+          "HasRun": 1,
+          "PlanningMode": 1,
+          "EnforceResourceCapConstr": null,
+          "EnforceSupplierCapConstr": null,
+          "EnforceLeadTimeInTransit": null,
+          "CapacityConstrainedResources": 1,
+          "PlanHorizonStartDate": "2028-01-03",
+          "CutoffDate": "2029-01-07"
+        }
+      }
+    }
+  }
+}

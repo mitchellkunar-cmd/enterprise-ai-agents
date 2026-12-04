@@ -1,0 +1,119 @@
+{
+  "testName": "not-find-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "HAS_PLAN-false-path",
+    "kind": "branch-path",
+    "intent": "Verify the workflow returns exactly I could not find a supply plan with that name. Please give me the exact supply plan name as it appears in Supply Chain Planning, for example: analyze constraints in my plan named <plan name>. when Plan Found is false, and skips the true-branch data/LLM path."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-08-17T18:37:26.638Z",
+    "userPrompt": "Verify the static not-found message when the named supply plan cannot be resolved."
+  },
+  "input": {
+    "message": "Analyze the constraints in my plan named Zzz Nonexistent Plan 99."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "equals": "I could not find a supply plan with that name. Please give me the exact supply plan name as it appears in Supply Chain Planning. Give the plan name exactly as it appears there, for example by asking why that supply plan is running late and naming it in full. Note that the plan name lookup is case-sensitive, so it must match the name in Supply Chain Planning exactly.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "NO_PLAN_FOUND"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "NEED_PLAN_NAME",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The workflow returns the exact static not-found message verbatim and performs no constraint analysis.",
+    "rubric": [
+      "Returns the static not-found return value exactly, with no added commentary or analysis."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "HAS_PLAN-false-path",
+      "semanticNodeCodes": [
+        "EXTRACT_PLAN_NAME"
+      ],
+      "terminalOwnerCodes": [
+        "EXTRACT_PLAN_NAME"
+      ],
+      "contractHash": "c5d1078bb600dc54"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-08-17T18:37:26.639Z",
+    "generationPrompt": "Verify the static not-found message when the named supply plan cannot be resolved.",
+    "nodes": {
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "Fabless Semi Plan"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "supportedObjectId": "300000350240445",
+  "$context": {
+    "etag": "1"
+  },
+  "name": "Material Status Setup Ter",
+  "description": "Material statuses with their setup: availability to promise, reservations, netting and the transactions each status allows. Read-only; used by the Lot Exposure Assistant to state what its hold status blocks.",
+  "objectCode": "TER_SCM_INV_MATERIAL_STATUS_SETUP",
+  "family": "SCM",
+  "product": "INVENTORY_MANAGEMENT",
+  "objectSource": "HCM_SEARCH",
+  "restResourcePath": "/fscmRestApi/resources/11.13.18.05/materialStatuses",
+  "restResourceIdentifier": "-1",
+  "seededFlag": false,
+  "mandatoryFlag": false,
+  "objectProperties": {
+    "jsonSchemaName": "supportedObjectProperties",
+    "jsonSchemaVersion": 1,
+    "baseUrlTMKey": "",
+    "serviceNameOverride": "",
+    "tools": [
+      {
+        "name": "listMaterialStatusSetup",
+        "description": "List material statuses with their setup: enabled and lot applicability, availability to promise, reservations, netting (1 = yes, 2 = no), and the transactions each status allows. A status-controlled transaction that is not listed is blocked.",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/materialStatuses?expand=transactionControls&fields=MaterialStatusId,MaterialStatusName,Description,EnabledFlag,LotApplicableFlag,SerialApplicableFlag,IncludeInATP,AllowReservations,Nettable;transactionControls:TransactionTypeName,IsAllowed&onlyData=true&limit={limit}&offset={offset}",
+        "resourceType": "HCM_SEARCH",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "limit",
+            "dataType": "string",
+            "description": "Maximum statuses returned in one page.",
+            "id": 2,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "offset",
+            "dataType": "string",
+            "description": "Zero-based status page offset.",
+            "id": 3,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "Two material statuses from the test pod (transaction lists shortened): QA Review allows sales order issue and stays available to promise; On Hold does not list sales order issue, so it blocks it.",
+            "query": {
+              "items": [
+                {
+                  "MaterialStatusId": 300000176072370,
+                  "MaterialStatusName": "QA Review",
+                  "Description": "Suspect Material Requires Quality Assurance Review",
+                  "EnabledFlag": "true",
+                  "LotApplicableFlag": "true",
+                  "IncludeInATP": 1,
+                  "AllowReservations": 1,
+                  "Nettable": 1,
+                  "transactionControls": [
+                    {
+                      "TransactionTypeName": "Project Issue",
+                      "IsAllowed": 1
+                    },
+                    {
+                      "TransactionTypeName": "Project Material  Issue",
+                      "IsAllowed": 1
+                    },
+                    {
+                      "TransactionTypeName": "Manufacturing Receipt",
+                      "IsAllowed": 1
+                    }
+                  ]
+                },
+                {
+                  "MaterialStatusId": 300000255447822,
+                  "MaterialStatusName": "On Hold",
+                  "Description": "On Hold",
+                  "EnabledFlag": "true",
+                  "LotApplicableFlag": "true",
+                  "IncludeInATP": 2,
+                  "AllowReservations": 2,
+                  "Nettable": 2,
+                  "transactionControls": [
+                    {
+                      "TransactionTypeName": "Project Issue",
+                      "IsAllowed": 1
+                    },
+                    {
+                      "TransactionTypeName": "Project Material  Issue",
+                      "IsAllowed": 1
+                    },
+                    {
+                      "TransactionTypeName": "Manufacturing Receipt",
+                      "IsAllowed": 1
+                    }
+                  ]
+                }
+              ],
+              "count": 2,
+              "hasMore": false
+            },
+            "sampleType": "response"
+          }
+        ]
+      }
+    ]
+  }
+}

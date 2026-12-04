@@ -1,0 +1,901 @@
+{
+  "testName": "trace-lot-and-serial-item",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Trace of a lot that is also serial controlled: the serial numbers in the lot are traced together and the answer says so; quantities and sources are shown."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T20:55:04.627Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 6 of 30."
+  },
+  "input": {
+    "message": "Trace item FLTIRES lot 0421"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [
+      "## Trace: FLTIRES lot 0421",
+      "**Exposure:** shipped to 0 customers · on hand: 5 Ea · open work orders: 0",
+      "### Customers (0)"
+    ],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "FIND_LOT",
+      "PICK_LOT",
+      "ASSEMBLE_TRACE",
+      "WRITE_SUMMARY",
+      {
+        "id": "path-must-execute-clean_summary",
+        "name": "CLEAN_SUMMARY executes",
+        "nodeCode": "CLEAN_SUMMARY"
+      },
+      "RETURN_TRACE"
+    ],
+    "mustNotExecute": [
+      "ASK_FOR_LOT",
+      "LOT_NOT_FOUND",
+      "RETURN_EXPORT",
+      "RETURN_NOTICE",
+      "RETURN_NO_CUSTOMERS",
+      "RETURN_NOTHING_TO_HOLD",
+      "RETURN_NO_HOLD_NEEDED",
+      "CONFIRM_HOLD",
+      "RETURN_HOLD",
+      "RETURN_HOLD_REJECTED",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "HOLD_LOOP",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "005b7d73dc0aaf89",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:22:44.132Z",
+    "observedTerminalNodeCode": "RETURN_TRACE",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "Trace of a lot that is also serial controlled: the serial numbers in the lot are traced together and the answer says so; quantities and sources are shown.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The opening sentences contain no quantities, counts, item numbers, lot numbers, supplier or customer names.",
+      "The answer states that the lot is serial controlled and that its serial numbers were traced together.",
+      "The trace content is consistent with the item and lot asked about.",
+      "No figures, lots, customers or suppliers appear that are not in the replayed data."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='0421'"
+        },
+        "response": {
+          "count": 12,
+          "hasMore": false,
+          "items": [
+            {
+              "GenObjectId": "300000236339328",
+              "ItemNumber": "FLTIRES",
+              "ItemDescription": "Fleet Tires",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKA",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "300000236339339",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKB",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339346",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKC",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339353",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKD",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339360",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKE",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339371",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKF",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339389",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKH",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339400",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJH",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339411",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKI",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339428",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKJ",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339439",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKK",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            },
+            {
+              "GenObjectId": "300000236339450",
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKL",
+              "OrganizationCode": "411",
+              "OriginationQuantity": "1"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_INGREDIENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "3fae1b63-900c-48b0-ad81-874a88da98ad",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getCompositions"
+        },
+        "input": {
+          "genealogyObjectId": "300000236339450"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+              "kind": "collection",
+              "name": "genealogyCompositions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_WHERE_USED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "3fae1b63-900c-48b0-ad81-874a88da98ad",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getUsages"
+        },
+        "input": {
+          "genealogyObjectId": "300000236339450"
+        },
+        "response": {
+          "count": 2,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000202882331,300000236339450"
+              },
+              "ChildGenObjectId": "300000236339450",
+              "ChildItemDescription": "Fleet Tires",
+              "ChildItemId": "300000177306772",
+              "ChildItemNumber": "FLTIRES",
+              "ChildLotNumber": "0421",
+              "ChildSerialNumber": "U2LLJJKL",
+              "DotLevel": "1",
+              "ParentGenObjectId": "300000202882331",
+              "ParentItemDescription": "Fleet Truck",
+              "ParentItemId": "300000177306760",
+              "ParentItemNumber": "FLTRUCK",
+              "ParentLotNumber": null,
+              "ParentSerialNumber": "PRD_FLEET_TRUCK03",
+              "RelationshipTypeCode": "ORA_COMPONENT",
+              "RootHierarchyId": "300000236339450"
+            },
+            {
+              "@context": {
+                "key": "300000202882312,300000202882331"
+              },
+              "ChildGenObjectId": "300000202882331",
+              "ChildItemDescription": "Fleet Truck",
+              "ChildItemId": "300000177306760",
+              "ChildItemNumber": "FLTRUCK",
+              "ChildLotNumber": null,
+              "ChildSerialNumber": "PRD_FLEET_TRUCK03",
+              "DotLevel": "2",
+              "ParentGenObjectId": "300000202882312",
+              "ParentItemDescription": "Building Area or Section",
+              "ParentItemId": "300000202235299",
+              "ParentItemNumber": "AREA1000",
+              "ParentLotNumber": null,
+              "ParentSerialNumber": "PRD_PROD_FLEET_YARD",
+              "RelationshipTypeCode": "ORA_COMPONENT",
+              "RootHierarchyId": "300000236339450"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyUsages",
+              "kind": "collection",
+              "name": "genealogyUsages",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_LOTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "GenObjectId=300000236339328 or GenObjectId=300000236339339 or GenObjectId=300000236339346 or GenObjectId=300000236339353 or GenObjectId=300000236339360 or GenObjectId=300000236339371 or GenObjectId=300000236339389 or GenObjectId=300000236339400 or GenObjectId=300000236339411 or GenObjectId=300000236339428 or GenObjectId=300000236339439 or GenObjectId=300000236339450 or GenObjectId=300000202882321 or GenObjectId=300000202882312 or GenObjectId=300000202882326 or GenObjectId=300000202882331"
+        },
+        "response": {
+          "count": 12,
+          "hasMore": false,
+          "items": [
+            {
+              "GenObjectId": 300000236339328,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKA",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339339,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKB",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339346,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKC",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339353,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKD",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339360,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKE",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339371,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKF",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339389,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKH",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339400,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJH",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339411,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKI",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339428,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKJ",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339439,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKK",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": 300000236339450,
+              "ItemNumber": "FLTIRES",
+              "LotNumber": "0421",
+              "SerialNumber": "U2LLJJKL",
+              "OrganizationCode": "411",
+              "OriginationDocumentType": "ORA_NO_DOCUMENT",
+              "OriginationQuantity": 1,
+              "OriginationDate": "2021-10-27",
+              "MaterialStatus": "Active"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_TXNS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getTransactionsByQuery"
+        },
+        "input": {
+          "q": "GenealogyObjectId=300000236339328 or GenealogyObjectId=300000236339339 or GenealogyObjectId=300000236339346 or GenealogyObjectId=300000236339353 or GenealogyObjectId=300000236339360 or GenealogyObjectId=300000236339371 or GenealogyObjectId=300000236339389 or GenealogyObjectId=300000236339400 or GenealogyObjectId=300000236339411 or GenealogyObjectId=300000236339428 or GenealogyObjectId=300000236339439 or GenealogyObjectId=300000236339450 or GenealogyObjectId=300000202882321 or GenealogyObjectId=300000202882312 or GenealogyObjectId=300000202882326 or GenealogyObjectId=300000202882331"
+        },
+        "response": {
+          "count": 16,
+          "hasMore": false,
+          "items": [
+            {
+              "GenealogyObjectId": 300000236339328,
+              "TransactionId": "t1",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339339,
+              "TransactionId": "t2",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339346,
+              "TransactionId": "t3",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339353,
+              "TransactionId": "t4",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339360,
+              "TransactionId": "t5",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339371,
+              "TransactionId": "t6",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339389,
+              "TransactionId": "t7",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339400,
+              "TransactionId": "t8",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339411,
+              "TransactionId": "t9",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339428,
+              "TransactionId": "t10",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339439,
+              "TransactionId": "t11",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000236339450,
+              "TransactionId": "t12",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000202882321,
+              "TransactionId": "t13",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000202882312,
+              "TransactionId": "t14",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000202882326,
+              "TransactionId": "t15",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": 300000202882331,
+              "TransactionId": "t16",
+              "SourceTransactionTypeId": "ORA_USER_INTERFACE",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_ONHAND": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+          "functionName": "getOnhandWithLots"
+        },
+        "input": {
+          "limit": "500",
+          "q": "ItemNumber='AREA1000' or ItemNumber='FLTRUCK' or ItemNumber='FLTIRES'"
+        },
+        "response": {
+          "count": 12,
+          "hasMore": false,
+          "items": [
+            {
+              "ItemNumber": "FLTRUCK",
+              "OrganizationCode": "M001",
+              "SubinventoryCode": "Stores",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": []
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "M001",
+              "SubinventoryCode": "Stores",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": []
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires N",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "1121",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires N",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "0421",
+                    "PrimaryQuantity": 5,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires N",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "2021",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires R",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "0120",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires R",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "2719",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires R",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "0820",
+                    "PrimaryQuantity": 2,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires R",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "4419",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires U",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "1720",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires U",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "5319",
+                    "PrimaryQuantity": 1,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FLTIRES",
+              "OrganizationCode": "411",
+              "SubinventoryCode": "FL-Tires U",
+              "PrimaryUnitOfMeasure": "Ea",
+              "PrimaryUOMCode": "zzu",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "2220",
+                    "PrimaryQuantity": 3,
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "3fae1b63-900c-48b0-ad81-874a88da98ad",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "LotNumber='0421'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_ISSUE_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "3fae1b63-900c-48b0-ad81-874a88da98ad",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "Item='NO_MATCH_LOT_TRACE'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_SUPPLIERS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "3fae1b63-900c-48b0-ad81-874a88da98ad",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getSuppliersByQuery"
+        },
+        "input": {
+          "q": "OrderNumber='NO_MATCH_LOT_TRACE'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+              "kind": "collection",
+              "name": "purchaseOrders",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

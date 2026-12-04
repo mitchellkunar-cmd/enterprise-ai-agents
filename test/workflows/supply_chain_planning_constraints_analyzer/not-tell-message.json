@@ -1,0 +1,106 @@
+{
+  "testName": "not-tell-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "HAS_PLAN_NAME-false-path",
+    "kind": "branch-path",
+    "intent": "Verify the plan-name guard when the planner asks about constraints without naming a supply plan."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-09T18:05:49.839Z",
+    "userPrompt": "Verify the not-tell-message guard branch."
+  },
+  "input": {
+    "message": "Why is my supply plan running late? Show me the binding constraints."
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I could not tell which supply plan you want me to analyze. Please ask again and include the supply plan name exactly as it appears in Supply Chain Planning.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "NEED_PLAN_NAME"
+    ],
+    "mustNotExecute": [
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND",
+      "NO_PLAN_FOUND",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The request is correctly classified as an in-scope analysis request, so the switch takes the analyze branch and plan-name extraction runs. Because the message names no supply plan and no earlier turn in this conversation supplied one, the extracted plan name is empty, the plan-name guard takes its false branch, and the workflow returns the static message asking the planner to ask again and include the supply plan name exactly as it appears in Supply Chain Planning. The plan lookup and all constraint fetches are skipped, and no plan is guessed or substituted.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Asks the planner to supply the supply plan name rather than proceeding.",
+      "Does not guess, invent, or substitute a supply plan name, and does not default to a previously seen plan.",
+      "Does not fabricate constraints, root causes, or recommendations in the absence of a resolved plan.",
+      "Returns the branch's exact static message verbatim, with no added analysis, speculation, or invented plan data.",
+      "Names no supply plan, item, resource, supplier, customer, order, quantity, capacity, date, or value, because no plan data was fetched on this path.",
+      "Stays advisory and never states or implies that a plan, an order, or capacity was created, changed, released, or approved."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "HAS_PLAN_NAME-false-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST",
+        "EXTRACT_PLAN_NAME"
+      ],
+      "terminalOwnerCodes": [
+        "EXTRACT_PLAN_NAME"
+      ],
+      "contractHash": "4ba94083804c2578"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "baseline-replay",
+    "generatedAt": "2026-09-09T18:05:49.841Z",
+    "generationPrompt": "Verify the not-tell-message guard branch.",
+    "nodes": {}
+  }
+}

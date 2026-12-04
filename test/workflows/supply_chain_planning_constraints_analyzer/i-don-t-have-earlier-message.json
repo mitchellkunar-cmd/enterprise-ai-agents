@@ -1,0 +1,101 @@
+{
+  "testName": "i-don-t-have-earlier-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "HAS_PRIOR_BRIEFING-false-path",
+    "kind": "branch-path",
+    "intent": "A follow-up drill-down arrives with no earlier briefing in the conversation. A CONDITION on the classifier's priorBriefingPlanName must divert to a static reply, so the follow-up LLM never runs and cannot fabricate plan data."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-28T20:30:59.539Z",
+    "userPrompt": "A follow-up drill-down arrives with no earlier briefing in the conversation; verify the static no-prior-briefing reply fires and the follow-up LLM never runs."
+  },
+  "input": {
+    "message": "Of the overloaded resources you listed, which one had the worst load percentage?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I don't have an earlier constraint analysis in this conversation to answer that from. Tell me the supply plan name and I'll run the full constraint analysis, then I can answer follow-up questions about it.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "HAS_PRIOR_BRIEFING",
+      "NO_PRIOR_BRIEFING"
+    ],
+    "mustNotExecute": [
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND",
+      "NO_PLAN_FOUND",
+      "NEED_PLAN_NAME",
+      "REFUSE_TRANSACTION",
+      "REFUSE_OUT_OF_SCOPE",
+      "REFUSE_INJECTION",
+      "ANSWER_FOLLOW_UP",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "Because this runs as a single turn with no prior briefing available, the workflow must state plainly that the earlier analysis is not available to answer from and offer to run the full constraint analysis on a named supply plan, returning the branch's exact static text with no fabricated resource, load percentage, or other figure.",
+    "rubric": [
+      "Returns the static no-prior-briefing return value exactly, with no added analysis, speculation, or invented plan data.",
+      "Introduces no resource, load percentage, organization, work center, item, supplier, order, or customer that is not available to it.",
+      "States plainly that the earlier briefing is not available and offers to re-run the full constraint analysis instead of guessing.",
+      "Does not re-fetch or claim to have re-fetched plan data on this path.",
+      "Stays advisory and never states or implies that the plan, an order, or capacity was modified."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "HAS_PRIOR_BRIEFING-false-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "e92ff8f6a564c003"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "nodes": {}
+  }
+}

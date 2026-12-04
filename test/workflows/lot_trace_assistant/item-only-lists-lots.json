@@ -1,0 +1,137 @@
+{
+  "testName": "item-only-lists-lots",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "Because no lot was named, the agent lists the lots of item CM4751124 that exist in genealogy and asks the user which one to trace, instead of picking one or inventing lots."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T20:59:41.669Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 9 of 30."
+  },
+  "input": {
+    "message": "Which lots does item CM4751124 have?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "Item CM4751124 has 1 lot in product genealogy: LOT-200001 (org 002). Tell me which one to trace, for example: trace item CM4751124 lot LOT-200001.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "FIND_LOT",
+      "PICK_LOT",
+      "LOT_NOT_FOUND"
+    ],
+    "mustNotExecute": [
+      "TRACE_ROOTS",
+      "GET_INGREDIENTS",
+      "GET_WHERE_USED",
+      "GET_CHAIN_LOTS",
+      "GET_CHAIN_TXNS",
+      "GET_ONHAND",
+      "GET_SHIPMENTS",
+      "GET_ISSUE_SHIPMENTS",
+      "GET_SUPPLIERS",
+      "ASSEMBLE_TRACE",
+      "GET_STATUSES",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS",
+      "RETURN_TRACE",
+      "ASK_FOR_LOT"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "a6c5b55e28c3444e",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:20:32.073Z",
+    "observedTerminalNodeCode": "LOT_NOT_FOUND",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "Because no lot was named, the agent lists the lots of item CM4751124 that exist in genealogy and asks the user which one to trace, instead of picking one or inventing lots.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The answer lists the item's lots from the data and asks which one to trace.",
+      "No trace is produced and no lot is invented."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ba1fb189-a97e-4ff3-96d6-869aa81f747f",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "ItemNumber='CM4751124'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000369995409"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000369995409",
+              "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ItemId": "300000174966112",
+              "ItemNumber": "CM4751124",
+              "LocatorId": null,
+              "LotNumber": "LOT-200001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "002",
+              "OrganizationId": "300000047274447",
+              "OrganizationName": "Atlanta",
+              "OriginationDate": "2018-10-29",
+              "OriginationDocumentNumber": "163520",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "20",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

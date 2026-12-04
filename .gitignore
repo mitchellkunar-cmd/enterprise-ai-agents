@@ -1,0 +1,7 @@
+env.properties*
+node_modules/
+.agents/
+.aistudio-cache/
+**/reports/
+.debug/
+test-reports/

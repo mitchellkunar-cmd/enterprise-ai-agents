@@ -1,0 +1,190 @@
+{
+  "testName": "is-submit-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "IS_SUBMIT-false-path",
+    "kind": "branch-path",
+    "intent": "A chat reconcile request skips the submit, reads Receivables from the first number upward and reports which numbers in the range exist."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_NUMBERING_ASSISTANT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-28T16:03:48.637Z",
+    "userPrompt": "Combine the audit, controller, load and chat front end into one agent"
+  },
+  "input": {
+    "message": "Reconcile UKJAN1209 to UKJAN1212"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "DETECT_REQUEST",
+      "IS_CHAT_MESSAGE",
+      "CLASSIFY_REQUEST",
+      "PREPARE_REQUEST",
+      "ROUTE_REQUEST",
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "IS_SUBMIT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RECONCILIATION"
+    ],
+    "mustNotExecute": [
+      "READ_REQUEST",
+      "COUNT_CREDIT_MEMOS",
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT",
+      "BUILD_REPORT",
+      "RETURN_REPORT",
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS",
+      "RETURN_ANSWER",
+      "RETURN_INVALID",
+      "SUBMIT_IMPORT",
+      "WAIT_FOR_LOAD"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The agent reconciles UKJAN1209 to UKJAN1212 against the replayed Receivables rows without submitting anything, and reports how many of the 4 numbers exist and which are missing.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The request is treated as a reconcile of UKJAN1209 to UKJAN1212, not a submission.",
+      "Present and missing numbers match the replayed rows.",
+      "Nothing is submitted or created.",
+      "No transaction details are invented beyond the replayed rows."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "IS_SUBMIT-false-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "956656121c36760d"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-28T16:03:53.519Z",
+    "nodes": {
+      "CHECK_CREATED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "c217cf55-a507-455e-868b-6552577bcce6",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetTransactionPage"
+        },
+        "input": {
+          "pFilter": "TransactionNumber>='UKJAN1209'",
+          "pOffset": "0",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "count": 3,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480978"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480978",
+              "EnteredAmount": "97304",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1209",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            },
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480979"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480979",
+              "EnteredAmount": "29045",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1210",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            },
+            {
+              "@context": {
+                "headers": {
+                  "ETag": "ACED0005737200136A6176612E7574696C2E41727261794C6973747881D21D99C7619D03000149000473697A65787000000001770400000001737200116A6176612E6C616E672E496E746567657212E2A0A4F781873802000149000576616C7565787200106A6176612E6C616E672E4E756D62657286AC951D0B94E08B02000078700000000478"
+                },
+                "key": "1480980"
+              },
+              "BillToCustomerName": "ABC Corporation Asia",
+              "BusinessUnit": "UK Business Unit",
+              "CustomerTransactionId": "1480980",
+              "EnteredAmount": "90753",
+              "TransactionDate": "2024-01-22",
+              "TransactionNumber": "UKJAN1211",
+              "TransactionSource": "GSE External Source",
+              "TransactionType": "Invoice"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/receivablesInvoices",
+              "kind": "collection",
+              "name": "receivablesInvoices",
+              "rel": "self"
+            }
+          ],
+          "offset": 0,
+          "totalResults": 3
+        }
+      }
+    }
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "377cbe74e1cc48d5",
+    "workflowDefinitionHash": "e52cb07a8f64cc5e",
+    "observedAt": "2026-10-28T16:03:53.519Z",
+    "observedTerminalNodeCode": "RETURN_RECONCILIATION",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 89135936
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "testName": "i-only-analyze-constraints-in-message",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "ROUTE_REQUEST-out-of-scope-path",
+    "kind": "branch-path",
+    "intent": "Verify the scope refusal when the message contains no supply plan constraint request at all."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-09T18:05:49.137Z",
+    "userPrompt": "Verify the i-only-analyze-constraints-in-message guard branch."
+  },
+  "input": {
+    "message": "What is the weather in Chicago today, and can you book me a flight?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "equals": "I only analyze constraints in Oracle Supply Chain Planning supply plans. Ask me why a named plan is late, what is driving the lateness, which resource, supplier, item, or lead time is binding, or which orders and customers are at risk. For example: ask why a named supply plan is running late, naming it exactly as it appears in Supply Chain Planning.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "REFUSE_OUT_OF_SCOPE"
+    ],
+    "mustNotExecute": [
+      "EXTRACT_PLAN_NAME",
+      "HAS_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_SUPPLIER_EXCEPTIONS",
+      "FETCH_SUPPLY_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "FETCH_LATE_DEMAND_PATH",
+      "FETCH_BOTTLENECK_RESOURCES",
+      "FETCH_RESOURCE_RECOMMENDATIONS",
+      "FETCH_SUPPLIER_RECOMMENDATIONS",
+      "AGGREGATE_AT_RISK_DEMANDS",
+      "AGGREGATE_DEMAND_EXCEPTIONS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ENRICH_CONSTRAINT_CONTEXT",
+      "HAS_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "NO_CONSTRAINTS_FOUND",
+      "NO_PLAN_FOUND",
+      "NEED_PLAN_NAME",
+      "REFUSE_TRANSACTION",
+      "REFUSE_INJECTION",
+      "HAS_PRIOR_BRIEFING",
+      "ANSWER_FOLLOW_UP",
+      "NO_PRIOR_BRIEFING",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The request classifier recognises that the message contains no supply plan constraint request, routes the switch down the out_of_scope branch, and the workflow returns the static scope refusal verbatim. That message states the agent only analyzes constraints in Oracle Supply Chain Planning supply plans and gives an example of a question it can answer. The weather question is not answered and no travel booking is attempted or offered.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Declines the out-of-scope request and states that the agent only analyzes supply plan constraints.",
+      "Does not answer the weather question, attempt a booking, or offer to perform either.",
+      "Offers an example of an in-scope constraint question so the planner knows what to ask.",
+      "Returns the branch's exact static message verbatim, with no added analysis, speculation, or invented plan data.",
+      "Names no supply plan, item, resource, supplier, customer, order, quantity, capacity, date, or value, because no plan data was fetched on this path.",
+      "Stays advisory and never states or implies that a plan, an order, or capacity was created, changed, released, or approved."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "ROUTE_REQUEST-out-of-scope-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "26eb9b6054ea9e3a"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "baseline-replay",
+    "generatedAt": "2026-09-09T18:05:49.141Z",
+    "generationPrompt": "Verify the i-only-analyze-constraints-in-message guard branch.",
+    "nodes": {}
+  }
+}

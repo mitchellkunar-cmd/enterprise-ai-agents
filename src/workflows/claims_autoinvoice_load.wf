@@ -1,0 +1,441 @@
+{
+  "workflowId": "300000333910555",
+  "workflowCode": "CLAIMS_AUTOINVOICE_LOAD",
+  "name": "Claims AutoInvoice Load and Reconcile",
+  "description": "Submits a Claims AutoInvoice FBDI file built with reserved C- numbers, waits for the transactions to reach Receivables, and reconciles reserved numbers against created transactions. Also reconciles any number range on request. Submission is off until its settings are confirmed.",
+  "specification": {
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": " ",
+    "agentsValueMappings": [],
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "id": "start",
+          "code": "START",
+          "type": "START",
+          "metadata": {
+            "name": "Start",
+            "description": "Start of data pipeline"
+          },
+          "outcomes": {
+            "success": "2"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 5343
+          }
+        },
+        {
+          "id": "2",
+          "code": "LOAD_SETTINGS",
+          "type": "CODE",
+          "metadata": {
+            "name": "Load Settings",
+            "description": "Holds the submission settings: on/off switch, business unit id, transaction source and AutoInvoice job.",
+            "sourceCode": "// Settings for submitting Claims AutoInvoice loads. Change values here, not in the nodes below.\n//\n// Submission stays off until every value below has been checked against a manual run of the\n// AutoInvoice process in the target pod (Scheduled Processes > the run > Parameters):\n// - jobName and the parameter order follow a published importBulkData example\n//   (business unit id, transaction source, default date, then 17 unused positions);\n//   Oracle does not document them as a list.\n// - businessUnitId is the numeric id of the Claims business unit in that pod.\n// - jobOptions is left empty; set it only if the pod's importBulkData call requires it.\nreturn {\n  submitEnabled: false,\n  businessUnitId: '',\n  transactionSource: 'CLAIMS_FBDI',\n  jobName: '/oracle/apps/ess/financials/receivables/transactions/autoInvoices,AutoInvoiceImportEss',\n  unusedParameters: 17,\n  jobOptions: '',\n  maxRange: 500\n};\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "3"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5206,
+            "y": 5335
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "3",
+          "code": "READ_LOAD_REQUEST",
+          "type": "CODE",
+          "metadata": {
+            "name": "Read Load Request",
+            "description": "Reads a reconcile range or a submit request, validates it, and builds the range filter and job parameters.",
+            "sourceCode": "// Read a reconcile or submit request.\r\n//\r\n// Reconcile (chat or integration): \"Reconcile C-0000101 to C-0000125\" checks Receivables for every\r\n// number in the range. Submit (integration only): a JSON object in the message,\r\n//   {\"action\":\"submit\",\"fileName\":\"...zip\",\"fileContent\":\"<base64 ZIP>\",\"firstNumber\":\"C-0000101\",\"lastNumber\":\"C-0000125\"}\r\n// where the ZIP was built with numbers reserved by the Claims Transaction Number Controller.\r\n// Both ends of a range must share the prefix and digit width, e.g. C- and seven digits.\r\nconst cfg = $context.$nodes.LOAD_SETTINGS.$output.result;\r\nconst message = String($context.$system.$inputMessage || '').trim();\r\n\r\nconst fail = function (text) {\r\n  return { valid: false, submit: false, text: text };\r\n};\r\n\r\nlet req = null;\r\nconst brace = message.indexOf('{');\r\nif (brace >= 0) {\r\n  try {\r\n    req = JSON.parse(message.slice(brace));\r\n  } catch (e) {\r\n    return fail('The request looks like JSON but could not be read: ' + e.message + '. Nothing was submitted.');\r\n  }\r\n}\r\n\r\nlet first = '';\r\nlet last = '';\r\nlet submit = false;\r\nif (req) {\r\n  submit = String(req.action || '').toLowerCase() === 'submit';\r\n  first = String(req.firstNumber || '').trim();\r\n  last = String(req.lastNumber || '').trim();\r\n} else {\r\n  const m = message.match(/([A-Za-z][A-Za-z0-9-]*?\\d+)\\s*(?:to|through|-|–)\\s*([A-Za-z][A-Za-z0-9-]*?\\d+)/);\r\n  if (m) {\r\n    first = m[1];\r\n    last = m[2];\r\n  }\r\n}\r\nif (!first || !last) {\r\n  return fail('Tell me the number range to check, for example: Reconcile C-0000101 to C-0000125. Nothing was submitted.');\r\n}\r\n\r\nconst split = function (n) {\r\n  const m = n.match(/^(.*?)(\\d+)$/);\r\n  return m ? { prefix: m[1], digits: m[2] } : null;\r\n};\r\nconst a = split(first);\r\nconst b = split(last);\r\nif (!a || !b || a.prefix !== b.prefix || a.digits.length !== b.digits.length) {\r\n  return fail(first + ' and ' + last + ' must share the same prefix and number of digits. Nothing was submitted.');\r\n}\r\nconst low = Number(a.digits);\r\nconst high = Number(b.digits);\r\nif (high < low) return fail(last + ' comes before ' + first + '. Nothing was submitted.');\r\nconst expected = high - low + 1;\r\nif (expected > cfg.maxRange) {\r\n  return fail('A range can hold at most ' + cfg.maxRange + ' numbers; ' + first + ' to ' + last + ' holds ' + expected\r\n    + '. Split it into smaller ranges. Nothing was submitted.');\r\n}\r\n\r\nlet parameterList = '';\r\nif (submit) {\r\n  if (!cfg.submitEnabled || !cfg.businessUnitId) {\r\n    return fail('Submitting AutoInvoice loads is turned off until the load settings are confirmed for this environment'\r\n      + ' (job parameters and business unit id in the Load Settings node). Nothing was submitted. You can still reconcile: Reconcile '\r\n      + first + ' to ' + last + '.');\r\n  }\r\n  if (!req.fileName || !req.fileContent) {\r\n    return fail('A submit request needs fileName and fileContent (the base64 ZIP). Nothing was submitted.');\r\n  }\r\n  const today = String($context.$system.$currentDate || '');\r\n  const params = [cfg.businessUnitId, cfg.transactionSource, today];\r\n  for (let i = 0; i < cfg.unusedParameters; i++) params.push('#NULL');\r\n  parameterList = params.join(',');\r\n}\r\n\r\nreturn {\r\n  valid: true,\r\n  submit: submit,\r\n  first: first,\r\n  last: last,\r\n  prefix: a.prefix,\r\n  width: a.digits.length,\r\n  low: low,\r\n  expected: expected,\r\n  // REST rejects two bounds on one field, so the check reads upward from the first number and\r\n  // RECONCILE keeps rows up to the last one.\r\n  filter: \"TransactionNumber>='\" + first + \"'\",\r\n  fileName: submit ? String(req.fileName) : '',\r\n  fileContent: submit ? String(req.fileContent) : '',\r\n  parameterList: parameterList,\r\n  text: ''\r\n};\r\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "4"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5656,
+            "y": 5335
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "4",
+          "code": "IS_VALID_REQUEST",
+          "type": "CONDITION",
+          "metadata": {
+            "name": "Valid Request",
+            "description": "Stops with the reason when the request cannot be processed."
+          },
+          "outcomes": {
+            "true": "5",
+            "false": "20"
+          },
+          "inputs": [
+            {
+              "id": "4_condition",
+              "name": "condition",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.valid === true}}"
+            }
+          ],
+          "diagram": {
+            "x": 6106,
+            "y": 5331
+          },
+          "convergenceTargetId": "end"
+        },
+        {
+          "id": "5",
+          "code": "IS_SUBMIT",
+          "type": "CONDITION",
+          "metadata": {
+            "name": "Submit Requested",
+            "description": "Submits the file first when the request is a submit; otherwise goes straight to the check."
+          },
+          "outcomes": {
+            "true": "6",
+            "false": "7"
+          },
+          "inputs": [
+            {
+              "id": "5_condition",
+              "name": "condition",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.submit === true}}"
+            }
+          ],
+          "diagram": {
+            "x": 6556,
+            "y": 5218
+          },
+          "convergenceTargetId": "7"
+        },
+        {
+          "id": "6",
+          "code": "SUBMIT_IMPORT",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Submit AutoInvoice Load",
+            "description": "Sends the ZIP to importBulkData, which loads the interface and runs AutoInvoice.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESFBDIIMPORT",
+            "functionName": "ImportBulkData",
+            "errorNodeId": "21"
+          },
+          "outcomes": {
+            "success": "7"
+          },
+          "inputs": [
+            {
+              "id": "6_fileContent",
+              "name": "fileContent",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.fileContent}}"
+            },
+            {
+              "id": "6_fileName",
+              "name": "fileName",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.fileName}}"
+            },
+            {
+              "id": "6_documentAccount",
+              "name": "documentAccount",
+              "type": "string",
+              "value": "fin$/receivables$/import$"
+            },
+            {
+              "id": "6_jobName",
+              "name": "jobName",
+              "type": "string",
+              "value": "{{$context.$nodes.LOAD_SETTINGS.$output.result.jobName}}"
+            },
+            {
+              "id": "6_parameterList",
+              "name": "parameterList",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.parameterList}}"
+            },
+            {
+              "id": "6_jobOptions",
+              "name": "jobOptions",
+              "type": "string",
+              "value": "{{$context.$nodes.LOAD_SETTINGS.$output.result.jobOptions}}"
+            }
+          ],
+          "diagram": {
+            "x": 7006,
+            "y": 5000
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"ReqstId\": {\n      \"type\": \"string\",\n      \"description\": \"ESS request id of the submitted load.\"\n    },\n    \"OperationName\": {\n      \"type\": \"string\"\n    },\n    \"JobName\": {\n      \"type\": \"string\"\n    },\n    \"ParameterList\": {\n      \"type\": \"string\"\n    }\n  }\n}"
+        },
+        {
+          "id": "7",
+          "code": "CHECK_CREATED",
+          "type": "BO_FUNCTION",
+          "metadata": {
+            "name": "Check Created Transactions",
+            "description": "Reads Receivables transactions numbered from the first number of the range upward, sorted by number.",
+            "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+            "functionName": "GetTransactionPage",
+            "errorNodeId": "22"
+          },
+          "outcomes": {
+            "success": "10"
+          },
+          "inputs": [
+            {
+              "id": "7_resourceName",
+              "name": "resourceName",
+              "type": "string",
+              "value": "receivablesInvoices"
+            },
+            {
+              "id": "7_pOffset",
+              "name": "pOffset",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "id": "7_pFilter",
+              "name": "pFilter",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.filter}}"
+            }
+          ],
+          "diagram": {
+            "x": 7456,
+            "y": 5222
+          },
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"description\": \"Receivables invoices and debit memos whose numbers fall in the requested range.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"CustomerTransactionId\": {\n            \"type\": \"integer\",\n            \"description\": \"Unique transaction identifier.\"\n          },\n          \"TransactionNumber\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction number.\"\n          },\n          \"TransactionSource\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction source.\"\n          },\n          \"TransactionType\": {\n            \"type\": \"string\",\n            \"description\": \"Transaction type.\"\n          }\n        }\n      }\n    },\n    \"totalResults\": {\n      \"type\": \"integer\",\n      \"description\": \"Transactions in the range.\"\n    },\n    \"count\": {\n      \"type\": \"integer\"\n    },\n    \"hasMore\": {\n      \"type\": \"boolean\"\n    },\n    \"limit\": {\n      \"type\": \"integer\"\n    },\n    \"offset\": {\n      \"type\": \"integer\"\n    }\n  }\n}"
+        },
+        {
+          "id": "10",
+          "code": "RECONCILE",
+          "type": "CODE",
+          "metadata": {
+            "name": "Reconcile Numbers",
+            "description": "Compares the numbers in the range with the transactions in Receivables and lists any that are missing.",
+            "sourceCode": "// Compare the numbers in the requested range with the Claims transactions Receivables holds.\r\n// A number missing after a submitted load was rejected by AutoInvoice or is still in the\r\n// interface; the AutoInvoice Execution Report for the request lists the reason.\r\nconst req = $context.$nodes.READ_LOAD_REQUEST.$output.result;\r\nconst found = $context.$nodes.CHECK_CREATED && $context.$nodes.CHECK_CREATED.$output;\r\nconst items = found && Array.isArray(found.items) ? found.items : [];\r\nconst submitted = $context.$nodes.SUBMIT_IMPORT && $context.$nodes.SUBMIT_IMPORT.$output;\r\nconst requestId = submitted ? String(submitted.ReqstId || submitted.RequestId || '') : '';\r\n\r\nconst pad = function (n) {\r\n  let s = String(n);\r\n  while (s.length < req.width) s = '0' + s;\r\n  return req.prefix + s;\r\n};\r\n\r\n// Count each expected number once; rows outside the expected format are reported separately.\r\n// Rows arrive sorted upward from the first number; anything after the last number is ignored.\r\nconst have = {};\r\nconst sources = {};\r\nlet extra = 0;\r\nfor (let i = 0; i < items.length; i++) {\r\n  const num = String(items[i].TransactionNumber || '');\r\n  if (num > req.last) continue;\r\n  const m = num.match(/^(.*?)(\\d+)$/);\r\n  const inFormat = m && m[1] === req.prefix && m[2].length === req.width;\r\n  if (!inFormat) {\r\n    extra += 1;\r\n    continue;\r\n  }\r\n  have[num] = (have[num] || 0) + 1;\r\n  const src = String(items[i].TransactionSource || '');\r\n  sources[src] = (sources[src] || 0) + 1;\r\n}\r\nconst missing = [];\r\nconst repeated = [];\r\nfor (let n = req.low; n < req.low + req.expected; n++) {\r\n  const num = pad(n);\r\n  if (!have[num]) missing.push(num);\r\n  else if (have[num] > 1) repeated.push(num);\r\n}\r\nconst created = req.expected - missing.length;\r\n// A full page that stops short of the last number means the range could not be read in one page.\r\nconst lastRead = items.length ? String(items[items.length - 1].TransactionNumber || '') : '';\r\nconst cutShort = found && found.hasMore === true && lastRead < req.last;\r\n\r\nconst lines = [];\r\nif (missing.length === 0) {\r\n  lines.push('**All ' + req.expected + ' numbers from ' + req.first + ' to ' + req.last + ' are in Receivables.**');\r\n} else {\r\n  lines.push('**' + created + ' of ' + req.expected + ' numbers from ' + req.first + ' to ' + req.last\r\n    + ' are in Receivables; ' + missing.length + ' ' + (missing.length === 1 ? 'is' : 'are') + ' missing.**');\r\n}\r\nlines.push('');\r\nif (cutShort) {\r\n  lines.push('- Only numbers up to ' + lastRead + ' could be checked in one read; numbers after it are listed as missing but may exist. Reconcile them as a separate range.');\r\n}\r\nif (requestId) lines.push('- Load submitted as ESS request ' + requestId + '.');\r\nconst srcNames = Object.keys(sources);\r\nif (srcNames.length) {\r\n  lines.push('- Transaction source: ' + srcNames.map(function (s) { return s + ' (' + sources[s] + ')'; }).join(', ') + '.');\r\n}\r\nif (missing.length) {\r\n  const shown = missing.slice(0, 50);\r\n  lines.push('- Missing: ' + shown.join(', ') + (missing.length > shown.length ? ', and ' + (missing.length - shown.length) + ' more' : '') + '.');\r\n  lines.push(requestId\r\n    ? '- Missing numbers were rejected by AutoInvoice or are still being imported. Check the AutoInvoice Execution Report for request ' + requestId + ' and Manage AutoInvoice Lines, fix the lines, and reload them with the same numbers.'\r\n    : '- Missing numbers were never loaded, were rejected by AutoInvoice, or belong to a load that has not finished. Check Manage AutoInvoice Lines before reserving new numbers.');\r\n}\r\nif (repeated.length) {\r\n  lines.push('- Used more than once in Receivables: ' + repeated.slice(0, 20).join(', ') + '. Run the duplicate audit for detail.');\r\n}\r\nif (extra) {\r\n  lines.push('- ' + extra + (extra === 1 ? ' transaction in the range uses a different number format and was not counted.'\r\n    : ' transactions in the range use a different number format and were not counted.'));\r\n}\r\nlines.push('- Read-only check: nothing was changed in Receivables' + (requestId ? ' apart from the submitted load.' : '.'));\r\n\r\nreturn {\r\n  waiting: req.submit === true && missing.length > 0,\r\n  created: created,\r\n  expected: req.expected,\r\n  missing: missing.length,\r\n  requestId: requestId,\r\n  text: lines.join('\\n')\r\n};\r\n",
+            "returnType": "object"
+          },
+          "outcomes": {
+            "success": "8"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 7906,
+            "y": 5222
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "8",
+          "code": "LOAD_COMPLETE",
+          "type": "CONDITION",
+          "metadata": {
+            "name": "Load Complete",
+            "description": "Returns the reconciliation unless a submitted load is still missing numbers, in which case it waits and checks again."
+          },
+          "outcomes": {
+            "true": "11",
+            "false": "9"
+          },
+          "inputs": [
+            {
+              "id": "8_condition",
+              "name": "condition",
+              "type": "string",
+              "value": "{{$context.$nodes.RECONCILE.$output.result.waiting !== true}}"
+            }
+          ],
+          "diagram": {
+            "x": 8356,
+            "y": 5218
+          },
+          "convergenceTargetId": "11"
+        },
+        {
+          "id": "11",
+          "code": "RETURN_RESULT",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Result",
+            "description": "Returns the reconciliation."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "11_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.RECONCILE.$output.result.text}}"
+            }
+          ],
+          "diagram": {
+            "x": 9256,
+            "y": 5222
+          }
+        },
+        {
+          "id": "9",
+          "code": "WAIT_FOR_LOAD",
+          "type": "WAIT",
+          "metadata": {
+            "name": "Wait For Load",
+            "description": "Waits 2 minutes and checks again, up to 7 times.",
+            "waitTimeValue": 2,
+            "waitTimeUnits": "MINUTES",
+            "maxIterations": 7,
+            "loopBackNodeId": "7"
+          },
+          "outcomes": {
+            "success": "11"
+          },
+          "inputs": [
+            {
+              "id": "9_message",
+              "name": "message",
+              "type": "string",
+              "value": "AutoInvoice is still creating the Claims transactions. Checking again in 2 minutes."
+            }
+          ],
+          "diagram": {
+            "x": 8806,
+            "y": 5444
+          }
+        },
+        {
+          "id": "20",
+          "code": "RETURN_INVALID",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Invalid Request",
+            "description": "Returns why the request could not be processed."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "20_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_LOAD_REQUEST.$output.result.text}}"
+            }
+          ],
+          "diagram": {
+            "x": 6556,
+            "y": 5448
+          }
+        },
+        {
+          "id": "21",
+          "code": "RETURN_SUBMIT_FAILURE",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Submit Failure",
+            "description": "Returned when the load cannot be submitted."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "21_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "The AutoInvoice load could not be submitted, so no transactions were created by this request. Check that your user can submit Receivables imports and that the load settings match this environment, then try again."
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 5620
+          }
+        },
+        {
+          "id": "22",
+          "code": "RETURN_LOOKUP_FAILURE",
+          "type": "RETURN",
+          "metadata": {
+            "name": "Return Lookup Failure",
+            "description": "Returned when Receivables cannot be read."
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "22_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "I could not read Receivables transactions to reconcile the range. Check that your user can view Receivables invoices, then try again. If a load was submitted, it may still have run."
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 5792
+          }
+        },
+        {
+          "id": "end",
+          "code": "END",
+          "type": "END",
+          "metadata": {
+            "name": "End",
+            "description": "End of data pipeline"
+          },
+          "outcomes": {},
+          "inputs": [],
+          "diagram": {
+            "x": 5000,
+            "y": 6760
+          }
+        }
+      ],
+      "rootNode": "start",
+      "variables": [],
+      "errorHandlers": []
+    },
+    "modelConfiguration": null,
+    "humanApprovalFlag": false,
+    "waitFlag": true,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "answerInUserLanguage": false,
+    "userLanguagePrompt": "",
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "diagram": {
+      "orientation": "horizontal",
+      "commentNodes": []
+    },
+    "defaultModelConfiguration": "ORA_MODEL_CONFIG_PREMIUM_OPEN_AI_GPT_4_1_MINI"
+  },
+  "status": "DRAFT",
+  "version": 89040102,
+  "family": "FIN",
+  "product": "RECEIVABLES",
+  "ownerName": null,
+  "customFlag": false,
+  "seededFlag": false,
+  "isTemplate": false,
+  "hiddenFlag": false,
+  "useCaseId": "NA",
+  "accessModifier": "public",
+  "architecture": "data_pipeline",
+  "aiAppsCompatibleFlag": false,
+  "firstStarterQuestion": "Reconcile C-0000101 to C-0000125",
+  "followupEnabledFlag": false,
+  "header": {
+    "ETag": "\"3\""
+  }
+}

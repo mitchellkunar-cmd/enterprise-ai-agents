@@ -1,0 +1,57 @@
+{
+  "testName": "is-valid-request-false-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "IS_VALID_REQUEST-false-path",
+    "kind": "branch-path",
+    "intent": "A request without a number range is answered with how to ask, and nothing is read or submitted."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_AUTOINVOICE_LOAD"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-27T13:22:08.254Z",
+    "userPrompt": "Build out the load and reconcile nodes"
+  },
+  "input": {
+    "message": "Check my last Claims load"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "RETURN_INVALID"
+    ],
+    "mustNotExecute": [
+      "IS_SUBMIT",
+      "SUBMIT_IMPORT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RESULT",
+      "WAIT_FOR_LOAD"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generationPrompt": "No recordable node runs on this path.",
+    "nodes": {}
+  }
+}

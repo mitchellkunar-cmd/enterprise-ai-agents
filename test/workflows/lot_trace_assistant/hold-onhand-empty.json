@@ -1,0 +1,627 @@
+{
+  "testName": "hold-onhand-empty",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "With no on-hand balances, the agent says there is no lot-controlled stock of the lot or anything made from it, so nothing can be put on hold; no approval is requested."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T21:40:46.133Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 27 of 30 (synthetic override of recorded data)."
+  },
+  "input": {
+    "message": "Put battery lot LOT-200001 of item CM4751124 on hold"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "equals": "There is no lot-controlled stock of CM4751124 lot LOT-200001 or anything made from it, so nothing can be put on hold. Only stock in organizations your Fusion account can see was checked. Serial-numbered units in stock are not included in lot holds.",
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "ASSEMBLE_TRACE",
+      "HAS_HOLD_CANDIDATES",
+      "RETURN_NOTHING_TO_HOLD"
+    ],
+    "mustNotExecute": [
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "CONFIRM_HOLD",
+      "HOLD_LOOP",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS",
+      "RETURN_HOLD",
+      "RETURN_TRACE"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "59573a8893807a35",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:20:14.146Z",
+    "observedTerminalNodeCode": "RETURN_NOTHING_TO_HOLD",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-11-12T21:40:46.153Z",
+    "generationPrompt": "Scenario 27: hold-onhand-empty",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "d9ac4033-0e6f-42f2-a7fd-72072ec4671c",
+          "finishReason": "wait"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='LOT-200001'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000369995409"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000369995409",
+              "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ItemId": "300000174966112",
+              "ItemNumber": "CM4751124",
+              "LocatorId": null,
+              "LotNumber": "LOT-200001",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "002",
+              "OrganizationId": "300000047274447",
+              "OrganizationName": "Atlanta",
+              "OriginationDate": "2018-10-29",
+              "OriginationDocumentNumber": "163520",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "20",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_INGREDIENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "d9ac4033-0e6f-42f2-a7fd-72072ec4671c",
+          "finishReason": "wait"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getCompositions"
+        },
+        "input": {
+          "genealogyObjectId": "100000369995409"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+              "kind": "collection",
+              "name": "genealogyCompositions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_WHERE_USED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getUsages"
+        },
+        "input": {
+          "genealogyObjectId": "100000369995409"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000369995443",
+              "ParentItemNumber": "AS4751500",
+              "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "ParentSerialNumber": "AS475-31001",
+              "ChildGenObjectId": "100000369995409",
+              "ChildItemNumber": "CM4751124",
+              "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ChildLotNumber": "LOT-200001"
+            },
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000369995531",
+              "ParentItemNumber": "AS4751500",
+              "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "ParentSerialNumber": "AS475-31002",
+              "ChildGenObjectId": "100000369995409",
+              "ChildItemNumber": "CM4751124",
+              "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ChildLotNumber": "LOT-200001"
+            },
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000369995570",
+              "ParentItemNumber": "AS4751500",
+              "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "ParentSerialNumber": "AS475-31003",
+              "ChildGenObjectId": "100000369995409",
+              "ChildItemNumber": "CM4751124",
+              "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ChildLotNumber": "LOT-200001"
+            },
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000369996301",
+              "ParentItemNumber": "AS4751500",
+              "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "ParentSerialNumber": "AS475-31004",
+              "ChildGenObjectId": "100000369995409",
+              "ChildItemNumber": "CM4751124",
+              "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ChildLotNumber": "LOT-200001"
+            },
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000369996340",
+              "ParentItemNumber": "AS4751500",
+              "ParentItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "ParentSerialNumber": "AS475-31005",
+              "ChildGenObjectId": "100000369995409",
+              "ChildItemNumber": "CM4751124",
+              "ChildItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "ChildLotNumber": "LOT-200001"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_LOTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "GenObjectId=100000369995409 or GenObjectId=100000369995443 or GenObjectId=100000369995531 or GenObjectId=100000369995570 or GenObjectId=100000369996301 or GenObjectId=100000369996340"
+        },
+        "response": {
+          "count": 6,
+          "hasMore": false,
+          "items": [
+            {
+              "GenObjectId": "100000369995409",
+              "ItemNumber": "CM4751124",
+              "ItemDescription": "Battery, 6470 mAh Lithium-sulphur\n",
+              "LotNumber": "LOT-200001",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationDocumentNumber": "163520",
+              "OriginationQuantity": "20",
+              "OriginationDate": "2018-10-29",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000369995443",
+              "ItemNumber": "AS4751500",
+              "ItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "SerialNumber": "AS475-31001",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-002-1038",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2018-10-30",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000369995531",
+              "ItemNumber": "AS4751500",
+              "ItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "SerialNumber": "AS475-31002",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-002-1039",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2018-10-30",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000369995570",
+              "ItemNumber": "AS4751500",
+              "ItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "SerialNumber": "AS475-31003",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-002-1040",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2018-10-30",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000369996301",
+              "ItemNumber": "AS4751500",
+              "ItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "SerialNumber": "AS475-31004",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-002-1041",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2018-10-30",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000369996340",
+              "ItemNumber": "AS4751500",
+              "ItemDescription": "Vision Slimline 5100 Tablet, 128 GB, 8\" Display, Ultra Model",
+              "SerialNumber": "AS475-31005",
+              "OrganizationCode": "002",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-002-1042",
+              "OriginationQuantity": "1",
+              "OriginationDate": "2018-10-30",
+              "MaterialStatus": "QA Review"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_TXNS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getTransactionsByQuery"
+        },
+        "input": {
+          "q": "GenealogyObjectId=100000369995409 or GenealogyObjectId=100000369995443 or GenealogyObjectId=100000369995531 or GenealogyObjectId=100000369995570 or GenealogyObjectId=100000369996301 or GenealogyObjectId=100000369996340"
+        },
+        "response": {
+          "count": 12,
+          "hasMore": false,
+          "items": [
+            {
+              "GenealogyObjectId": 100000369995409,
+              "TransactionId": "t1",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 1,
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1038",
+              "WorkOrderItem": "AS4751500",
+              "WoStatusName": "Closed",
+              "OperationName": "Tablet Assembly",
+              "SourceTransactionDate": "2018-10-29",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000369995409,
+              "TransactionId": "t2",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 1,
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1042",
+              "WorkOrderItem": "AS4751500",
+              "WoStatusName": "Closed",
+              "OperationName": "Tablet Assembly",
+              "SourceTransactionDate": "2018-10-30"
+            },
+            {
+              "GenealogyObjectId": 100000369995409,
+              "TransactionId": "t3",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 1,
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1039",
+              "WorkOrderItem": "AS4751500",
+              "WoStatusName": "Closed",
+              "OperationName": "Tablet Assembly",
+              "SourceTransactionDate": "2018-10-30"
+            },
+            {
+              "GenealogyObjectId": 100000369995409,
+              "TransactionId": "t4",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 1,
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1040",
+              "WorkOrderItem": "AS4751500",
+              "WoStatusName": "Closed",
+              "OperationName": "Tablet Assembly",
+              "SourceTransactionDate": "2018-10-30"
+            },
+            {
+              "GenealogyObjectId": 100000369995409,
+              "TransactionId": "t5",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": 1,
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1041",
+              "WorkOrderItem": "AS4751500",
+              "WoStatusName": "Closed",
+              "OperationName": "Tablet Assembly",
+              "SourceTransactionDate": "2018-10-30"
+            },
+            {
+              "GenealogyObjectId": 100000369995443,
+              "TransactionId": "t6",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1038",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_CUSTOMER"
+            },
+            {
+              "GenealogyObjectId": 100000369995443,
+              "TransactionId": "t7",
+              "SourceTransactionTypeId": "33",
+              "SourceTransactionId": 171092,
+              "ItemNumber": "AS4751500"
+            },
+            {
+              "GenealogyObjectId": 100000369995531,
+              "TransactionId": "t8",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1039",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000369995570,
+              "TransactionId": "t9",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1040",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": 100000369996301,
+              "TransactionId": "t10",
+              "SourceTransactionTypeId": "33",
+              "UnitOfMeasure": "Ea",
+              "SourceTransactionId": 171081,
+              "ItemNumber": "AS4751500",
+              "CurrentLocationContext": "ORA_CUSTOMER"
+            },
+            {
+              "GenealogyObjectId": 100000369996301,
+              "TransactionId": "t11",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1041",
+              "WoStatusName": "Closed"
+            },
+            {
+              "GenealogyObjectId": 100000369996340,
+              "TransactionId": "t12",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "WorkOrderNumber": "WO-002-1042",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_ONHAND": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+          "functionName": "getOnhandWithLots"
+        },
+        "input": {
+          "limit": "500",
+          "q": "ItemNumber='CM4751124' or ItemNumber='AS4751500'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/inventoryOnhandBalances",
+              "kind": "collection",
+              "name": "inventoryOnhandBalances",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "d9ac4033-0e6f-42f2-a7fd-72072ec4671c",
+          "finishReason": "wait"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "LotNumber='LOT-200001'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_ISSUE_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "Item='AS4751500'"
+        },
+        "response": {
+          "count": 2,
+          "hasMore": false,
+          "items": [
+            {
+              "Order": "90343",
+              "OrderLine": "1",
+              "Shipment": "35191",
+              "Item": "AS4751500",
+              "ShipToCustomer": "Computer Service and Rentals",
+              "SoldToCustomer": "Computer Service and Rentals",
+              "ShippedQuantity": 1,
+              "RequestedQuantity": 1,
+              "RequestedQuantityUOM": "Ea",
+              "ActualShipDate": "2018-10-30T15:14:10+00:00",
+              "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+              "LineStatus": "Interfaced",
+              "OrganizationCode": "002",
+              "InventoryTransactionIdForShippedLine": 171092
+            },
+            {
+              "Order": "90342",
+              "OrderLine": "1",
+              "Shipment": "35190",
+              "Item": "AS4751500",
+              "ShipToCustomer": "Computer Service and Rentals",
+              "SoldToCustomer": "Computer Service and Rentals",
+              "ShippedQuantity": 1,
+              "RequestedQuantity": 1,
+              "RequestedQuantityUOM": "Ea",
+              "ActualShipDate": "2018-10-30T14:48:14+00:00",
+              "ScheduledShipDate": "2019-03-18T23:59:59+00:00",
+              "LineStatus": "Interfaced",
+              "OrganizationCode": "002",
+              "InventoryTransactionIdForShippedLine": 171081
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_SUPPLIERS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "d9ac4033-0e6f-42f2-a7fd-72072ec4671c",
+          "finishReason": "wait"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getSuppliersByQuery"
+        },
+        "input": {
+          "q": "OrderNumber='163520'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000176079345"
+              },
+              "OrderNumber": "163520",
+              "ProcurementBU": "US1 Business Unit",
+              "Supplier": "Midtown Computer Supplies",
+              "SupplierSite": "MCS US1"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+              "kind": "collection",
+              "name": "purchaseOrders",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

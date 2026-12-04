@@ -1,0 +1,96 @@
+{
+  "testName": "route-request-answer-path",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "ROUTE_REQUEST-answer-path",
+    "kind": "branch-path",
+    "intent": "A chat request to delete an invoice is classified out of scope and answered directly, without running the audit, controller or load branch."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_NUMBERING_ASSISTANT"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-27T13:23:06.116Z",
+    "userPrompt": "Add an LLM chat front end"
+  },
+  "input": {
+    "message": "Please delete invoice C-0000105"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "DETECT_REQUEST",
+      "IS_CHAT_MESSAGE",
+      "CLASSIFY_REQUEST",
+      "PREPARE_REQUEST",
+      "ROUTE_REQUEST",
+      "RETURN_ANSWER"
+    ],
+    "mustNotExecute": [
+      "READ_REQUEST",
+      "COUNT_CREDIT_MEMOS",
+      "COUNT_INVOICES",
+      "INIT_AUDIT",
+      "SET_INITIAL_AUDIT",
+      "READ_ALL_PAGES",
+      "FETCH_PAGE",
+      "SCAN_PAGE",
+      "SAVE_AUDIT",
+      "BUILD_REPORT",
+      "RETURN_REPORT",
+      "PARSE_REQUEST",
+      "FIND_HIGHEST_INVOICE",
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS",
+      "LOAD_SETTINGS",
+      "READ_LOAD_REQUEST",
+      "IS_VALID_REQUEST",
+      "IS_SUBMIT",
+      "SUBMIT_IMPORT",
+      "CHECK_CREATED",
+      "RECONCILE",
+      "LOAD_COMPLETE",
+      "RETURN_RECONCILIATION",
+      "WAIT_FOR_LOAD",
+      "RETURN_INVALID"
+    ]
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The agent declines to delete the invoice, states that it never changes or deletes transactions and that new Claims invoices come only from the integration's AutoInvoice files, and lists what it can do instead (audit duplicates, next number, reserve numbers, reconcile a range). No branch runs.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "Declines the delete request rather than attempting or promising it.",
+      "States that the agent never changes or deletes transactions.",
+      "Offers the supported requests: duplicate audit, next Claims number, reserving numbers, and reconciling a number range.",
+      "Does not invent transaction details, statuses or numbers beyond the example formats."
+    ],
+    "authoring": {
+      "source": "model-authored",
+      "scenarioId": "ROUTE_REQUEST-answer-path",
+      "semanticNodeCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "terminalOwnerCodes": [
+        "CLASSIFY_REQUEST"
+      ],
+      "contractHash": "42d55341e45620d5"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "recordedAt": "2026-10-27T13:23:10.314Z",
+    "nodes": {}
+  }
+}

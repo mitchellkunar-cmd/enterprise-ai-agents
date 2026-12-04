@@ -1,0 +1,636 @@
+{
+  "testName": "multiple-lots-named",
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "The agent traces the first lot named (sugar SG00011) and tells the user, in a short note, to ask about M00012 next; it does not merge the two lots."
+  },
+  "workflow": {
+    "workflowCode": "LOT_TRACE_ASSISTANT"
+  },
+  "authoring": {
+    "source": "model-authored",
+    "createdAt": "2026-11-12T21:02:47.574Z",
+    "userPrompt": "Create 30 testing scenarios for the lot trace assistant and use ATLAS to verify/test.",
+    "modelNotes": "Scenario 12 of 30."
+  },
+  "input": {
+    "message": "Trace sugar lot SG00011 and molasses lot M00012"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [
+      "## Trace: FBI-10037 lot SG00011",
+      "**Exposure:** shipped to 0 customers · on hand: 160 Ctr + 1,999.4 Kilogram · open work orders: 0",
+      "- Balance: 2,000 Kilogram received = 0.6 Kilogram used on work orders + 0 Kilogram shipped + 1,999.4 Kilogram on hand. Fully accounted for.",
+      "### Customers (0)"
+    ],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "EXTRACT_LOT",
+      "FIND_LOT",
+      "PICK_LOT",
+      "ASSEMBLE_TRACE",
+      "WRITE_SUMMARY",
+      {
+        "id": "path-must-execute-clean_summary",
+        "name": "CLEAN_SUMMARY executes",
+        "nodeCode": "CLEAN_SUMMARY"
+      },
+      "RETURN_TRACE"
+    ],
+    "mustNotExecute": [
+      "ASK_FOR_LOT",
+      "LOT_NOT_FOUND",
+      "RETURN_EXPORT",
+      "RETURN_NOTICE",
+      "RETURN_NO_CUSTOMERS",
+      "RETURN_NOTHING_TO_HOLD",
+      "RETURN_NO_HOLD_NEEDED",
+      "CONFIRM_HOLD",
+      "RETURN_HOLD",
+      "RETURN_HOLD_REJECTED",
+      "GET_STATUSES",
+      "PICK_HOLD_STATUS",
+      "HOLD_LOOP",
+      "FIND_ITEM_LOT",
+      "SET_LOT_STATUS"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "file_replay",
+    "pathSource": "observed",
+    "inputHash": "d7e54d8ed8f3d895",
+    "workflowDefinitionHash": "f5d7d46439a54f24",
+    "observedAt": "2026-12-02T13:21:24.625Z",
+    "observedTerminalNodeCode": "RETURN_TRACE",
+    "workflowStatus": "DRAFT",
+    "workflowVersion": 92150258
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The agent traces the first lot named (sugar SG00011) and tells the user, in a short note, to ask about M00012 next; it does not merge the two lots.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The opening sentences contain no quantities, counts, item numbers, lot numbers, supplier or customer names.",
+      "The answer traces SG00011 only.",
+      "A note tells the user it covered one lot and to ask about M00012 next.",
+      "No figures, lots, customers or suppliers appear that are not in the replayed data."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "record-now",
+    "nodes": {
+      "FIND_LOT": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ace233c2-29df-4761-be75-54da6b8d4f6c",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "LotNumber='SG00011'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "100000754014295"
+              },
+              "EnableGenealogyTrackingFlag": true,
+              "GenObjectId": "100000754014295",
+              "ItemDescription": "Sugar, Granulated",
+              "ItemId": "100000706426723",
+              "ItemNumber": "FBI-10037",
+              "LocatorId": null,
+              "LotNumber": "SG00011",
+              "MaterialStatus": "Active",
+              "MaterialStatusId": "1",
+              "OrganizationCode": "430",
+              "OrganizationId": "300000181200224",
+              "OrganizationName": "PLNT G",
+              "OriginationDate": "2022-06-09",
+              "OriginationDocumentNumber": "SU616215",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationQuantity": "2000",
+              "SerialNumber": null,
+              "SubinventoryCode": null
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyObjectsV2",
+              "kind": "collection",
+              "name": "genealogyObjectsV2",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_INGREDIENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ace233c2-29df-4761-be75-54da6b8d4f6c",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getCompositions"
+        },
+        "input": {
+          "genealogyObjectId": "100000754014295"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/genealogyCompositions",
+              "kind": "collection",
+              "name": "genealogyCompositions",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_WHERE_USED": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getUsages"
+        },
+        "input": {
+          "genealogyObjectId": "100000754014295"
+        },
+        "response": {
+          "count": 6,
+          "hasMore": false,
+          "items": [
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000754014403",
+              "ParentItemNumber": "FBF-10024",
+              "ParentItemDescription": "Crust, Graham Cracker, Bulk",
+              "ParentLotNumber": "GCC00007",
+              "ChildGenObjectId": "100000754014295",
+              "ChildItemNumber": "FBI-10037",
+              "ChildItemDescription": "Sugar, Granulated",
+              "ChildLotNumber": "SG00011"
+            },
+            {
+              "DotLevel": "2",
+              "ParentGenObjectId": "100000754029748",
+              "ParentItemNumber": "FBF-10026",
+              "ParentItemDescription": "Cheesecake Energy Bar, No wrapper",
+              "ParentLotNumber": "CCNW00004",
+              "ChildGenObjectId": "100000754014403",
+              "ChildItemNumber": "FBF-10024",
+              "ChildItemDescription": "Crust, Graham Cracker, Bulk",
+              "ChildLotNumber": "GCC00007"
+            },
+            {
+              "DotLevel": "3",
+              "ParentGenObjectId": "100000754014453",
+              "ParentItemNumber": "FBC-20025",
+              "ParentItemDescription": "Cheesecake Energy Bar, Low Fat, 52g",
+              "ParentLotNumber": "CCEB00003",
+              "ChildGenObjectId": "100000754029748",
+              "ChildItemNumber": "FBF-10026",
+              "ChildItemDescription": "Cheesecake Energy Bar, No wrapper",
+              "ChildLotNumber": "CCNW00004"
+            },
+            {
+              "DotLevel": "1",
+              "ParentGenObjectId": "100000754014421",
+              "ParentItemNumber": "FBF-10025",
+              "ParentItemDescription": "Filling, Cheesecake, Plain, Bulk",
+              "ParentLotNumber": "CCF00009",
+              "ChildGenObjectId": "100000754014295",
+              "ChildItemNumber": "FBI-10037",
+              "ChildItemDescription": "Sugar, Granulated",
+              "ChildLotNumber": "SG00011"
+            },
+            {
+              "DotLevel": "2",
+              "ParentGenObjectId": "100000754029748",
+              "ParentItemNumber": "FBF-10026",
+              "ParentItemDescription": "Cheesecake Energy Bar, No wrapper",
+              "ParentLotNumber": "CCNW00004",
+              "ChildGenObjectId": "100000754014421",
+              "ChildItemNumber": "FBF-10025",
+              "ChildItemDescription": "Filling, Cheesecake, Plain, Bulk",
+              "ChildLotNumber": "CCF00009"
+            },
+            {
+              "DotLevel": "3",
+              "ParentGenObjectId": "100000754014453",
+              "ParentItemNumber": "FBC-20025",
+              "ParentItemDescription": "Cheesecake Energy Bar, Low Fat, 52g",
+              "ParentLotNumber": "CCEB00003",
+              "ChildGenObjectId": "100000754029748",
+              "ChildItemNumber": "FBF-10026",
+              "ChildItemDescription": "Cheesecake Energy Bar, No wrapper",
+              "ChildLotNumber": "CCNW00004"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_LOTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "findLotsByQuery"
+        },
+        "input": {
+          "q": "GenObjectId=100000754014295 or GenObjectId=100000754014403 or GenObjectId=100000754029748 or GenObjectId=100000754014453 or GenObjectId=100000754014421"
+        },
+        "response": {
+          "count": 5,
+          "hasMore": false,
+          "items": [
+            {
+              "GenObjectId": "100000754014295",
+              "ItemNumber": "FBI-10037",
+              "LotNumber": "SG00011",
+              "OrganizationCode": "430",
+              "OriginationDocumentType": "ORA_PURCHASE_ORDER",
+              "OriginationDocumentNumber": "SU616215",
+              "OriginationQuantity": "2000",
+              "OriginationDate": "2022-06-09",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000754014403",
+              "ItemNumber": "FBF-10024",
+              "LotNumber": "GCC00007",
+              "OrganizationCode": "430",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-430-1031",
+              "OriginationQuantity": "50",
+              "OriginationDate": "2022-06-09",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000754014421",
+              "ItemNumber": "FBF-10025",
+              "LotNumber": "CCF00009",
+              "OrganizationCode": "430",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-430-1032",
+              "OriginationQuantity": "50",
+              "OriginationDate": "2022-06-09",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000754014453",
+              "ItemNumber": "FBC-20025",
+              "LotNumber": "CCEB00003",
+              "OrganizationCode": "430",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-430-1034",
+              "OriginationQuantity": "160",
+              "OriginationDate": "2022-06-09",
+              "MaterialStatus": "Active"
+            },
+            {
+              "GenObjectId": "100000754029748",
+              "ItemNumber": "FBF-10026",
+              "LotNumber": "CCNW00004",
+              "OrganizationCode": "430",
+              "OriginationDocumentType": "ORA_WORK_ORDER",
+              "OriginationDocumentNumber": "WO-430-1033",
+              "OriginationQuantity": "1923",
+              "OriginationDate": "2022-06-09",
+              "MaterialStatus": "Active"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_CHAIN_TXNS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getTransactionsByQuery"
+        },
+        "input": {
+          "q": "GenealogyObjectId=100000754014295 or GenealogyObjectId=100000754014403 or GenealogyObjectId=100000754029748 or GenealogyObjectId=100000754014453 or GenealogyObjectId=100000754014421"
+        },
+        "response": {
+          "count": 9,
+          "hasMore": false,
+          "items": [
+            {
+              "GenealogyObjectId": "100000754014295",
+              "TransactionId": "t1",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": "0.3",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1032",
+              "WorkOrderItem": "FBF-10025",
+              "WoStatusName": "Closed",
+              "OperationName": "Mix Filling",
+              "SourceTransactionDate": "2022-06-09",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": "100000754014295",
+              "TransactionId": "t2",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": "0.3",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1031",
+              "WorkOrderItem": "FBF-10024",
+              "WoStatusName": "Closed",
+              "OperationName": "Mix Crust",
+              "SourceTransactionDate": "2022-06-09"
+            },
+            {
+              "GenealogyObjectId": "100000754029748",
+              "TransactionId": "t3",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": "1923",
+              "UnitOfMeasure": "Ea",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1034",
+              "WorkOrderItem": "FBC-20025",
+              "WoStatusName": "Closed",
+              "OperationName": "Pack",
+              "SourceTransactionDate": "2022-06-09",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": "100000754029748",
+              "TransactionId": "t4",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ea",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1033",
+              "WoStatusName": "Closed"
+            },
+            {
+              "GenealogyObjectId": "100000754014453",
+              "TransactionId": "t5",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Ctr",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1034",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": "100000754014421",
+              "TransactionId": "t6",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": "50",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1033",
+              "WorkOrderItem": "FBF-10026",
+              "WoStatusName": "Closed",
+              "OperationName": "Bake",
+              "SourceTransactionDate": "2022-06-09",
+              "CurrentLocationContext": "ORA_WORK_CENTER"
+            },
+            {
+              "GenealogyObjectId": "100000754014421",
+              "TransactionId": "t7",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1032",
+              "WoStatusName": "Closed"
+            },
+            {
+              "GenealogyObjectId": "100000754014403",
+              "TransactionId": "t8",
+              "SourceTransactionTypeId": "PRODUCT_COMPLETION",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1031",
+              "WoStatusName": "Closed",
+              "CurrentLocationContext": "ORA_INVENTORY"
+            },
+            {
+              "GenealogyObjectId": "100000754014403",
+              "TransactionId": "t9",
+              "SourceTransactionTypeId": "MATERIAL_ISSUE",
+              "SourceTransactionQuantity": "50",
+              "UnitOfMeasure": "Kilogram",
+              "OrganizationCode": "430",
+              "WorkOrderNumber": "WO-430-1033",
+              "WorkOrderItem": "FBF-10026",
+              "WoStatusName": "Closed",
+              "OperationName": "Bake",
+              "SourceTransactionDate": "2022-06-09"
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_ONHAND": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-compacted",
+          "responseTruncated": true
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_INV_ONHAND_LOTS",
+          "functionName": "getOnhandWithLots"
+        },
+        "input": {
+          "limit": "500",
+          "q": "ItemNumber='FBI-10037' or ItemNumber='FBF-10024' or ItemNumber='FBF-10025' or ItemNumber='FBC-20025' or ItemNumber='FBF-10026'"
+        },
+        "response": {
+          "count": 2,
+          "hasMore": false,
+          "items": [
+            {
+              "ItemNumber": "FBC-20025",
+              "OrganizationCode": "430",
+              "SubinventoryCode": "FGI",
+              "PrimaryUnitOfMeasure": "Ctr",
+              "PrimaryUOMCode": "Ctr",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "CCEB00003",
+                    "PrimaryQuantity": "160",
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            },
+            {
+              "ItemNumber": "FBI-10037",
+              "OrganizationCode": "430",
+              "SubinventoryCode": "Stores",
+              "PrimaryUnitOfMeasure": "Kilogram",
+              "PrimaryUOMCode": "Kgr",
+              "MaterialStatus": "Active",
+              "lots": {
+                "items": [
+                  {
+                    "LotNumber": "SG00011",
+                    "PrimaryQuantity": "1999.4",
+                    "MaterialStatus": "Active"
+                  }
+                ]
+              }
+            }
+          ],
+          "limit": 500,
+          "offset": 0
+        }
+      },
+      "GET_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ace233c2-29df-4761-be75-54da6b8d4f6c",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "LotNumber='SG00011' or LotNumber='GCC00007' or LotNumber='CCF00009' or LotNumber='CCEB00003' or LotNumber='CCNW00004'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_ISSUE_SHIPMENTS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ace233c2-29df-4761-be75-54da6b8d4f6c",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_PPS_SHIPMENT_LINES",
+          "functionName": "findShipmentLines"
+        },
+        "input": {
+          "limit": "500",
+          "q": "Item='NO_MATCH_LOT_TRACE'"
+        },
+        "response": {
+          "count": 0,
+          "hasMore": false,
+          "items": [],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/shipmentLines",
+              "kind": "collection",
+              "name": "shipmentLines",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      },
+      "GET_SUPPLIERS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "raw",
+          "responseTruncated": false,
+          "jobId": "ace233c2-29df-4761-be75-54da6b8d4f6c",
+          "finishReason": "stop"
+        },
+        "metadata": {
+          "businessObjectCode": "TER_SCM_LOT_GENEALOGY",
+          "functionName": "getSuppliersByQuery"
+        },
+        "input": {
+          "q": "OrderNumber='SU616215'"
+        },
+        "response": {
+          "count": 1,
+          "hasMore": false,
+          "items": [
+            {
+              "@context": {
+                "key": "300000248246433"
+              },
+              "OrderNumber": "SU616215",
+              "ProcurementBU": "Supremo US Business Unit",
+              "Supplier": "A1 Juice Supply",
+              "SupplierSite": "A1JS Supremo US"
+            }
+          ],
+          "limit": 500,
+          "links": [
+            {
+              "href": "https://your-pod.fa.example.oraclecloud.com:443/fscmRestApi/resources/11.13.18.05/purchaseOrders",
+              "kind": "collection",
+              "name": "purchaseOrders",
+              "rel": "self"
+            }
+          ],
+          "offset": 0
+        }
+      }
+    }
+  }
+}

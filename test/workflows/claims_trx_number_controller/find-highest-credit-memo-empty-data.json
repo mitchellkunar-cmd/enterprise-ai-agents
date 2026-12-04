@@ -1,0 +1,107 @@
+{
+  "testName": "find-highest-credit-memo-empty-data",
+  "scenario": {
+    "custom": false,
+    "source": "sync-plan",
+    "id": "FIND_HIGHEST_CREDIT_MEMO-empty-data",
+    "kind": "data-variation",
+    "intent": "No Claims credit memo numbers exist; the highest C- number is a Claims invoice, so the next number is one above it."
+  },
+  "workflow": {
+    "workflowCode": "CLAIMS_TRX_NUMBER_CONTROLLER"
+  },
+  "authoring": {
+    "createdBy": "claude-code",
+    "createdAt": "2026-10-26T17:56:17.330Z",
+    "userPrompt": "Start building the Claims transaction number controller"
+  },
+  "input": {
+    "message": "What is the next Claims transaction number?"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "deterministic"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": []
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "FIND_HIGHEST_CREDIT_MEMO",
+      "ASSIGN_NUMBERS",
+      "RETURN_NUMBERS"
+    ],
+    "mustNotExecute": []
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "",
+    "rubric": []
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "generatedAt": "2026-10-26T17:56:17.338Z",
+    "generationPrompt": "Credit memo lookup empty; invoice holds the highest C- number",
+    "nodes": {
+      "FIND_HIGHEST_INVOICE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesInvoices"
+        },
+        "response": {
+          "items": [
+            {
+              "CustomerTransactionId": 900001,
+              "TransactionNumber": "C-0000100",
+              "TransactionSource": "CLAIMS_FBDI",
+              "TransactionType": "Claims Invoice",
+              "TransactionDate": "2026-10-01",
+              "BusinessUnit": "EmpiRx US BU"
+            }
+          ],
+          "totalResults": 1,
+          "count": 1,
+          "hasMore": false,
+          "limit": 25,
+          "offset": 0,
+          "links": []
+        }
+      },
+      "FIND_HIGHEST_CREDIT_MEMO": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_FIN_RECEIVABLE_RECEIVABLESTRANSACTIONNUMBERS",
+          "functionName": "GetHighestNumbers"
+        },
+        "input": {
+          "pFilter": "TransactionNumber LIKE 'C-_______'",
+          "resourceName": "receivablesCreditMemos"
+        },
+        "response": {
+          "items": [],
+          "totalResults": 0,
+          "count": 0,
+          "hasMore": false,
+          "limit": 25,
+          "offset": 0,
+          "links": []
+        }
+      }
+    }
+  }
+}

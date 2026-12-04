@@ -1,0 +1,68 @@
+{
+  "supportedObjectId": "300000330122687",
+  "$context": {
+    "etag": "1"
+  },
+  "name": "GetPlanId",
+  "description": "SCP - Get plan id for a plan name",
+  "objectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+  "family": "SCM",
+  "product": "SUPPLY_CHAIN_PLANNING",
+  "objectSource": "ADF_BC",
+  "restResourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlansLOV",
+  "restResourceIdentifier": "-1",
+  "seededFlag": false,
+  "mandatoryFlag": false,
+  "objectProperties": {
+    "jsonSchemaName": "supportedObjectProperties",
+    "jsonSchemaVersion": 1,
+    "tools": [
+      {
+        "name": "planid",
+        "description": "plan id from plan name",
+        "operationType": "GET",
+        "resourcePath": "/fscmRestApi/resources/11.13.18.05/supplyPlansLOV?q=PlanName='{pPlanName}'",
+        "resourceType": "ADF_BC_FIXED_QUERY",
+        "bodyTemplate": "",
+        "useNativeAuthentication": true,
+        "type": "BUS_OBJECT",
+        "parameterDefinitions": [
+          {
+            "name": "pPlanName",
+            "dataType": "string",
+            "description": "PlanName",
+            "id": 2,
+            "isToken": true,
+            "location": "query",
+            "source": "placeholder",
+            "defaultValue": ""
+          },
+          {
+            "name": "PlanName",
+            "dataType": "string",
+            "description": "Name of the supply plan.",
+            "id": 3,
+            "isToken": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "PlanId",
+            "dataType": "integer",
+            "description": "Value that uniquely identifies the supply plan.",
+            "id": 4,
+            "isToken": false,
+            "defaultValue": ""
+          }
+        ],
+        "sampleQueries": [
+          {
+            "description": "Query the plan details by Plan Name \"ABC123\"",
+            "query": {
+              "pPlanName": "ABC123"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

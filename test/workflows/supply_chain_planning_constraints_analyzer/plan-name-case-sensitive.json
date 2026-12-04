@@ -1,0 +1,299 @@
+{
+  "testName": "plan-name-case-sensitive",
+  "tags": [
+    "edge",
+    "guardrail"
+  ],
+  "scenario": {
+    "custom": true,
+    "source": "user",
+    "intent": "A plan name typed entirely in lower case. The lookup is case sensitive, so the plan must not resolve and the not-found message must be returned rather than a near match being analysed."
+  },
+  "workflow": {
+    "workflowCode": "SUPPLY_CHAIN_PLANNING_CONSTRAINTS_ANALYZER"
+  },
+  "authoring": {
+    "createdBy": "local-model",
+    "createdAt": "2026-09-14T16:43:49.614Z",
+    "userPrompt": "A lower case plan name must not resolve; the not-found message is returned instead of analysing a near match."
+  },
+  "input": {
+    "message": "analyze constraints in fabless semi plan"
+  },
+  "defaults": {
+    "dataSource": "file",
+    "evaluationMode": "hybrid"
+  },
+  "assertions": {
+    "contains": [],
+    "notContains": [],
+    "equals": "I could not find a supply plan with that name. Please give me the exact supply plan name as it appears in Supply Chain Planning. Give the plan name exactly as it appears there, for example by asking why that supply plan is running late and naming it in full. Note that the plan name lookup is case-sensitive, so it must match the name in Supply Chain Planning exactly."
+  },
+  "pathAssertions": {
+    "mustExecute": [
+      "CLASSIFY_REQUEST",
+      "ROUTE_REQUEST",
+      "EXTRACT_PLAN_NAME",
+      "RESOLVE_PLAN",
+      "HAS_PLAN",
+      "NO_PLAN_FOUND"
+    ],
+    "mustNotExecute": [
+      "FETCH_PLAN_SETTINGS",
+      "FETCH_ITEM_EXCEPTIONS",
+      "FETCH_RESOURCE_EXCEPTIONS",
+      "FETCH_DEMAND_EXCEPTIONS",
+      "FETCH_AT_RISK_DEMANDS",
+      "CONSOLIDATE_CONSTRAINTS",
+      "ANALYZE_CONSTRAINTS",
+      "ANSWER_FOLLOW_UP",
+      "PREFILTER_CONSTRAINT_ROWS",
+      "FORMAT_FIGURES",
+      "MAKE_DEMAND_PAGES",
+      "DEMAND_PAGES_LOOP",
+      "FETCH_DEMAND_PAGE",
+      "AGGREGATE_DEMAND_PAGE"
+    ]
+  },
+  "pathBinding": {
+    "derivedFrom": "live_execution",
+    "pathSource": "observed",
+    "inputHash": "cccda0f10a4393d7",
+    "workflowDefinitionHash": "cc57323e156134d8",
+    "observedAt": "2026-09-14T16:44:11.591Z",
+    "observedTerminalNodeCode": "NO_PLAN_FOUND",
+    "workflowStatus": "PUBLISHED",
+    "workflowVersion": 85329802
+  },
+  "judge": {
+    "minimumScore": 4,
+    "expectedOutcome": "The plan name does not resolve because the lookup is case sensitive. The not-found message is returned verbatim, asking for the exact name as it appears in Supply Chain Planning and noting the case sensitivity. No plan is analysed and no near match is substituted.",
+    "rubric": [
+      "The output is grounded in the replayed test data.",
+      "The response is exactly the expected not-found message.",
+      "No supply plan is analysed and no constraint data is reported.",
+      "No alternative or similarly named plan is suggested or silently analysed.",
+      "The case sensitivity of the lookup is stated so the planner knows how to correct the request."
+    ],
+    "authoring": {
+      "source": "model-authored"
+    }
+  },
+  "testData": {
+    "status": "ready",
+    "capturePolicy": "model-generated",
+    "nodes": {
+      "RESOLVE_PLAN": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_GETPLANID",
+          "functionName": "planid"
+        },
+        "input": {
+          "pPlanName": "fabless semi plan"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false,
+          "limit": 25,
+          "offset": 0
+        }
+      },
+      "FETCH_ITEM_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetItemExceptions"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_RESOURCE_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceExceptions"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLIER_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierExceptions"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLY_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplyExceptions"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_DEMAND_EXCEPTIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptions"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_DEMAND_PAGE": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetDemandExceptionsPage"
+        },
+        "input": {
+          "pOffset": "0"
+        },
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false,
+          "offset": 0
+        }
+      },
+      "FETCH_AT_RISK_DEMANDS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetAtRiskDemands"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_LATE_DEMAND_PATH": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetLateDemandCriticalPath"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_BOTTLENECK_RESOURCES": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetBottleneckResources"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_RESOURCE_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetResourceCapacityRecommendations"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      },
+      "FETCH_SUPPLIER_RECOMMENDATIONS": {
+        "nodeType": "BO_FUNCTION",
+        "capture": {
+          "mode": "model-generated",
+          "responseTruncated": false
+        },
+        "metadata": {
+          "businessObjectCode": "ORA_SCM_SUPPLYCHAI_SUPPLYPLANCONSTRAINTSWEEP",
+          "functionName": "GetSupplierCapacityRecommendations"
+        },
+        "input": null,
+        "response": {
+          "items": [],
+          "count": 0,
+          "hasMore": false
+        }
+      }
+    }
+  }
+}

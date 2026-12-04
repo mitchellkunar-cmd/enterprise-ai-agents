@@ -30,7 +30,6 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 
 ### In development
 
-- [Planning exceptions advisor](src/workflows/ter_planning_exceptions_advisor.wf) — read-only. Answers questions about supply plan exceptions by turning the question into a fixed list of REST requests, so the model never builds a query itself. Its tests aren't published here because the test data came from a client system.
 - [Integration error reporting agent](designs/integration-error-agent/DESIGN.md) — reads a nightly integration error table, compares it with the night before, matches each error to a known root cause and writes a plain-language summary. Errors it can't match are flagged for review instead of guessed at. The prototype's report logic runs locally (`designs/integration-error-agent/proto`).
 
 ## Layout

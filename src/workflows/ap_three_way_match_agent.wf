@@ -1,0 +1,1727 @@
+{
+  "workflowCode": "AP_THREE_WAY_MATCH_AGENT",
+  "specification": {
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "metadata": {
+            "description": "Start of data pipeline",
+            "name": "Start"
+          },
+          "outcomes": {
+            "success": "1773670421698"
+          },
+          "code": "START",
+          "id": "start",
+          "inputs": [],
+          "type": "START",
+          "diagram": {
+            "x": 7700,
+            "y": 5000
+          }
+        },
+        {
+          "metadata": {
+            "name": "Invoice Intake",
+            "returnType": "object",
+            "sourceCode": "let result = {}; result.source = \"EMAIL\"; result.subject = \"No subject\"; result.hasAttachment =\n  false; result.attachmentContent = null; return result;"
+          },
+          "outcomes": {
+            "success": "1781226997627"
+          },
+          "code": "EXTRACT_EMAIL_ATTACHMENT",
+          "id": "1773670421698",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7700,
+            "y": 5206
+          }
+        },
+        {
+          "metadata": {
+            "name": "Validate and Normalize Invoice"
+          },
+          "outcomes": {
+            "success": "1781532194200"
+          },
+          "code": "VALIDATE_AND_NORMALIZE_INVOICE",
+          "id": "1773670629768",
+          "inputs": [
+            {
+              "id": "1773670629771_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Normalize the invoice fetched from Oracle Fusion Payables into the output specification. Use ONLY the fetched data below. Do not read invoice data from the input message and do not invent any values.\n\nTake the invoice number, supplier name, currency, and invoice date from the fetched invoice header. Set PONumber to the purchase order number found on the fetched item lines. Build one normalized line for each fetched invoice line whose line type is Item and that has a purchase order number. For each such line set LineNumber in order starting at 1, POLineNumber to the purchase order line number, and Quantity, UnitPrice, and Amount from the fetched line. Ignore tax and freight lines.\n\nIf no fetched invoice lines are present, return empty values.\n\nFetched invoice header: {{$context.$nodes.FETCH_INVOICE.$output}}\nFetched invoice lines: {{$context.$nodes.FETCH_INVOICE_LINES.$output}}\n\nReturn JSON matching the output specification.\n"
+            }
+          ],
+          "outputSpecification": "{\n    \"type\": \"object\",\n    \"properties\": {\n      \"InvoiceNumber\": { \"type\": \"string\" },\n      \"InvoiceDate\": { \"type\": \"string\" },\n      \"SupplierName\": { \"type\": \"string\" },\n      \"PONumber\": { \"type\": \"string\" },\n      \"Currency\": { \"type\": \"string\" },\n      \"TotalAmount\": { \"type\": \"number\" },\n      \"Lines\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"LineNumber\": { \"type\": \"number\" },\n            \"POLineNumber\": { \"type\": \"number\" },\n            \"Description\": { \"type\": \"string\" },\n            \"Quantity\": { \"type\": \"number\" },\n            \"UnitPrice\": { \"type\": \"number\" },\n            \"Amount\": { \"type\": \"number\" }\n          }\n        }\n      }\n    }\n  }",
+          "type": "LLM",
+          "diagram": {
+            "x": 6800,
+            "y": 8092
+          }
+        },
+        {
+          "metadata": {
+            "name": "Build Lifecycle Lookup",
+            "returnType": "object",
+            "sourceCode": "let invoice = $context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output; let po =\n  invoice.PONumber; let supplier = invoice.SupplierName; let result = {};\n  result.poNumber = po ? po : null; result.supplierName = supplier ? supplier :\n  null; result.lookupStrategy = po ? \"DIRECT_PO_NUMBER\" : \"SUPPLIER_AMOUNT_SEARCH\";\n   result.queryString = po ? \"OrderNumber='\" + po + \"'\" : null; return result;"
+          },
+          "outcomes": {
+            "success": "1773688645328"
+          },
+          "code": "BUILD_LIFECYCLE_LOOKUP",
+          "id": "1773671552201",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6575,
+            "y": 8980
+          }
+        },
+        {
+          "metadata": {
+            "businessObjectCode": "ORA_PRC_PURCHASING_POSCHEDULELINES",
+            "errorNodeId": "1773672672762",
+            "functionName": "getall_purchaseOrderLifeCycleDetails_schedules",
+            "name": "Fetch PO Lifecycle Details"
+          },
+          "outcomes": {
+            "success": "1773672672762"
+          },
+          "code": "FETCH_PO_LIFECYCLE_DETAILS",
+          "id": "1773672086124",
+          "inputs": [
+            {
+              "id": "1781053770294_1",
+              "name": "purchaseOrderLifeCycleDetails_Id",
+              "type": "integer",
+              "value": "{{$context.$nodes.EXTRACT_PO_HEADER_ID.$output.result}}"
+            }
+          ],
+          "outputSpecification": "{}",
+          "type": "BO_FUNCTION",
+          "diagram": {
+            "x": 6350,
+            "y": 10312
+          }
+        },
+        {
+          "metadata": {
+            "name": "Check PO Result",
+            "returnType": "string",
+            "sourceCode": "let output = $context.$nodes.LOOKUP_PO_HEADER_ID.$output; let items = output ?\n  output.items : null; return items ? \"FOUND\" : \"NOT_FOUND\";"
+          },
+          "outcomes": {
+            "success": "1773672939363"
+          },
+          "code": "CHECK_PO_RESULT",
+          "id": "1773672672762",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6350,
+            "y": 10534
+          }
+        },
+        {
+          "metadata": {
+            "name": "PO Found Check"
+          },
+          "outcomes": {
+            "FOUND": "1773673037855",
+            "NOT_FOUND": "1773673073743"
+          },
+          "code": "PO_FOUND_CHECK",
+          "convergenceTargetId": "end",
+          "id": "1773672939363",
+          "inputs": [
+            {
+              "id": "1773672939366_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.CHECK_PO_RESULT.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 6350,
+            "y": 10756
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Lifecycle Data",
+            "returnType": "string",
+            "sourceCode": "let resp = $context.$nodes.FETCH_PO_LIFECYCLE_DETAILS.$output; let empty = []; let items = resp ? resp.items : empty; let lines = items ? items : empty; let first = lines.length ?\n  lines[0] : null; let cur = first ? first.CurrencyCode : null; let poId = $context.$nodes.EXTRACT_PO_HEADER_ID.$output.result; let result = {}; result.poId = poId; result.currency = cur;\n  result.lineCount = lines.length; result.hasReceipts = true; result.lines = lines; return result;"
+          },
+          "outcomes": {
+            "success": "1773676190869"
+          },
+          "code": "EXTRACT_LIFECYCLE_DATA",
+          "id": "1773673037855",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6125,
+            "y": 10978
+          }
+        },
+        {
+          "metadata": {
+            "name": "Return PO"
+          },
+          "outcomes": {},
+          "code": "RETURN_PO",
+          "convergenceTargetId": "end",
+          "id": "1773673073743",
+          "inputs": [
+            {
+              "id": "1773673073747_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "NO_PO_FOUND"
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 6950,
+            "y": 10978
+          }
+        },
+        {
+          "metadata": {
+            "name": "Check Receipt Result",
+            "returnType": "string",
+            "sourceCode": "let resp = $context.$nodes.FETCH_PO_LIFECYCLE_DETAILS.$output; let items = resp ? resp.items : null; let first = items ? items[0] : null; let rq = first ? first.ReceivedQuantity : null;\n  return rq ? \"HAS_RECEIPT\" : \"NO_RECEIPT\";"
+          },
+          "outcomes": {
+            "success": "1773676256116"
+          },
+          "code": "CHECK_RECEIPT_RESULT",
+          "id": "1773676190869",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6125,
+            "y": 11200
+          }
+        },
+        {
+          "metadata": {
+            "name": "Receipt Found Check"
+          },
+          "outcomes": {
+            "HAS_RECEIPT": "1781205312186",
+            "NO_RECEIPT": "1773676409839"
+          },
+          "code": "RECEIPT_FOUND_CHECK",
+          "convergenceTargetId": "end",
+          "id": "1773676256116",
+          "inputs": [
+            {
+              "id": "1773676256119_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.CHECK_RECEIPT_RESULT.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 6125,
+            "y": 11422
+          }
+        },
+        {
+          "metadata": {
+            "name": "Perform Three Way Match",
+            "returnType": "string",
+            "sourceCode": "let invoice = $context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output; let\n  lifecycle = $context.$nodes.EXTRACT_LIFECYCLE_DATA.$output.result; let result =\n  {}; result.invoice = invoice; result.poData = lifecycle; result.tolerancePct =\n  $context.$variables.TolerancePercent || 2; result.toleranceAmt =\n  $context.$variables.ToleranceAmount || 100; return result;"
+          },
+          "outcomes": {
+            "success": "1773676651890"
+          },
+          "code": "PERFORM_THREE_WAY_MATCH",
+          "id": "1773676367944",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 5900,
+            "y": 13252
+          }
+        },
+        {
+          "metadata": {
+            "name": "Return No Receipt"
+          },
+          "outcomes": {},
+          "code": "RETURN_NO_RECEIPT",
+          "convergenceTargetId": "end",
+          "id": "1773676409839",
+          "inputs": [
+            {
+              "id": "1773676409843_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "NO_RECEIPT_FOUND"
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 6500,
+            "y": 11644
+          }
+        },
+        {
+          "metadata": {
+            "name": "Match Outcome"
+          },
+          "outcomes": {
+            "MATCHED": "1781232683712",
+            "PARTIAL_MATCH": "1773676805420",
+            "MISMATCH": "1773676874824"
+          },
+          "code": "MATCH_OUTCOME",
+          "convergenceTargetId": "end",
+          "id": "1773676651890",
+          "inputs": [
+            {
+              "id": "1773676651895_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.DECIDE_STATUS.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 5900,
+            "y": 13474
+          }
+        },
+        {
+          "metadata": {
+            "name": "Notify Auto Approve",
+            "type": "GENERIC"
+          },
+          "outcomes": {
+            "success": "1773683238046"
+          },
+          "code": "NOTIFY_AUTO_APPROVE",
+          "id": "1773676716243",
+          "inputs": [
+            {
+              "id": "1773676716247_1",
+              "name": "toList",
+              "type": "string",
+              "value": "alerts@example.com"
+            },
+            {
+              "id": "1773676716248_2",
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1773676716248_3",
+              "name": "subject",
+              "type": "string",
+              "value": "Invoice Approved — 3-Way Match Passed"
+            },
+            {
+              "id": "1773676716249_4",
+              "name": "body",
+              "type": "string",
+              "value": "{{$context.$nodes.GENERATE_MATCH_REPORT.$output}}<br><br>\n  View the invoice in Oracle Fusion: <a\n  href=\"https://your-pod.fa.example.oraclecloud.com/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}\">{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}</a><br>"
+            },
+            {
+              "id": "1773676716250_5",
+              "name": "attachments",
+              "type": "object"
+            }
+          ],
+          "type": "EMAIL",
+          "diagram": {
+            "x": 6575,
+            "y": 13918
+          }
+        },
+        {
+          "metadata": {
+            "name": "Generate Exception Summary"
+          },
+          "outcomes": {
+            "success": "1784906086124"
+          },
+          "code": "GENERATE_EXCEPTION_SUMMARY",
+          "id": "1773676805420",
+          "inputs": [
+            {
+              "id": "1773676805424_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Generate an AP three-way-match exception summary as an HTML email body. This invoice did not fully pass and needs AP review. Invoice:\n  {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output}}. Deterministic match status: {{$context.$nodes.DECIDE_STATUS.$output}}. Line-by-line results:\n  {{$context.$variables.lineResults}}. Use ONLY those line results as the source of truth; do not re-judge pass or fail. End EVERY line with a <br> tag and\n  put <br><br> between sections. Do NOT use markdown, asterisks, hash signs, or bullet characters. Put each field on its own line as Label: value. Show an\n  Invoice Details section (invoice number, PO, supplier, currency, total), then a Line-by-Line Results section listing each line with its quantity, price,\n  and currency comparison and whether it passed, then a Recommended Action line. Do not include any dates or a prepared-by line."
+            }
+          ],
+          "type": "LLM",
+          "diagram": {
+            "x": 5450,
+            "y": 13696
+          }
+        },
+        {
+          "metadata": {
+            "name": "Generate Mismatch Report"
+          },
+          "outcomes": {
+            "success": "1773682748148"
+          },
+          "code": "GENERATE_MISMATCH_REPORT",
+          "id": "1773676874824",
+          "inputs": [
+            {
+              "id": "1773676874827_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Generate an AP three-way-match mismatch report formatted as an HTML email body. This invoice FAILED three-way match.\n\nInvoice: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output}}\nLine-by-line results: {{$context.$variables.lineResults}}\n\nUse ONLY those line results as the source of truth. Do not re-judge pass or fail yourself, and do not recalculate any figure.\n\nShow an Invoice Details section with invoice number, PO number, supplier, currency, and total amount, each on its own line as Label: value.\n\nThen show a Line-by-Line Results section. For each line, state its result and list only the comparisons that FAILED, giving the invoice value against the purchase order or received value.\n\nThen show an Action Items section. Label each item with the owning team as Team Name: action, at most one item per team, and include only the teams whose dimension actually failed. Use these actions: for a price failure, Purchasing: contact the supplier to confirm or correct the unit price, and Accounts Payable: hold payment until the price discrepancy is resolved. For a quantity failure, Receiving: verify the quantity received against the invoice, and Accounts Payable: hold payment until the quantity discrepancy is resolved. For a currency mismatch, Purchasing: confirm the correct currency with the supplier, and Accounts Payable: hold payment until the currency is corrected. Do not use the word approve. Do not restate the same action in different words.\n\nEnd EVERY line with a <br> tag and put <br><br> between sections. Do NOT use markdown, asterisks, hash signs, or bullet characters. Do not include a prepared-by line or any date."
+            },
+            {
+              "id": "1773676874824_systemPrompt",
+              "name": "systemPrompt",
+              "type": "string",
+              "value": ""
+            }
+          ],
+          "type": "LLM",
+          "diagram": {
+            "x": 6125,
+            "y": 13696
+          }
+        },
+        {
+          "metadata": {
+            "name": "Notify Mismatch",
+            "type": "GENERIC"
+          },
+          "outcomes": {
+            "success": "1773682978436"
+          },
+          "code": "NOTIFY_MISMATCH",
+          "id": "1773682748148",
+          "inputs": [
+            {
+              "id": "1773682748150_1",
+              "name": "toList",
+              "type": "string",
+              "value": "alerts@example.com"
+            },
+            {
+              "id": "1773682748151_2",
+              "name": "ccList",
+              "type": "string"
+            },
+            {
+              "id": "1773682748151_3",
+              "name": "subject",
+              "type": "string",
+              "value": "HOLD: Invoice — 3-Way Match Failed"
+            },
+            {
+              "id": "1773682748152_4",
+              "name": "body",
+              "type": "string",
+              "value": "Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} failed three-way match and requires\n  review.<br><br>{{$context.$nodes.GENERATE_MISMATCH_REPORT.$output}}<br><br>View the invoice in Oracle Fusion: <a\n  href=\"https://your-pod.fa.example.oraclecloud.com/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}\">{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}</a><br>"
+            },
+            {
+              "id": "1773682748152_5",
+              "name": "attachments",
+              "type": "object"
+            }
+          ],
+          "type": "EMAIL",
+          "diagram": {
+            "x": 6125,
+            "y": 13918
+          }
+        },
+        {
+          "metadata": {
+            "name": "Return Match Result"
+          },
+          "outcomes": {},
+          "code": "RETURN_MATCH_RESULT",
+          "convergenceTargetId": "end",
+          "id": "1773682978436",
+          "inputs": [
+            {
+              "id": "1773682978439_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.GENERATE_MISMATCH_REPORT.$output}}"
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 6125,
+            "y": 14140
+          }
+        },
+        {
+          "metadata": {
+            "name": "Return Match Result_1"
+          },
+          "outcomes": {},
+          "code": "RETURN_MATCH_RESULT1_",
+          "convergenceTargetId": "end",
+          "id": "1773683238046",
+          "inputs": [
+            {
+              "id": "1773683238051_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "{{$context.$nodes.GENERATE_MATCH_REPORT.$output}}"
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 6575,
+            "y": 14140
+          }
+        },
+        {
+          "metadata": {
+            "businessObjectCode": "ORA_PRC_PURCHASING_PURCHASEORDERHEADERFORINVOICE",
+            "functionName": "getall_purchaseOrders",
+            "name": "Lookup PO Header ID"
+          },
+          "outcomes": {
+            "success": "1781543891223"
+          },
+          "code": "LOOKUP_PO_HEADER_ID",
+          "id": "1773688645328",
+          "inputs": [
+            {
+              "id": "1781312192923_1",
+              "name": "orderNumber",
+              "type": "string",
+              "value": "{{$context.$nodes.BUILD_LIFECYCLE_LOOKUP.$output.result.poNumber}}"
+            }
+          ],
+          "outputSpecification": "{}",
+          "type": "BO_FUNCTION",
+          "diagram": {
+            "x": 6575,
+            "y": 9202
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract PO Header ID",
+            "returnType": "string",
+            "sourceCode": "let lookup = $context.$nodes.LOOKUP_PO_HEADER_ID.$output; let headerId =\n  lookup.items[0].POHeaderId; return headerId;"
+          },
+          "outcomes": {
+            "success": "1773672086124"
+          },
+          "code": "EXTRACT_PO_HEADER_ID",
+          "id": "1773689240639",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6350,
+            "y": 10090
+          }
+        },
+        {
+          "metadata": {
+            "dataPipeline": {
+              "pipelineNodes": [
+                {
+                  "metadata": {
+                    "name": "Start",
+                    "description": "Start of data pipeline"
+                  },
+                  "outcomes": {
+                    "success": "1781223157118"
+                  },
+                  "id": "start_1781055340291",
+                  "code": "START_1781055340291",
+                  "type": "START",
+                  "diagram": {
+                    "x": 5900,
+                    "y": 11956
+                  },
+                  "inputs": []
+                },
+                {
+                  "metadata": {
+                    "name": "Increment Counter",
+                    "returnType": "object",
+                    "sourceCode": "let inv = $context.$nodes.MATCH_LINES.$currentItem; let scheds = $context.$nodes.MATCH_LINES.FETCH_LINE_SCHEDULE.$output.items; let po = scheds ? scheds[0] : null; let recv = po ? po.ReceivedQuantity * 1 : 0; let oq = po ? po.OrderedQuantity * 1 : 1; let oa = po ? po.OrderedAmount * 1 : 0; let pp = oq ? oa / oq : 0; let invCur = $context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Currency; let poCur = po ? po.CurrencyCode : invCur; let curFlag = invCur === poCur ? 0 : 1; let qd = inv.Quantity - recv; let qa = qd < 0 ? 0 - qd : qd; let qPct = recv ? qa / recv : 1; let qP = qa <= 1 ? 1 : 0; let qP2 = qPct <= 0.02 ? 1 : 0; let qpass = qP + qP2 > 0 ? 1 : 0; let qW = qPct <= 0.04 ? 1 : 0; let qWok = qpass + qW > 0 ? 1 : 0; let qFail = 1 - qWok; let qWarn = qWok - qpass; let pdf = inv.UnitPrice - pp; let pa = pdf < 0 ? 0 - pdf : pdf; let pPct = pp ? pa / pp : 1; let pP = pa <= 0.5 ? 1 : 0; let pP2 = pPct <= 0.02 ? 1 : 0; let ppass = pP + pP2 > 0 ? 1 : 0; let pW = pPct <= 0.04 ? 1 : 0; let pWok = ppass + pW > 0 ? 1 : 0; let pFail = 1 - pWok; let pWarn = pWok - ppass; let anyFail = qFail + pFail + curFlag > 0 ? 1 : 0; let anyWarn = qWarn + pWarn > 0 ? 1 : 0; let lineWarn = anyFail > 0 ? 0 : anyWarn; let vBase = anyFail > 0 ? \"FAIL\" : \"PASS\"; let verdict = lineWarn > 0 ? \"WARN\" : vBase; let cn = curFlag > 0 ? \" CURRENCY_MISMATCH\" : \"\"; let fRaw = $context.$variables.failCount ? $context.$variables.failCount : 0; let wRaw = $context.$variables.warnCount ? $context.$variables.warnCount : 0; let sRaw = $context.$variables.scoredCount ? $context.$variables.scoredCount : 0; let tRaw = $context.$variables.lineResults ? $context.$variables.lineResults : \"\"; let entry = \"Line \" + inv.LineNumber + \" \" + verdict + cn + \": invoice qty \" + inv.Quantity + \" vs received \" + recv + \", invoice price \" + inv.UnitPrice + \" vs PO price \" + pp + \", currency \" + invCur + \" vs \" + poCur + \". \"; let result = {}; result.newFail = fRaw + anyFail; result.newWarn = wRaw + lineWarn; result.newScored = sRaw + 1; result.newText = tRaw + entry; return result;"
+                  },
+                  "outcomes": {
+                    "success": "1781055432364"
+                  },
+                  "code": "INCREMENT_COUNTER",
+                  "id": "1781055394852",
+                  "inputs": [],
+                  "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+                  "type": "CODE",
+                  "diagram": {
+                    "x": 5900,
+                    "y": 12329
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "Store Counter"
+                  },
+                  "outcomes": {
+                    "success": "end_1781055340291"
+                  },
+                  "code": "STORE_COUNTER",
+                  "id": "1781055432364",
+                  "inputs": [
+                    {
+                      "id": "1781220664015",
+                      "name": "scoredCount",
+                      "scope": "JOB",
+                      "type": "number",
+                      "value": "{{$context.$nodes.MATCH_LINES.INCREMENT_COUNTER.$output.result.newScored}}"
+                    },
+                    {
+                      "id": "1781095424731",
+                      "name": "warnCount",
+                      "scope": "JOB",
+                      "type": "number",
+                      "value": "{{$context.$nodes.MATCH_LINES.INCREMENT_COUNTER.$output.result.newWarn}}"
+                    },
+                    {
+                      "id": "1781095365694",
+                      "name": "lineResults",
+                      "scope": "JOB",
+                      "type": "string",
+                      "value": "{{$context.$nodes.MATCH_LINES.INCREMENT_COUNTER.$output.result.newText}}"
+                    },
+                    {
+                      "id": "1781056079444",
+                      "name": "failCount",
+                      "scope": "JOB",
+                      "type": "number",
+                      "value": "{{$context.$nodes.MATCH_LINES.INCREMENT_COUNTER.$output.result.newFail}}"
+                    }
+                  ],
+                  "type": "SET_FIELDS",
+                  "diagram": {
+                    "x": 5900,
+                    "y": 12551
+                  }
+                },
+                {
+                  "metadata": {
+                    "businessObjectCode": "ORA_PRC_PURCHASING_POSCHEDULEBYLINE",
+                    "functionName": "getall_purchaseOrderLifeCycleDetails_schedules",
+                    "name": "Fetch Line Schedule"
+                  },
+                  "outcomes": {
+                    "success": "1781055394852"
+                  },
+                  "code": "FETCH_LINE_SCHEDULE",
+                  "id": "1781223157118",
+                  "inputs": [
+                    {
+                      "id": "1781223223446_1",
+                      "name": "purchaseOrderLifeCycleDetails_Id",
+                      "type": "string",
+                      "value": "{{$context.$nodes.EXTRACT_PO_HEADER_ID.$output.result}}"
+                    },
+                    {
+                      "id": "1781223223447_2",
+                      "name": "lineNum",
+                      "type": "string",
+                      "value": "{{$context.$nodes.MATCH_LINES.$currentItem.POLineNumber}}"
+                    }
+                  ],
+                  "outputSpecification": "{}",
+                  "type": "BO_FUNCTION",
+                  "diagram": {
+                    "x": 5900,
+                    "y": 12107
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "End",
+                    "description": "End of data pipeline"
+                  },
+                  "id": "end_1781055340291",
+                  "code": "END_1781055340291",
+                  "type": "END",
+                  "outcomes": {},
+                  "inputs": []
+                }
+              ],
+              "rootNode": "start_1781055340291"
+            },
+            "loopType": "SEQUENTIAL",
+            "name": "Match Lines"
+          },
+          "outcomes": {
+            "success": "1781056123187"
+          },
+          "code": "MATCH_LINES",
+          "id": "1781055340291",
+          "inputs": [
+            {
+              "id": "1781055340294_1",
+              "name": "collection",
+              "type": "string",
+              "value": "{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Lines}}"
+            }
+          ],
+          "type": "LOOP",
+          "diagram": {
+            "x": 5750,
+            "y": 11866,
+            "width": 600,
+            "height": 792
+          }
+        },
+        {
+          "metadata": {
+            "name": "Decide Status",
+            "returnType": "string",
+            "sourceCode": "let f = $context.$variables.failCount ? $context.$variables.failCount : 0; let w = $context.$variables.warnCount ? $context.$variables.warnCount : 0; let s = $context.$variables.scoredCount ? $context.$variables.scoredCount : 0; let lines = $context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Lines; let exp = lines ? lines.length : 0; let short = s < exp ? 1 : 0; let none = exp < 1 ? 1 : 0; let bad = short + none > 0 ? 1 : 0; let base = w > 0 ? \"PARTIAL_MATCH\" : \"MATCHED\"; let mid = f > 0 ? \"MISMATCH\" : base; let out = bad > 0 ? \"MISMATCH\" : mid; return out;"
+          },
+          "outcomes": {
+            "success": "1781056501368"
+          },
+          "code": "DECIDE_STATUS",
+          "id": "1781056123187",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 5900,
+            "y": 12808
+          }
+        },
+        {
+          "metadata": {
+            "name": "Set Match Status"
+          },
+          "outcomes": {
+            "success": "1773676367944"
+          },
+          "code": "SET_MATCH_STATUS",
+          "id": "1781056501368",
+          "inputs": [
+            {
+              "id": "1781056507901",
+              "name": "failCount",
+              "scope": "JOB",
+              "type": "number",
+              "value": "0"
+            }
+          ],
+          "type": "SET_FIELDS",
+          "diagram": {
+            "x": 5900,
+            "y": 13030
+          }
+        },
+        {
+          "metadata": {
+            "name": "RESET COUNTERS"
+          },
+          "outcomes": {
+            "success": "1781055340291"
+          },
+          "code": "RESET_COUNTERS",
+          "id": "1781205312186",
+          "inputs": [
+            {
+              "id": "1781205370117",
+              "name": "lineResults",
+              "scope": "JOB",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1781205351230",
+              "name": "scoredCount",
+              "scope": "JOB",
+              "type": "number",
+              "value": ""
+            },
+            {
+              "id": "1781205341032",
+              "name": "warnCount",
+              "scope": "JOB",
+              "type": "number",
+              "value": ""
+            },
+            {
+              "id": "1781205329574",
+              "name": "failCount",
+              "scope": "JOB",
+              "type": "number",
+              "value": "0"
+            }
+          ],
+          "type": "SET_FIELDS",
+          "diagram": {
+            "x": 5900,
+            "y": 11644
+          }
+        },
+        {
+          "metadata": {
+            "name": "Triage"
+          },
+          "outcomes": {
+            "success": "1781227723575"
+          },
+          "code": "TRIAGE",
+          "id": "1781226997627",
+          "inputs": [
+            {
+              "id": "1781226997629_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Read the input and decide how to handle it. Input: {{$context.$system.$inputMessage}}.\n\nThis agent matches only invoices that already exist in Oracle Fusion Payables. Line details typed by the user or printed on a document are never used as the matched figures; they only help identify which invoice is meant.\n\nSet Mode to GENERAL for anything that is not a request to match an invoice, including: a greeting or small talk; a question about what the agent does or how it helps; a request to look up, show, display, retrieve, get, provide, or give the details or status of an invoice; a request to approve, hold, release, reject, or pay an invoice; or a follow-up question such as why an invoice failed or to explain a result. When in doubt, choose GENERAL.\n\nSet Mode to FETCH for any request to process, match, run, validate, or check an invoice — whether the user typed the invoice number, typed the invoice with its line details, or referred to an attached or uploaded document.\n\nSet InvoiceNumber to the invoice number if one is clearly present in the text, otherwise to an empty string.\n\nReturn JSON matching the output specification."
+            }
+          ],
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"Mode\":          { \"type\": \"string\" },\n    \"InvoiceNumber\": { \"type\": \"string\" },\n    \"UsesDocument\":  { \"type\": \"boolean\" }\n  }\n}",
+          "type": "LLM",
+          "diagram": {
+            "x": 7700,
+            "y": 5428
+          }
+        },
+        {
+          "metadata": {
+            "name": "INPUT MODE"
+          },
+          "outcomes": {
+            "General": "1784755178036",
+            "FETCH": "1784849533723"
+          },
+          "code": "INPUT_MODE",
+          "convergenceTargetId": "end",
+          "id": "1781227723575",
+          "inputs": [
+            {
+              "id": "1781227723576_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.TRIAGE.$output.Mode}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 7700,
+            "y": 5650
+          }
+        },
+        {
+          "metadata": {
+            "businessObjectCode": "ORA_FIN_PAYABLES_FETCHINVOICE",
+            "functionName": "getall_invoices",
+            "name": "Fetch Invoice"
+          },
+          "outcomes": {
+            "success": "1781496870944"
+          },
+          "code": "FETCH_INVOICE",
+          "id": "1781227854961",
+          "inputs": [
+            {
+              "id": "1781227884898_1",
+              "name": "invNum",
+              "value": "{{$context.$nodes.RESOLVE_INVOICE_NUMBER.$output.result.num}}",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "outputSpecification": "{}",
+          "type": "BO_FUNCTION",
+          "diagram": {
+            "x": 7025,
+            "y": 6760
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Invoice ID",
+            "returnType": "string",
+            "sourceCode": "let resp = $context.$nodes.FETCH_INVOICE.$output; let items = resp ? resp.items : null; let first = items ? items[0] : null; return first ? \"\" + first.InvoiceId : \"\";"
+          },
+          "outcomes": {
+            "success": "1781228797167"
+          },
+          "code": "EXTRACT_INVOICE_ID",
+          "id": "1781228673115",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6800,
+            "y": 7648
+          }
+        },
+        {
+          "metadata": {
+            "businessObjectCode": "ORA_FIN_PAYABLES_FETCHINVOICELINES",
+            "functionName": "getall_invoices_invoiceLines",
+            "name": "Fetch Invoice Lines"
+          },
+          "outcomes": {
+            "success": "1773670629768"
+          },
+          "code": "FETCH_INVOICE_LINES",
+          "id": "1781228797167",
+          "inputs": [
+            {
+              "id": "1781228841348_1",
+              "name": "invoices_Id",
+              "value": "{{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}",
+              "required": true
+            }
+          ],
+          "outputSpecification": "{}",
+          "type": "BO_FUNCTION",
+          "diagram": {
+            "x": 6800,
+            "y": 7870
+          }
+        },
+        {
+          "metadata": {
+            "name": "Generate Match Report"
+          },
+          "outcomes": {
+            "success": "1773676716243"
+          },
+          "code": "GENERATE_MATCH_REPORT",
+          "id": "1781232683712",
+          "inputs": [
+            {
+              "id": "1781232683714_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Generate an AP three-way-match approval summary formatted as an HTML email body. This invoice PASSED three-way match and is approved for payment. Invoice: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output}}. Line-by-line results: {{$context.$variables.lineResults}}. Use ONLY those line results as the source of truth, do not re-judge pass or fail yourself. State that every line matched within tolerance and is approved. End EVERY line with a <br> tag, and put <br><br> between sections. Do NOT use markdown, asterisks, hash signs, or bullet characters. Put each field on its own line as Label: value. List each line outcome with its quantity, price, and currency comparison as the approval evidence. Do not include a prepared-by line or any date."
+            }
+          ],
+          "type": "LLM",
+          "diagram": {
+            "x": 6575,
+            "y": 13696
+          }
+        },
+        {
+          "metadata": {
+            "name": "Display partial Match Summary"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "DISPLAY_PARTIAL_MATCH_SUMMARY",
+          "id": "1781492620088",
+          "inputs": [
+            {
+              "id": "1781492620089_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Write the final response to the user for a partially matched invoice that was routed to a human approver for a decision.\n\nUse ONLY the values below as the source of truth. Do not re-judge, recalculate, or invent any figure, and do not state a decision other than the one given.\n\nInvoice number: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}\nPO number: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.PONumber}}\nSupplier: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.SupplierName}}\nCurrency: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Currency}}\nTotal: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.TotalAmount}}\nLine results: {{$context.$variables.lineResults}}\nApprover decision: {{$context.$nodes.READ_APPROVAL_DECISION.$output.result}}\n\nStructure the response as:\nFirst, a one-line status saying the invoice partially matched and was sent to an approver for a decision.\nThen an Invoice Details section with invoice number, PO, supplier, currency, and total, each on its own line as Label: value.\nThen a Line-by-Line Results section listing each line with its quantity, price, and currency comparison and whether it passed or warned, taken exactly from the line results.\nThen a Decision section that reflects the approver decision value exactly:\nIf the decision is APPROVED, state that the approver approved the invoice and that AP has been notified to release it for payment processing.\nIf the decision is REJECTED, state that the approver rejected the invoice and it remains on hold for AP review.\nIf the decision is NO_DECISION, state that no approver decision was recorded before the request timed out and the invoice remains on hold for AP review.\n\nReturn plain text. Do not use markdown, asterisks, hash signs, or bullet characters."
+            }
+          ],
+          "type": "LLM",
+          "diagram": {
+            "x": 5450,
+            "y": 14806
+          }
+        },
+        {
+          "metadata": {
+            "name": "Check Invoice Found",
+            "returnType": "string",
+            "sourceCode": "let r = $context.$nodes.FETCH_INVOICE.$output; return (r && r.items && r.items.length > 0) ? \"FOUND\" : \"NOT_FOUND\";"
+          },
+          "outcomes": {
+            "success": "1781536174815"
+          },
+          "code": "CHECK_INVOICE_FOUND",
+          "id": "1781496870944",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7025,
+            "y": 6982
+          }
+        },
+        {
+          "metadata": {
+            "name": "Check Data Valid",
+            "returnType": "string",
+            "sourceCode": "let v = $context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output; return (v && v.PONumber && v.Lines && v.Lines.length > 0) ? \"VALID\" : \"INVALID\";"
+          },
+          "outcomes": {
+            "success": "1781536386290"
+          },
+          "code": "CHECK_DATA_VALID",
+          "id": "1781532194200",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6800,
+            "y": 8314
+          }
+        },
+        {
+          "metadata": {
+            "name": "invoice Found Check"
+          },
+          "outcomes": {
+            "FOUND": "1781536228051",
+            "NOT_FOUND": "1781536259336"
+          },
+          "code": "INVOICE_FOUND_CHECK",
+          "convergenceTargetId": "end",
+          "id": "1781536174815",
+          "inputs": [
+            {
+              "id": "1781536174817_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.CHECK_INVOICE_FOUND.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 7025,
+            "y": 7204
+          }
+        },
+        {
+          "metadata": {
+            "name": "INV FOUND PASSTHROUGH",
+            "returnType": "string",
+            "sourceCode": "return \"ok\";"
+          },
+          "outcomes": {
+            "success": "1781228673115"
+          },
+          "code": "INV_FOUND_PASSTHROUGH",
+          "id": "1781536228051",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6800,
+            "y": 7426
+          }
+        },
+        {
+          "metadata": {
+            "name": "INV NOT FOUND"
+          },
+          "outcomes": {},
+          "code": "INV_NOT_FOUND",
+          "convergenceTargetId": "1781228673115",
+          "id": "1781536259336",
+          "inputs": [
+            {
+              "id": "1781536259338_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "Invoice {{$context.$nodes.RESOLVE_INVOICE_NUMBER.$output.result.num}} was not found in Oracle Fusion Payables. This agent matches invoices that have already been entered in Payables, so there is nothing to match against a purchase order yet. Enter the invoice in Payables, or check the invoice number, then resubmit.\n"
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 7250,
+            "y": 7426
+          }
+        },
+        {
+          "metadata": {
+            "name": "Data Valid Check"
+          },
+          "outcomes": {
+            "VALID": "1781536465227",
+            "INVALID": "1781536494465"
+          },
+          "code": "DATA_VALID_CHECK",
+          "convergenceTargetId": "end",
+          "id": "1781536386290",
+          "inputs": [
+            {
+              "id": "1781536386292_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.CHECK_DATA_VALID.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 6800,
+            "y": 8536
+          }
+        },
+        {
+          "metadata": {
+            "name": "Data Valid Passthrough",
+            "returnType": "string",
+            "sourceCode": "return \"ok\";"
+          },
+          "outcomes": {
+            "success": "1773671552201"
+          },
+          "code": "DATA_VALID_PASSTHROUGH",
+          "id": "1781536465227",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6575,
+            "y": 8758
+          }
+        },
+        {
+          "metadata": {
+            "name": "Could Not Process"
+          },
+          "outcomes": {},
+          "code": "COULD_NOT_PROCESS",
+          "convergenceTargetId": "1773671552201",
+          "id": "1781536494465",
+          "inputs": [
+            {
+              "id": "1781536494468_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "The agent could not extract a valid invoice from the input (no purchase order number or line items were found). Please resubmit with a clear invoice —typed, by number, or as a readable document."
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 7250,
+            "y": 8758
+          }
+        },
+        {
+          "metadata": {
+            "name": "Check PO Found",
+            "returnType": "string",
+            "sourceCode": "let r = $context.$nodes.LOOKUP_PO_HEADER_ID.$output; return (r && r.items && r.items.length > 0) ? \"FOUND\" : \"NOT_FOUND\";"
+          },
+          "outcomes": {
+            "success": "1781543948480"
+          },
+          "code": "CHECK_PO_FOUND",
+          "id": "1781543891223",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6575,
+            "y": 9424
+          }
+        },
+        {
+          "metadata": {
+            "name": "PO Header Found Check"
+          },
+          "outcomes": {
+            "FOUND": "1781543993124",
+            "NOT_FOUND": "1781544058195"
+          },
+          "code": "PO_HEADER_FOUND_CHECK",
+          "convergenceTargetId": "end",
+          "id": "1781543948480",
+          "inputs": [
+            {
+              "id": "1781543948481_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.CHECK_PO_FOUND.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 6575,
+            "y": 9646
+          }
+        },
+        {
+          "metadata": {
+            "name": "PO Found Passthrough",
+            "returnType": "string",
+            "sourceCode": "return \"ok\";"
+          },
+          "outcomes": {
+            "success": "1773689240639"
+          },
+          "code": "PO_FOUND_PASSTHROUGH",
+          "id": "1781543993124",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 6350,
+            "y": 9868
+          }
+        },
+        {
+          "metadata": {
+            "name": "PO Not Found"
+          },
+          "outcomes": {},
+          "code": "PO_NOT_FOUND",
+          "convergenceTargetId": "1773689240639",
+          "id": "1781544058195",
+          "inputs": [
+            {
+              "id": "1781544058196_1",
+              "name": "returnValue",
+              "type": "string",
+              "value": "Purchase order {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.PONumber}} was not found in Oracle Fusion. Please verify the PO number on the invoice and resubmit."
+            }
+          ],
+          "type": "RETURN",
+          "diagram": {
+            "x": 7025,
+            "y": 9868
+          }
+        },
+        {
+          "id": "1784755178036",
+          "code": "GUARDRAIL_RESPONSE",
+          "type": "LLM",
+          "metadata": {
+            "description": "Gaurdrail Response to off-scope questions",
+            "name": "Guardrail Response",
+            "answerInUserLanguage": true,
+            "chatHistoryEnabled": true
+          },
+          "diagram": {
+            "x": 8375,
+            "y": 5872
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "inputs": [
+            {
+              "id": "1784755178036_prompt",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are the front-desk responder for the AP Three-Way Match agent. The user's message is not a request to match an invoice. Answer their message helpfully and briefly, staying strictly within the boundaries below.\n\nUser message: {{$context.$system.$inputMessage}}\n\nWhat this agent does: It runs a match only on an invoice that has already been entered in Oracle Fusion Payables. You can identify the invoice by typing its number, by typing the invoice with its number, or by attaching an invoice document that shows the number — but the invoice itself must exist in Payables, because the quantities and prices are always read from Payables.\n\nBoundaries you must follow:\n- You have no memory of past invoices. Do NOT invent, look up, restate, or reference any specific invoice, purchase order, supplier, amount, or prior result. If the user asks for the details, status, or outcome of a specific invoice, tell them the agent matches invoices rather than retrieving them, and ask them to submit the invoice to run a match.\n- If the user asks why an invoice failed or to explain a result, tell them the match response already sent lists each line's pass or fail reason, and they can resubmit the invoice to see it again.\n- If the user asks to approve, hold, release, reject, or pay an invoice, explain that this agent is read-only: it evaluates the match and sends a notification with a link, and a person takes the action in Oracle Fusion.\n- If the user asks what the agent can do or how it helps, summarize the capability and the three ways to submit an invoice.\n- Keep it to a few short lines. Plain text, no markdown, no bullet characters.\n\nReturn the response text only.\n"
+            }
+          ]
+        },
+        {
+          "id": "1784846738290",
+          "code": "EXTRACT_DOC_INVOICE_NUMBER",
+          "type": "LLM",
+          "metadata": {
+            "description": "Reads the parsed content of an uploaded invoice document and extracts only the invoice number. Line details printed on the document are deliberately ignored — the number is used to look the invoice up in Oracle Fusion Payables, which remains the source of truth for all quantities and prices.",
+            "name": "Extract Doc Invoice Number"
+          },
+          "diagram": {
+            "x": 7475,
+            "y": 6094
+          },
+          "outcomes": {
+            "success": "1784849718607"
+          },
+          "inputs": [
+            {
+              "id": "1784846738290_prompt",
+              "name": "prompt",
+              "type": "string",
+              "value": "Read the attached document content below. It may contain one invoice document, more than one invoice document, or none.\n\nIf it contains more than one distinct invoice document, return the exact word MULTIPLE as the invoice number.\n\nIf it contains exactly one invoice document, return only that invoice number exactly as it appears, with no label, prefix, or extra words.\n\nIf no document content is present, or no invoice number appears in it, return an empty string.\n\nDocument content: {{$context.$nodes.READ_ATTACHMENT.$output}}\n\nReturn JSON matching the output specification."
+            },
+            {
+              "id": "1784846738290_systemPrompt",
+              "name": "systemPrompt",
+              "type": "string",
+              "value": ""
+            }
+          ],
+          "outputSpecification": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"InvoiceNumber\": { \"type\": \"string\" }\n  }\n}"
+        },
+        {
+          "id": "1784849533723",
+          "code": "READ_ATTACHMENT",
+          "type": "TOOL",
+          "metadata": {
+            "name": "Read Attachment",
+            "toolCode": "ORA_MULTI_FILE_PROCESSOR_TOOL",
+            "parseFiles": true,
+            "makeRawFilesAvailable": false
+          },
+          "diagram": {
+            "x": 7475,
+            "y": 5872
+          },
+          "outcomes": {
+            "success": "1784846738290"
+          },
+          "inputs": [
+            {
+              "id": "1781230988954",
+              "name": "conversationId",
+              "type": "string",
+              "value": "{{$context.$workflow.$conversationId}}"
+            }
+          ]
+        },
+        {
+          "id": "1784849718607",
+          "code": "RESOLVE_INVOICE_NUMBER",
+          "type": "CODE",
+          "metadata": {
+            "description": "Convergence point for all three intake modes. Produces a single invoice number   plus a status flag, preferring the number parsed from the user's message and   falling back to the number extracted from an uploaded document. Reports   NO_NUMBER when neither source yields one, so the run stops before querying   Payables.",
+            "name": "Resolve Invoice Number",
+            "sourceCode": "let t = $context.$nodes.TRIAGE.$output.InvoiceNumber; let dRaw = $context.$nodes.EXTRACT_DOC_INVOICE_NUMBER.$output; let d = dRaw ? dRaw.InvoiceNumber : \"\"; let typed = t ? t : \"\"; let isMulti = d === \"MULTIPLE\" ? 1 : 0; let docNum = isMulti ? \"\" : d; let num = typed ? typed : docNum; let multiFlag = typed ? 0 : isMulti; let base = multiFlag ? \"MULTIPLE\" : \"NO_NUMBER\"; let status = num ? \"HAS_NUMBER\" : base; let result = {}; result.num = num; result.status = status; return result;\n\n\n\n",
+            "returnType": "object"
+          },
+          "diagram": {
+            "x": 7475,
+            "y": 6316
+          },
+          "outcomes": {
+            "success": "1784850133456"
+          },
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "1784850133456",
+          "code": "NUMBER_CHECK",
+          "type": "SWITCH",
+          "convergenceTargetId": "end",
+          "metadata": {
+            "description": "Routes on whether an invoice number was resolved. Guards the Fetch Invoice call, because an empty invoice number in the REST query returns an arbitrary invoice rather than zero rows, which would cause the agent to match a random record.",
+            "name": "Number Check"
+          },
+          "diagram": {
+            "x": 7475,
+            "y": 6538
+          },
+          "outcomes": {
+            "NO_NUMBER": "1784850299219",
+            "HAS_NUMBER": "1781227854961",
+            "MULTIPLE": "1784906086123"
+          },
+          "inputs": [
+            {
+              "id": "1784850133456_caseExpression",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.RESOLVE_INVOICE_NUMBER.$output.result.status}}"
+            }
+          ]
+        },
+        {
+          "id": "1784850299219",
+          "code": "HAS_NO_NUMBER",
+          "type": "RETURN",
+          "metadata": {
+            "description": "Ends the run when no invoice number could be identified from the message or from an attached document. Distinct from \"not found\" — this means the agent could not tell which invoice was meant, not that the invoice is missing from Payables.",
+            "name": "Has No Number"
+          },
+          "diagram": {
+            "x": 7700,
+            "y": 6760
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "1784850299219_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "I couldn't identify an invoice number in your request. Send the invoice number, or attach an invoice document that shows it, and make sure the invoice has already been entered in Oracle Fusion Payables.\n"
+            }
+          ]
+        },
+        {
+          "id": "1784906086123",
+          "code": "RETURN_MULTIPLE_DOCS",
+          "type": "RETURN",
+          "metadata": {
+            "description": "",
+            "name": "RETURN_MULTIPLE_DOCS"
+          },
+          "diagram": {
+            "x": 8150,
+            "y": 6760
+          },
+          "outcomes": {},
+          "inputs": [
+            {
+              "id": "1784906086123_returnValue",
+              "name": "returnValue",
+              "type": "string",
+              "value": "I found more than one invoice document in this conversation. Please start a new conversation and upload only the invoice you want matched."
+            }
+          ]
+        },
+        {
+          "id": "1784906086124",
+          "code": "AP_APPROVAL_DECISION",
+          "type": "HUMAN",
+          "metadata": {
+            "name": "AP Approval Decision",
+            "description": "Emails the AP approver an Approve/Reject decision on a partially matched invoice.",
+            "channelType": "EMAIL",
+            "approvalEnabledFlag": true,
+            "feedbackEnabledFlag": false,
+            "emailAccountId": "AP_APPROVAL_MANAGER"
+          },
+          "outcomes": {
+            "success": "1784906086125"
+          },
+          "inputs": [
+            {
+              "id": "1784906086124_emailChannelInput",
+              "name": "emailChannelInput",
+              "type": "object",
+              "value": {
+                "timeoutUnit": "HOUR",
+                "timeout": "48",
+                "messageTemplate": {
+                  "from": "",
+                  "message": "Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} partially matched its purchase order and needs your decision.<br><br>{{$context.$nodes.GENERATE_EXCEPTION_SUMMARY.$output}}<br><br>Approve to release this invoice for payment processing, or Reject to keep it on hold for AP review.<br><br>View the invoice in Oracle Fusion: <a href=\"https://your-pod.fa.example.oraclecloud.com/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}\">{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}</a><br>",
+                  "emailHeaders": {
+                    "to": "alerts@example.com",
+                    "cc": "",
+                    "bcc": "",
+                    "subject": "Approval Required - Partial 3-Way Match - Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}"
+                  }
+                },
+                "timeoutTemplate": {
+                  "from": "",
+                  "message": "The approval request for invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} timed out with no decision. The invoice remains on hold for AP review.<br>",
+                  "emailHeaders": {
+                    "to": "alerts@example.com",
+                    "cc": "",
+                    "bcc": "",
+                    "subject": "Approval Timed Out - Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}"
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "APPROVE_ACTION",
+                    "label": "Approve"
+                  },
+                  {
+                    "type": "REJECT_ACTION",
+                    "label": "Reject"
+                  }
+                ]
+              }
+            }
+          ],
+          "diagram": {
+            "x": 5450,
+            "y": 13918
+          }
+        },
+        {
+          "id": "1784906086125",
+          "code": "READ_APPROVAL_DECISION",
+          "type": "CODE",
+          "metadata": {
+            "name": "Read Approval Decision",
+            "description": "Reads the approver action from the Human node and normalizes it to APPROVED, REJECTED, or NO_DECISION for routing.",
+            "returnType": "string",
+            "sourceCode": "let action = $context.$nodes.AP_APPROVAL_DECISION.$actionPerformed; let a = action ? (\"\" + action).toUpperCase() : \"\"; let isApprove = a.indexOf(\"APPROVE\") >= 0 ? 1 : 0; let isReject = a.indexOf(\"REJECT\") >= 0 ? 1 : 0; let base = isReject ? \"REJECTED\" : \"NO_DECISION\"; let out = isApprove ? \"APPROVED\" : base; return out;"
+          },
+          "outcomes": {
+            "success": "1784906086126"
+          },
+          "inputs": [],
+          "diagram": {
+            "x": 5450,
+            "y": 14140
+          },
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\n    \"result\",\n    \"timeout\",\n    \"error\"\n  ]\n}"
+        },
+        {
+          "id": "1784906086126",
+          "code": "APPROVAL_DECISION_CHECK",
+          "type": "SWITCH",
+          "metadata": {
+            "name": "Approval Decision Check",
+            "description": "Routes on the approver decision: approved invoices are processed for payment, rejected or timed-out invoices stay on hold.",
+            "convergenceTargetId": "1781492620088"
+          },
+          "outcomes": {
+            "APPROVED": "1784906086127",
+            "REJECTED": "1784906086128"
+          },
+          "inputs": [
+            {
+              "id": "1784906086126_caseExpression",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.READ_APPROVAL_DECISION.$output.result}}"
+            }
+          ],
+          "diagram": {
+            "x": 5450,
+            "y": 14362
+          },
+          "convergenceTargetId": "1781492620088"
+        },
+        {
+          "id": "1784906086127",
+          "code": "NOTIFY_INVOICE_RELEASED",
+          "type": "EMAIL",
+          "metadata": {
+            "name": "Notify Invoice Released",
+            "description": "Notifies AP that the approver approved the partially matched invoice and it should be released for payment processing."
+          },
+          "outcomes": {
+            "success": "1781492620088"
+          },
+          "inputs": [
+            {
+              "id": "1784906086127_toList",
+              "name": "toList",
+              "type": "string",
+              "value": "alerts@example.com"
+            },
+            {
+              "id": "1784906086127_ccList",
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1784906086127_subject",
+              "name": "subject",
+              "type": "string",
+              "value": "Approved for Processing - Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}"
+            },
+            {
+              "id": "1784906086127_body",
+              "name": "body",
+              "type": "string",
+              "value": "Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} partially matched its purchase order and was reviewed by an approver.<br><br>Decision: Approved. Release this invoice for payment processing in Oracle Fusion Payables.<br><br>Supplier: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.SupplierName}}<br>Purchase order: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.PONumber}}<br>Currency: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Currency}}<br>Total: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.TotalAmount}}<br><br>Match evidence:<br>{{$context.$nodes.GENERATE_EXCEPTION_SUMMARY.$output}}<br><br>Open the invoice in Oracle Fusion: <a href=\"https://your-pod.fa.example.oraclecloud.com/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}\">{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}</a><br>"
+            }
+          ],
+          "diagram": {
+            "x": 5000,
+            "y": 14584
+          }
+        },
+        {
+          "id": "1784906086128",
+          "code": "NOTIFY_INVOICE_REJECTED",
+          "type": "EMAIL",
+          "metadata": {
+            "name": "Notify Invoice Rejected",
+            "description": "Notifies AP that the approver rejected the partially matched invoice and it remains on hold, including the exception summary the approver reviewed."
+          },
+          "outcomes": {
+            "success": "1781492620088"
+          },
+          "inputs": [
+            {
+              "id": "1784906086128_toList",
+              "name": "toList",
+              "type": "string",
+              "value": "alerts@example.com"
+            },
+            {
+              "id": "1784906086128_ccList",
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1784906086128_subject",
+              "name": "subject",
+              "type": "string",
+              "value": "Rejected - Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} Remains On Hold"
+            },
+            {
+              "id": "1784906086128_body",
+              "name": "body",
+              "type": "string",
+              "value": "Invoice {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}} partially matched its purchase order and was reviewed by an approver.<br><br>Decision: Rejected. Do not release this invoice for payment. It remains on hold for AP review.<br><br>Supplier: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.SupplierName}}<br>Purchase order: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.PONumber}}<br>Currency: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.Currency}}<br>Total: {{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.TotalAmount}}<br><br>Exception summary the approver reviewed:<br>{{$context.$nodes.GENERATE_EXCEPTION_SUMMARY.$output}}<br><br>Open the invoice in Oracle Fusion: <a href=\"https://your-pod.fa.example.oraclecloud.com/fscmUI/faces/deeplink?objType=AP_VIEWINVOICE&action=VIEW&objKey=InvoiceId={{$context.$nodes.EXTRACT_INVOICE_ID.$output.result}}\">{{$context.$nodes.VALIDATE_AND_NORMALIZE_INVOICE.$output.InvoiceNumber}}</a><br>"
+            }
+          ],
+          "diagram": {
+            "x": 5900,
+            "y": 14584
+          }
+        },
+        {
+          "metadata": {
+            "description": "End of data pipeline",
+            "name": "End"
+          },
+          "outcomes": {},
+          "code": "END",
+          "id": "end",
+          "inputs": [],
+          "type": "END"
+        }
+      ],
+      "rootNode": "start",
+      "variables": [
+        {
+          "id": "1781205266764",
+          "name": "scoredCount",
+          "scope": "CONVERSATION",
+          "type": "number"
+        },
+        {
+          "id": "1781094912491",
+          "name": "lineResults",
+          "scope": "CONVERSATION",
+          "type": "string"
+        },
+        {
+          "id": "1781094894149",
+          "name": "warnCount",
+          "scope": "CONVERSATION",
+          "type": "number"
+        },
+        {
+          "id": "1781054695168",
+          "name": "failCount",
+          "scope": "CONVERSATION",
+          "type": "number"
+        },
+        {
+          "id": "1773670376770",
+          "name": "ToleranceAmount",
+          "scope": "JOB",
+          "type": "number"
+        },
+        {
+          "id": "1773670357970",
+          "name": "TolerancePercent",
+          "scope": "JOB",
+          "type": "number"
+        },
+        {
+          "id": "1773670341385",
+          "name": "MatchStatus",
+          "scope": "JOB",
+          "type": "string"
+        }
+      ],
+      "errorHandlers": [
+        {
+          "type": "EMAIL",
+          "inputs": [
+            {
+              "name": "toList",
+              "type": "string",
+              "value": "alerts@example.com"
+            },
+            {
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "value": "AP 3-Way Match Agent — Error"
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "value": "The AP Three-Way Match agent encountered an error while processing an invoice and could not complete the match.<br><br>Submitted input:<br>{{$context.$system.$inputMessage}}<br><br>Please review the invoice manually and check the agent run log for details."
+            }
+          ]
+        }
+      ]
+    },
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": "",
+    "agentsValueMappings": [],
+    "modelConfiguration": null,
+    "humanApprovalFlag": true,
+    "waitFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "chatExpLocalFileUploadEnabledFlag": true,
+    "costSavings": 0,
+    "timeSavings": 10,
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "diagram": {
+      "orientation": "vertical",
+      "commentNodes": []
+    },
+    "defaultModelConfiguration": "ORA_MODEL_CONFIG_PREMIUM_OPEN_AI_GPT_4_1_MINI",
+    "chatExpThirdPartyProviders": {}
+  },
+  "name": "AP Three Way Match Agent",
+  "description": "This is the AP Three Way Match Workflow Agent Designed to Assist Financials with Three Way Match E2E Process.",
+  "family": "FIN",
+  "product": "PAYABLES",
+  "workflowId": "300000330456315",
+  "ownerName": null,
+  "seededFlag": false,
+  "hiddenFlag": false,
+  "status": "DRAFT",
+  "version": 81361387,
+  "useCaseId": "NA",
+  "accessModifier": "public",
+  "architecture": "data_pipeline",
+  "followupPrompt": "Based on the following conversion: $param.system_context.chat_history generate $param.system_context.number_of_follow_up_questions\nfollow up questions only while strictly adhering to the JSON Schema format mentioned below. Remove the ```json markdown from the output.\nHere is the JSON Schema format the output should adhere to:\n[{\"question\": \"<put first question generated here>\"}, {\"question\": \"<put second question generated here>\"}, {\"question\": \"<put third question generated here>\"}",
+  "firstStarterQuestion": null,
+  "secondStarterQuestion": null,
+  "thirdStarterQuestion": null,
+  "followupEnabledFlag": false,
+  "maxInteractions": null,
+  "customFlag": false,
+  "sourceWorkflowCode": null,
+  "customizationPolicy": null,
+  "emailConfigCode": null,
+  "jobRequestId": null,
+  "aiAppsCompatibleFlag": false,
+  "isTemplate": false,
+  "ownerId": null,
+  "$id": "300000330456315",
+  "$context": {
+    "etag": "3",
+    "links": {
+      "$self": {
+        "href": "https://your-pod.fa.example.oraclecloud.com/api/boss/data/objects/ora/commonFusionAI/agents/v1/$en/workflows/300000330456315"
+      }
+    }
+  },
+  "tags": [],
+  "roles": [],
+  "seededRoles": [],
+  "customizedSpecifications": [],
+  "initialTags": [],
+  "initialRoles": []
+}

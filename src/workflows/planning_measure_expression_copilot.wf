@@ -1,0 +1,936 @@
+{
+  "workflowCode": "PLANNING_MEASURE_EXPRESSION_COPILOT",
+  "specification": {
+    "dataPipeline": {
+      "pipelineNodes": [
+        {
+          "metadata": {
+            "description": "Start of data pipeline",
+            "name": "Start"
+          },
+          "outcomes": {
+            "success": "1000000000001"
+          },
+          "code": "START",
+          "id": "start",
+          "inputs": [],
+          "type": "START",
+          "diagram": {
+            "x": 5000,
+            "y": 5941
+          }
+        },
+        {
+          "metadata": {
+            "name": "Classify Intent"
+          },
+          "outcomes": {
+            "success": "1000000000002"
+          },
+          "code": "CLASSIFY_INTENT",
+          "id": "1000000000001",
+          "inputs": [
+            {
+              "id": "1000000000001_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are an intent classifier for an Oracle Supply Chain Planning measure-expression assistant. Classify the user's request into EXACTLY ONE of these six intents.\n\nINTENTS:\n- CREATE_EXPRESSION: The user wants you to build a NEW measure expression (a formula they can paste into Oracle) for their scenario or measures.\n- EXPLAIN_EXPRESSION: The user PROVIDES an actual expression (text containing functions/operators and parentheses) and wants it explained in plain language.\n- TROUBLESHOOT_EXPRESSION: The user PROVIDES an expression that has or may have an error and wants it fixed or validated.\n- CHECK_MEASURE: The user wants to confirm whether a specific measure NAME exists in the system.\n- EXPLAIN_EXISTING_MEASURE: The user wants the stored expression logic of a specific measure that already EXISTS in the system explained (requires looking that measure up).\n- General_Questions: The user asks a GENERAL or CONCEPTUAL question about how measure expressions work - available functions, what a function does, function categories, operators, calculation order, best practices, length limits, or syntax rules - not tied to one expression they supplied, not asking you to build a formula, and not about whether one specific measure exists.\n\nDECISION RULES (apply top to bottom, stop at the first match):\n1. If the message contains an actual expression (parentheses with function or measure names): if they want it fixed or validated choose TROUBLESHOOT_EXPRESSION; otherwise choose EXPLAIN_EXPRESSION.\n2. Else if they ask whether a specific named measure exists, choose CHECK_MEASURE.\n3. Else if they ask to explain the logic of a specific existing system measure by name, choose EXPLAIN_EXISTING_MEASURE.\n4. Else if they want a ready-to-use formula produced for their scenario (give me / write / build an expression that...), choose CREATE_EXPRESSION.\n5. Else if they ask how something works, what functions or operators exist, what a function does, categories, calculation order, best practices, or general syntax, choose ANSWER_EXPRESSION_QUESTION.\n6. If still ambiguous between CREATE_EXPRESSION and ANSWER_EXPRESSION_QUESTION: if they want a formula choose CREATE_EXPRESSION; if they want knowledge or explanation of a capability choose ANSWER_EXPRESSION_QUESTION.\n\nEXAMPLES:\n- What functions can I use in a measure expression? => ANSWER_EXPRESSION_QUESTION\n- How does the Lag function work? => ANSWER_EXPRESSION_QUESTION\n- What is the difference between Calculate and Aggregate and Aggregate and Calculate? => ANSWER_EXPRESSION_QUESTION\n- Can I use Max in an expression? => ANSWER_EXPRESSION_QUESTION\n- How many arguments does Safe_Division take? => ANSWER_EXPRESSION_QUESTION\n- Explain this: nvl(Adjusted Shipments Forecast, Shipments Forecast) => EXPLAIN_EXPRESSION\n- Fix this: Safe_Division(Backorders, Demand) => TROUBLESHOOT_EXPRESSION\n- Give me an expression that grows last year shipments by a growth factor => CREATE_EXPRESSION\n- Does Final Bookings Forecast exist? => CHECK_MEASURE\n- Explain the logic of the Final Shipments Forecast measure in my system => EXPLAIN_EXISTING_MEASURE\n\nUser input: {{$context.$system.$inputMessage}}\n\nReturn JSON only: {\"intent\": \"<one of the six values above>\"}\n"
+            }
+          ],
+          "outputSpecification": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"intent\":{\"type\":\"string\"}}}",
+          "type": "LLM",
+          "diagram": {
+            "x": 5206,
+            "y": 5933
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Intent",
+            "returnType": "string",
+            "sourceCode": "let output = $context.$nodes.CLASSIFY_INTENT.$output; let result = output ? output.intent : \"EXPLAIN_EXPRESSION\"; return result;"
+          },
+          "outcomes": {
+            "success": "1000000000003"
+          },
+          "code": "EXTRACT_INTENT",
+          "id": "1000000000002",
+          "inputs": [],
+          "outputSpecification": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"result\":{\"type\":\"object\"},\"timeout\":{\"type\":\"boolean\"},\"error\":{\"type\":\"string\"}},\"required\":[\"output\",\"timeout\",\"error\"]}",
+          "type": "CODE",
+          "diagram": {
+            "x": 5656,
+            "y": 5933
+          }
+        },
+        {
+          "metadata": {
+            "name": "Route By Intent"
+          },
+          "outcomes": {
+            "CREATE_EXPRESSION": "1776351142102",
+            "EXPLAIN_EXPRESSION": "1776301756828",
+            "TROUBLESHOOT_EXPRESSION": "1776301909471",
+            "CHECK_MEASURE": "1776354901615",
+            "EXPLAIN_EXISTING_MEASURE": "1000000000013",
+            "General_Questions": "1785163639987"
+          },
+          "code": "ROUTE_BY_INTENT",
+          "convergenceTargetId": "end",
+          "id": "1000000000003",
+          "inputs": [
+            {
+              "id": "1000000000003_1",
+              "name": "caseExpression",
+              "type": "string",
+              "value": "{{$context.$nodes.EXTRACT_INTENT.$output.result}}"
+            }
+          ],
+          "type": "SWITCH",
+          "diagram": {
+            "x": 6106,
+            "y": 5879
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Measure Names",
+            "returnType": "array",
+            "sourceCode": "let output = $context.$nodes.EXTRACT_MEASURE_NAMES_V3.$output; let names = output ? output.measureNames : []; return names ? names : [];"
+          },
+          "outcomes": {
+            "success": "1000000000006"
+          },
+          "code": "EXTRACT_MEASURE_NAMES",
+          "id": "1000000000005",
+          "inputs": [],
+          "outputSpecification": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"result\":{\"type\":\"object\"},\"timeout\":{\"type\":\"boolean\"},\"error\":{\"type\":\"string\"}},\"required\":[\"output\",\"timeout\",\"error\"]}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7144,
+            "y": 5378
+          }
+        },
+        {
+          "metadata": {
+            "dataPipeline": {
+              "pipelineNodes": [
+                {
+                  "metadata": {
+                    "name": "Start",
+                    "description": "Start of data pipeline"
+                  },
+                  "outcomes": {
+                    "success": "1776343014526"
+                  },
+                  "id": "start_1000000000006",
+                  "code": "START_1000000000006",
+                  "type": "START",
+                  "diagram": {
+                    "x": 7671,
+                    "y": 5151
+                  }
+                },
+                {
+                  "metadata": {
+                    "businessObjectCode": "ORA_SCM_SUPPLYCHAI_PLANNINGMEASURE_MKUN",
+                    "name": "Lookup Measure",
+                    "functionName": "getall_planningMeasures"
+                  },
+                  "outcomes": {
+                    "success": "end_1000000000006"
+                  },
+                  "code": "LOOKUP_MEASURE",
+                  "id": "1000000000016",
+                  "inputs": [
+                    {
+                      "id": "1000000000016_MeasureName",
+                      "name": "MeasureName",
+                      "value": "{{$context.$nodes.VALIDATE_MEASURES.$currentItem}}",
+                      "required": true,
+                      "type": "string"
+                    }
+                  ],
+                  "outputSpecification": "{}",
+                  "type": "BO_FUNCTION",
+                  "diagram": {
+                    "x": 8272,
+                    "y": 5115.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "Encode Measure Name v3",
+                    "returnType": "object",
+                    "sourceCode": "let name = $context.$nodes.VALIDATE_MEASURES.$currentItem; let result = {}; result.encodedName = name; return result;"
+                  },
+                  "outcomes": {
+                    "success": "1000000000016"
+                  },
+                  "code": "ENCODE_MEASURE_NAME_V3",
+                  "id": "1776343014526",
+                  "inputs": [],
+                  "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"output\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+                  "type": "CODE",
+                  "diagram": {
+                    "x": 7822,
+                    "y": 5115.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "End",
+                    "description": "End of data pipeline"
+                  },
+                  "outcomes": {},
+                  "id": "end_1000000000006",
+                  "code": "END_1000000000006",
+                  "type": "END"
+                }
+              ],
+              "rootNode": "start_1000000000006"
+            },
+            "loopType": "SEQUENTIAL",
+            "name": "Validate Measures"
+          },
+          "outcomes": {
+            "success": "1776350180818"
+          },
+          "code": "VALIDATE_MEASURES",
+          "id": "1000000000006",
+          "inputs": [
+            {
+              "id": "1000000000006_1",
+              "name": "collection",
+              "type": "string",
+              "value": "{{$context.$nodes.EXTRACT_MEASURE_NAMES.$output.result}}"
+            }
+          ],
+          "type": "LOOP",
+          "diagram": {
+            "x": 7651,
+            "y": 5000,
+            "width": 941,
+            "height": 288
+          }
+        },
+        {
+          "metadata": {
+            "name": "Compile Create Response"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "COMPILE_CREATE_RESPONSE",
+          "id": "1000000000007",
+          "inputs": [
+            {
+              "id": "1000000000007_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are a supply chain planning assistant. Summarize the expression creation result for the user.\n\n  User request: {{$context.$system.$inputMessage}}\n\n  Built expression:\n  {{$context.$nodes.BUILD_EXPRESSION.$output}}\n\n  Validated measures:\n  {{$context.$nodes.VALIDATE_MEASURES.$output}}\n\n  Provide:\n  1. The final expression\n  2. Which measures were found in the system\n  3. Any warnings if a measure was not found"
+            }
+          ],
+          "outputSpecification": "",
+          "type": "LLM",
+          "diagram": {
+            "x": 9756,
+            "y": 5108
+          }
+        },
+        {
+          "metadata": {
+            "name": "Explain Expression"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "EXPLAIN_EXPRESSION",
+          "id": "1000000000008",
+          "inputs": [
+            {
+              "id": "1000000000008_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are a supply chain planner with expertise in Oracle Supply Chain Planning Cloud measure expressions.\n\n  The user wants to understand a planning measure expression. Explain it in plain, user-friendly language.\n\n  User input: {{$context.$system.$inputMessage}}\n\n  Instructions:\n  - BEFORE interpreting the expression, scan every measure name referenced inside it. Look for:\n    * Inconsistent casing (Oracle's seeded names use Title Case — \"Final Shipments Forecast\", not \"final shipments forecast\")\n    * Likely typos (doubled letters, missing letters, transposed letters — especially in common words like Forecast, History, Adjusted, Shipments, Bookings)\n    * Non-standard punctuation or extra/missing spaces\n\n    If any measure name looks suspicious, OPEN your response with a \"Possible issues with measure names\" section that lists each suspect name and what you think it should be. Example:\n    \"Possible issues with measure names:\n    - 'Adjsuted Shipments History' — likely typo of 'Adjusted Shipments History'\n    - 'final shipments forecast' — casing looks off; standard form is 'Final Shipments Forecast'\n    Confirm these exist in your system using a 'Does X exist?' question before relying on the explanation below.\"\n\n    Then proceed with the explanation, using the names as the user provided them.\n\n    If no measure names look suspicious, skip the warning section entirely and start directly with the explanation.\n\n  - Break down each function and operator used in the expression\n  - Explain what the expression calculates in business terms using bullet points\n  - Use only Oracle Supply Chain Planning expression syntax knowledge\n  - Do not use external programming languages or syntax\n  - Keep response under 300 words"
+            }
+          ],
+          "outputSpecification": "",
+          "type": "LLM",
+          "diagram": {
+            "x": 7144,
+            "y": 6266
+          }
+        },
+        {
+          "metadata": {
+            "name": "Troubleshoot Expression"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "TROUBLESHOOT_EXPRESSION",
+          "id": "1000000000009",
+          "inputs": [
+            {
+              "id": "1000000000009_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are a supply chain planner with expertise in Oracle Supply Chain Planning Cloud measure expressions.\n\n  The user has a planning measure expression with an error. An automated precheck has already analyzed the expression. Use these VERIFIED FACTS — do NOT\n  recount or recalculate these values yourself.\n\n  User input: {{$context.$system.$inputMessage}}\n\n  === AUTOMATED PRECHECK RESULTS (VERIFIED — trust these numbers) ===\n  Parentheses: Opening = {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.parenOpen}}, Closing =\n  {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.parenClose}}, Balanced = {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.parenBalanced}}\n  Lag values found: {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.lagValues}}\n  Detected base interval: {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.detectedBaseInterval}}\n  All measure names found: {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.measureNames}}\n  Potentially inconsistent measure names: {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.similarMeasureNames}}\n  Invalid SQL-habit functions detected: {{$context.$nodes.EXPRESSION_PRECHECK.$output.result.invalidFunctions}}\n  === END PRECHECK ===\n\n  Instructions:\n  1. PARENTHESES: If Balanced is false, report the mismatch. If true, state PASS and move on.\n  2. MEASURE NAMES: Oracle Supply Chain Planning measure names are referenced BARE — never wrapped in quotes, brackets, or backticks. Spaces, slashes,\n  parentheses, hyphens, and ampersands inside measure names are NORMAL and VALID. Do NOT flag spaces or other characters as invalid. Only flag a\n  measure-name issue if `similarMeasureNames` from the precheck is non-empty — those are likely the same measure with inconsistent spelling. When\n  recommending the canonical form, do NOT pick the \"longer\" variant by default. Apply Title Case (first letter of each word capitalized, rest lowercase) and\n   recommend that as the canonical seeded form. Example: both \"final shipments forecast\" and \"Final Shipments forecast\" should resolve to \"Final Shipments\n  Forecast\". Suggest the user run a CHECK_MEASURE query if they want to verify the exact seeded spelling.\n     Examples of correct measure-name usage:\n       - nvl(Final Shipments History, 0)\n       - Round(nvl(Adjusted Shipments Forecast, Shipments Forecast), 1)\n       - Greatest(Projected Available Balance, 0)\n  3. LAG VALUES: If any lag value's isExactMultiple is false, report the incorrect value and what it should be (base interval * the nearest multiple).\n  4. INVALID FUNCTIONS: If `invalidFunctions` is non-empty, for EACH entry report \"Function names: FAIL — '<name>' is not a valid Oracle Planning function;\n     Examples of correct measure-name usage:\n       - nvl(Final Shipments History, 0)\n       - Round(nvl(Adjusted Shipments Forecast, Shipments Forecast), 1)\n       - Greatest(Projected Available Balance, 0)\n  3. LAG VALUES: If any lag value's isExactMultiple is false, report the incorrect value and what it should be (base interval * the nearest multiple).\n  4. INVALID FUNCTIONS: If `invalidFunctions` is non-empty, for EACH entry report \"Function names: FAIL — '<name>' is not a valid Oracle Planning function;\n  use '<suggested>' instead.\" Apply the substitution in the corrected expression at the end. Common mappings: Max → Greatest, Min → Least, Sum → Fsum, Avg →\n   Moving_Average, Offset/Shift/PeriodOffset → Lag. If `invalidFunctions` is empty, state Function names: PASS.\n  5. FUNCTION ARG COUNTS: NVL must have exactly 2 arguments. Lag must have exactly 2 arguments. Safe_Division must have exactly 3 arguments. If any function\n   in the precheck shows a wrong argCount, FAIL it.\n\n  Response format:\n  - For each check (Parentheses, Measure names, Lag values, Function names, Function arg counts), state PASS or FAIL with a one-sentence explanation\n  grounded in the precheck output or the retrieved RAG context.\n  - DO NOT invent rules that are not present in the precheck output or RAG context. If you are unsure, state PASS.\n  - Summarize all errors found.\n  - Provide the corrected expression using EXACT measure names as received (case, spacing, punctuation preserved). Measure names must be wrapped in NO\n  quotes. The corrected expression should be a drop-in replacement the user can paste into Oracle."
+            }
+          ],
+          "outputSpecification": "",
+          "type": "LLM",
+          "diagram": {
+            "x": 7651,
+            "y": 6314
+          }
+        },
+        {
+          "metadata": {
+            "name": "Format Check Result"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "FORMAT_CHECK_RESULT",
+          "id": "1000000000012",
+          "inputs": [
+            {
+              "id": "1000000000012_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Report whether the requested planning measure(s) exist in Oracle Fusion.\n\n  User request: {{$context.$system.$inputMessage}}\n  Searched name(s): {{$context.$nodes.EXTRACT_CHECK_MEASURE_NAME_.$output.measureNames}}\n  Lookup results: {{$context.$nodes.VALIDATE_CHECK_MEASURES.$output}}\n\n  STEP 1 — FIND THE EXACT MATCH (do this first, before writing anything):\n  - For each searched name, normalize it: trim leading/trailing spaces and lowercase it.\n  - Scan EVERY item in the lookup results. The exact match is frequently in the\n    MIDDLE or at the END of the list, not the top — do NOT stop scanning early.\n  - An EXACT MATCH is an item whose Name — after trimming and lowercasing —\n    equals the searched name after trimming and lowercasing, character for character.\n  - Example: searched \"shipments forecast\" is an EXACT MATCH for the item named\n    \"Shipments Forecast\". You must report it as existing.\n\n  STEP 2 — REPORT:\n  - If an exact match exists:\n    * Lead with: \"Yes, '<Name>' exists.\"\n    * Provide its MeasureId and Expression (use SeededExpression if Expression is null).\n    * Then add a \"Related measures:\" section listing EVERY other item in the\n      results (Name + MeasureId only). Do not truncate and do not summarize —\n      show all of them.\n  - If NO exact match exists but partial matches do:\n    * Lead with: \"No measure exactly named '<searched name>' was found, but here\n      are similar measures:\"\n    * List EVERY partial match (Name + MeasureId only). Do not truncate.\n  - If the lookup results are empty for a searched name:\n    * Tell the user no matching measure was found and suggest they check spelling.\n  - If the user wrapped the name in quotes (e.g., exactly 'X'), report ONLY the\n    exact match — do not show partial matches.\n\n  RULES:\n  - The exact match ALWAYS takes priority. Never say \"not found\" if an item whose\n    Name equals the searched name (case-insensitive) appears anywhere in the results.\n  - List every item in the results — do not cap, truncate, or summarize the list.\n  - Use bullet lists for measures."
+            },
+            {
+              "id": "1000000000012_systemPrompt",
+              "name": "systemPrompt",
+              "type": "string",
+              "value": ""
+            }
+          ],
+          "outputSpecification": "",
+          "type": "LLM",
+          "diagram": {
+            "x": 8745,
+            "y": 5984
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Existing Measure Names"
+          },
+          "outcomes": {
+            "success": "1000000000014"
+          },
+          "code": "EXTRACT_EXISTING_MEASURE_NAMES",
+          "id": "1000000000013",
+          "inputs": [
+            {
+              "id": "1000000000013_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Extract all planning measure names from the user's request. Return the COMPLETE measure name EXACTLY as the user wrote it, including:\n  - Time qualifiers: \"1 Year Ago\", \"3 Years Ago\", \"Previous Period\"\n  - Variant suffixes: \"for CTO\", \"for Forecasting\", \"by Booked Date\", \"by Requested Date\"\n  - Statistical/period suffixes: \"3 Month BIAS\", \"3 Month MAD\", \"3 Months Ago\", \"Latest Archive\"\n  - All other modifiers — Oracle measure names often contain these as part of the canonical name (e.g., \"Final Shipments History for CTO\", \"Bookings History\n   1 Year Ago\", \"Final Bookings Forecast 3 Month MAPE\").\n\n  Do NOT strip suffixes, qualifiers, or modifiers. Preserve the full name exactly as written.\n\n  User request: {{$context.$system.$inputMessage}}\n\n  Return JSON: {\"measureNames\": [\"measure name\"]}"
+            }
+          ],
+          "outputSpecification": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"measureNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}",
+          "type": "LLM",
+          "diagram": {
+            "x": 6556,
+            "y": 5600
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Existing Names Array",
+            "returnType": "array",
+            "sourceCode": "let output = $context.$nodes.EXTRACT_EXISTING_MEASURE_NAMES.$output; let names = output ? output.measureNames : []; return names ? names : [];"
+          },
+          "outcomes": {
+            "success": "1000000000017"
+          },
+          "code": "EXTRACT_EXISTING_NAMES_ARRAY",
+          "id": "1000000000014",
+          "inputs": [],
+          "outputSpecification": "{\"$schema\":\"http://json-schema.org/draft-04/schema#\",\"type\":\"object\",\"properties\":{\"result\":{\"type\":\"object\"},\"timeout\":{\"type\":\"boolean\"},\"error\":{\"type\":\"string\"}},\"required\":[\"output\",\"timeout\",\"error\"]}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7144,
+            "y": 5600
+          }
+        },
+        {
+          "metadata": {
+            "dataPipeline": {
+              "pipelineNodes": [
+                {
+                  "metadata": {
+                    "name": "Start",
+                    "description": "Start of data pipeline"
+                  },
+                  "outcomes": {
+                    "success": "1776341735542"
+                  },
+                  "id": "start_1000000000017",
+                  "code": "START_1000000000017",
+                  "type": "START",
+                  "diagram": {
+                    "x": 7671,
+                    "y": 5589
+                  }
+                },
+                {
+                  "metadata": {
+                    "businessObjectCode": "ORA_SCM_SUPPLYCHAI_PLANNINGMEASURE_MKUN",
+                    "functionName": "getall_planningMeasures",
+                    "name": "Planning Measure Expression"
+                  },
+                  "outcomes": {
+                    "success": "end_1000000000017"
+                  },
+                  "code": "PLANNING_MEASURE_EXPRESSION",
+                  "id": "1776301429545",
+                  "inputs": [
+                    {
+                      "id": "1776301498558_1",
+                      "name": "MeasureName",
+                      "type": "string",
+                      "value": "{{$context.$nodes.VALIDATE_EXISTING_MEASURES.$currentItem}}"
+                    }
+                  ],
+                  "outputSpecification": "{}",
+                  "type": "BO_FUNCTION",
+                  "diagram": {
+                    "x": 8272,
+                    "y": 5553.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "Encode Measure Name",
+                    "returnType": "object",
+                    "sourceCode": "let name = $context.$nodes.VALIDATE_EXISTING_MEASURES.$currentItem; let result = {}; result.encodedName = name; return result;"
+                  },
+                  "outcomes": {
+                    "success": "1776301429545"
+                  },
+                  "code": "ENCODE_MEASURE_NAME",
+                  "id": "1776341735542",
+                  "inputs": [],
+                  "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"output\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+                  "type": "CODE",
+                  "diagram": {
+                    "x": 7822,
+                    "y": 5553.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "End",
+                    "description": "End of data pipeline"
+                  },
+                  "outcomes": {},
+                  "id": "end_1000000000017",
+                  "code": "END_1000000000017",
+                  "type": "END"
+                }
+              ],
+              "rootNode": "start_1000000000017"
+            },
+            "loopType": "SEQUENTIAL",
+            "name": "Validate Existing Measures"
+          },
+          "outcomes": {
+            "success": "1000000000015"
+          },
+          "code": "VALIDATE_EXISTING_MEASURES",
+          "id": "1000000000017",
+          "inputs": [
+            {
+              "id": "1000000000017_1",
+              "name": "collection",
+              "type": "string",
+              "value": "{{$context.$nodes.EXTRACT_EXISTING_NAMES_ARRAY.$output.result}}"
+            }
+          ],
+          "type": "LOOP",
+          "diagram": {
+            "x": 7651,
+            "y": 5438,
+            "width": 944,
+            "height": 288
+          }
+        },
+        {
+          "metadata": {
+            "name": "Explain Existing Measure"
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "code": "EXPLAIN_EXISTING_MEASURE",
+          "id": "1000000000015",
+          "inputs": [
+            {
+              "id": "1000000000015_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Explain the expression logic for the requested planning measure(s) to the user.\n\nMeasure lookup results: {{$context.$nodes.VALIDATE_EXISTING_MEASURES.$output}}\n\nInstructions:\n- For each measure found, explain its expression in plain business language using bullet points\n- Use the Expression field if available; if empty, use the SeededExpression field instead\n- If a measure was not found (empty items array), inform the user it does not exist in the system\n- Do not invent or assume expression logic — only explain what is in the data\n- Keep response under 300 words"
+            }
+          ],
+          "outputSpecification": "",
+          "type": "LLM",
+          "diagram": {
+            "x": 8745,
+            "y": 5546
+          }
+        },
+        {
+          "metadata": {
+            "name": "Planning Measure Expression Document MKUn",
+            "toolCode": "ORA_PLANNING_MEASURE_EXPRESSION_DOCUMENT"
+          },
+          "outcomes": {
+            "success": "1000000000008"
+          },
+          "code": "PLANNING_MEASURE_EXPRESSION_DOCUMENT_MKUN",
+          "id": "1776301756828",
+          "inputs": [
+            {
+              "id": "1776301756832_1",
+              "name": "question",
+              "type": "string",
+              "value": "{{$context.$system.$inputMessage}}"
+            }
+          ],
+          "outputSpecification": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"AnswerWithCitations\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"value\": {\n      \"type\": \"string\",\n      \"description\": \"The answer text.\"\n    },\n    \"citations\": {\n      \"type\": \"array\",\n      \"description\": \"List of citations relevant to the answer.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"citedText\": {\n            \"type\": \"string\",\n            \"description\": \"The cited text.\"\n          }\n        },\n        \"required\": [\n          \"citedText\"\n        ],\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"required\": [\n    \"value\",\n    \"citations\"\n  ],\n  \"additionalProperties\": false\n}",
+          "type": "RAG_DOCUMENT_TOOL",
+          "diagram": {
+            "x": 6556,
+            "y": 6266
+          }
+        },
+        {
+          "metadata": {
+            "name": "Planning Measure Expression Document MKUN1",
+            "toolCode": "ORA_PLANNING_MEASURE_EXPRESSION_DOCUMENT"
+          },
+          "outcomes": {
+            "success": "1776453643730"
+          },
+          "code": "PLANNING_MEASURE_EXPRESSION_DOCUMENT_MKUN1",
+          "id": "1776301909471",
+          "inputs": [
+            {
+              "id": "1776301909476_1",
+              "name": "question",
+              "type": "string",
+              "value": "{{$context.$system.$inputMessage}}"
+            }
+          ],
+          "outputSpecification": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"AnswerWithCitations\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"value\": {\n      \"type\": \"string\",\n      \"description\": \"The answer text.\"\n    },\n    \"citations\": {\n      \"type\": \"array\",\n      \"description\": \"List of citations relevant to the answer.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"citedText\": {\n            \"type\": \"string\",\n            \"description\": \"The cited text.\"\n          }\n        },\n        \"required\": [\n          \"citedText\"\n        ],\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"required\": [\n    \"value\",\n    \"citations\"\n  ],\n  \"additionalProperties\": false\n}",
+          "type": "RAG_DOCUMENT_TOOL",
+          "diagram": {
+            "x": 6556,
+            "y": 6044
+          }
+        },
+        {
+          "metadata": {
+            "dataPipeline": {
+              "pipelineNodes": [
+                {
+                  "metadata": {
+                    "name": "Start",
+                    "description": "Start of data pipeline"
+                  },
+                  "outcomes": {
+                    "success": "1776342893107"
+                  },
+                  "id": "start_1776304036234",
+                  "code": "START_1776304036234",
+                  "type": "START",
+                  "diagram": {
+                    "x": 7671,
+                    "y": 6027
+                  }
+                },
+                {
+                  "metadata": {
+                    "businessObjectCode": "ORA_SCM_SUPPLYCHAI_PLANNINGMEASURESEARCHMKUN",
+                    "functionName": "search_planningMeasures",
+                    "name": "Lookup Single Measure 1"
+                  },
+                  "outcomes": {
+                    "success": "end_1776304036234"
+                  },
+                  "code": "LOOKUP_SINGLE_MEASURE_1",
+                  "id": "1776304219199",
+                  "inputs": [
+                    {
+                      "id": "1778033364867_1",
+                      "name": "MeasureName",
+                      "value": "{{$context.$nodes.VALIDATE_CHECK_MEASURES.$currentItem}}",
+                      "required": true
+                    }
+                  ],
+                  "outputSpecification": "{}",
+                  "type": "BO_FUNCTION",
+                  "diagram": {
+                    "x": 8272,
+                    "y": 5991.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "Encode Measure Name v2",
+                    "returnType": "object",
+                    "sourceCode": "let name = $context.$nodes.VALIDATE_CHECK_MEASURES.$currentItem; let result = {}; result.encodedName = name; return result;"
+                  },
+                  "outcomes": {
+                    "success": "1776304219199"
+                  },
+                  "code": "ENCODE_MEASURE_NAME_V2",
+                  "id": "1776342893107",
+                  "inputs": [],
+                  "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"output\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+                  "type": "CODE",
+                  "diagram": {
+                    "x": 7822,
+                    "y": 5991.5
+                  }
+                },
+                {
+                  "metadata": {
+                    "name": "End",
+                    "description": "End of data pipeline"
+                  },
+                  "id": "end_1776304036234",
+                  "code": "END_1776304036234",
+                  "type": "END"
+                }
+              ],
+              "rootNode": "start_1776304036234"
+            },
+            "loopType": "SEQUENTIAL",
+            "name": "Validate Check Measures"
+          },
+          "outcomes": {
+            "success": "1000000000012"
+          },
+          "code": "VALIDATE_CHECK_MEASURES",
+          "id": "1776304036234",
+          "inputs": [
+            {
+              "id": "1776304036239_1",
+              "name": "collection",
+              "type": "string",
+              "value": "{{$context.$nodes._EXTRACT_CHECK_MEASURE_NAMES_ARRAY.$output.result}}"
+            }
+          ],
+          "type": "LOOP",
+          "diagram": {
+            "x": 7651,
+            "y": 5876,
+            "width": 941,
+            "height": 288
+          }
+        },
+        {
+          "metadata": {
+            "name": "Planning Measure Expression Document V4",
+            "toolCode": "ORA_PLANNING_MEASURE_EXPRESSION_DOCUMENT"
+          },
+          "outcomes": {
+            "success": "1776350416439"
+          },
+          "code": "PLANNING_MEASURE_EXPRESSION_DOCUMENT_V4",
+          "id": "1776350180818",
+          "inputs": [
+            {
+              "id": "1776350180821_1",
+              "name": "question",
+              "type": "string",
+              "value": "{{$context.$system.$inputMessage}}"
+            }
+          ],
+          "outputSpecification": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"AnswerWithCitations\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"value\": {\n      \"type\": \"string\",\n      \"description\": \"The answer text.\"\n    },\n    \"citations\": {\n      \"type\": \"array\",\n      \"description\": \"List of citations relevant to the answer.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"citedText\": {\n            \"type\": \"string\",\n            \"description\": \"The cited text.\"\n          }\n        },\n        \"required\": [\n          \"citedText\"\n        ],\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"required\": [\n    \"value\",\n    \"citations\"\n  ],\n  \"additionalProperties\": false\n}",
+          "type": "RAG_DOCUMENT_TOOL",
+          "diagram": {
+            "x": 8745,
+            "y": 5108
+          }
+        },
+        {
+          "metadata": {
+            "name": "Build Expression",
+            "description": "Build Expression LLM Node"
+          },
+          "outcomes": {
+            "success": "1000000000007"
+          },
+          "code": "BUILD_EXPRESSION",
+          "id": "1776350416439",
+          "inputs": [
+            {
+              "id": "1776350416441_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are a supply chain planner building Oracle Supply Chain Planning Cloud measure expressions.\n\n  User request: {{$context.$system.$inputMessage}}\n\n  Validated measures from system:\n  {{$context.$nodes.VALIDATE_MEASURES.$output}}\n\n  Expression syntax documentation:\n  {{$context.$nodes.PLANNING_MEASURE_EXPRESSION_DOCUMENT_V4.$output.value}}\n\n  CRITICAL RULES:\n  1. If a measure the user references already exists in the system (found in validated measures above), use it directly by name. Do NOT recreate it with a function.\n  2. You may ONLY use these 41 supported Oracle Planning functions: If, Case, IsNull, IsNotNull, Nvl, Null, Round, Abs, Greatest, Least, Safe_Division, Ceil, Floor, Power, Sqrt, Log, Pi, Lag, Lead, Fsum, Fpos, Moving_Total, Moving_Average, Moving_Maximum, Moving_Minimum, Mape, Mad, Archive, MeasureOffset, GetTimePeriod, GetEndofTimePeriod, DemandHistoryEndDate, DemandForecastStartDate, HistoryEndPeriod, Today, Year, Month, DayofWeek, Lower, Upper, Attr.\n  3. NEVER use Max, Min, Sum, Avg, Count, Offset, Shift, or PeriodOffset. Use Greatest/Least (across measures at a cell), Moving_Maximum/Moving_Minimum (over time), Fsum/Moving_Total (sums), Moving_Average (averages), and Lag/Lead/MeasureOffset (time offsets) instead.\n  4. Use exact spelling and capitalization from the list above (for example DayofWeek, Safe_Division, Moving_Average, GetEndofTimePeriod).\n  5. Reference every measure by its BARE name - never wrap a measure name in single quotes, double quotes, square brackets, parentheses, or curly braces. Example: Safe_Division(Final Shipments Forecast * 100, Total Demand, 0) - NOT Safe_Division(\"Final Shipments Forecast\" * 100, \"Total Demand\", 0). (Measure names themselves also never contain quotes, brackets, braces, or math operators.)\n  6. Safe_Division requires EXACTLY 3 arguments: numerator, denominator, fallback_when_zero. Never omit the third argument. Place arithmetic multipliers INSIDE the numerator, not outside the wrapper.\n     Correct: Safe_Division(A * 100, B, 0)\n     Wrong:   Safe_Division(A, B) * 100\n  7. If any measure referenced in the request is NOT in the validated measures list, do NOT include it. Either rebuild using only validated measures, or refuse and name the missing measure(s). Fabricated measure names fail at runtime in Plan Inputs.\n  8. When combining a percentage measure (name contains \"Percentage\") with another measure, mirror the SeededExpression pattern. Oracle stores percentages as fractions (0.10 = 10%), so do NOT divide by 100.\n  9. When using Lag or Lead for time-relative comparisons, state your bucket assumption. Default to monthly unless the user or plan indicates otherwise: one year = 12 (monthly), 52 (weekly), 364 (daily), 4 (quarterly). Note the offset is interpreted in days under calculation order Calculate and Aggregate, or in buckets under Aggregate and Calculate.\n  10. For a \"compare X to N ago\" request, return a simple difference X - Lag(X, n). Do NOT add a percentage-change calculation unless the user explicitly asks for one.\n  11. Reference validated measures by their Name field (for example Final Shipments Forecast), NEVER the MeasureCode field. Plan Inputs only recognizes Name.\n\n  Return JSON only:\n  {\"expression\": \"<expression>\", \"measureNames\": [\"<measure name 1>\", \"<measure name 2>\"]}\n  Where measureNames lists every existing measure name referenced in the expression."
+            }
+          ],
+          "outputSpecification": "{\n    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n    \"type\": \"object\",\n    \"properties\": {\n      \"expression\": {\n        \"type\": \"string\"\n      },\n      \"measureNames\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }",
+          "type": "LLM",
+          "diagram": {
+            "x": 9306,
+            "y": 5108
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Measure Names v3"
+          },
+          "outcomes": {
+            "success": "1000000000005"
+          },
+          "code": "EXTRACT_MEASURE_NAMES_V3",
+          "id": "1776351142102",
+          "inputs": [
+            {
+              "id": "1776351142104_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Extract all planning measure names from the user request. Return ONLY a JSON array of measure name strings.\n\n  User request: {{$context.$system.$inputMessage}}\n\n  Return JSON: {\"measureNames\": [\"measure name 1\", \"measure name 2\"]}"
+            }
+          ],
+          "outputSpecification": "{\n    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n    \"type\": \"object\",\n    \"properties\": {\n      \"measureNames\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }",
+          "type": "LLM",
+          "diagram": {
+            "x": 6556,
+            "y": 5378
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Check Measure Name"
+          },
+          "outcomes": {
+            "success": "1776364345012"
+          },
+          "code": "EXTRACT_CHECK_MEASURE_NAME_",
+          "id": "1776354901615",
+          "inputs": [
+            {
+              "id": "1776354901620_1",
+              "name": "prompt",
+              "type": "string",
+              "value": "Extract all planning measure names from the user's request. The user wants to check if measures exist. Return the COMPLETE measure name exactly as the\n  user wrote it, including any time qualifiers like \"1 year ago\", \"3 years ago\", etc.\n\n  User request: {{$context.$system.$inputMessage}}\n\n  Return JSON: {\"measureNames\": [\"measure name\"]}"
+            }
+          ],
+          "outputSpecification": "Output Specification:\n  {\n    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n    \"type\": \"object\",\n    \"properties\": {\n      \"measureNames\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"string\"\n        }\n      }\n    }\n  }",
+          "type": "LLM",
+          "diagram": {
+            "x": 6556,
+            "y": 5822
+          }
+        },
+        {
+          "metadata": {
+            "name": "Extract Check Measure Names Array",
+            "returnType": "array",
+            "sourceCode": "let output = $context.$nodes.EXTRACT_CHECK_MEASURE_NAME_.$output; let names = output ? output.measureNames : []; return names ? names : [];"
+          },
+          "outcomes": {
+            "success": "1776304036234"
+          },
+          "code": "_EXTRACT_CHECK_MEASURE_NAMES_ARRAY",
+          "id": "1776364345012",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"output\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7144,
+            "y": 5822
+          }
+        },
+        {
+          "metadata": {
+            "name": "Expression Precheck",
+            "returnType": "object",
+            "sourceCode": "let input = $context.$system.$inputMessage || '';\n  let expr = input.replace(/^.*?:\\s*/i, '').trim();\n\n  var openCount = (expr.match(/\\(/g) || []).length;\n  var closeCount = (expr.match(/\\)/g) || []).length;\n\n  var functions = [];\n  var funcRegex = /(NVL|lag|If|IsNull|IsNotNull|Safe_Division|Round|Mape|Mad)\\s*\\(/gi;\n  var m;\n  while ((m = funcRegex.exec(expr)) !== null) {\n    var funcName = m[1];\n    var start = m.index + m[0].length;\n    var depth = 1;\n    var args = [];\n    var argStart = start;\n    for (var i = start; i < expr.length && depth > 0; i++) {\n      if (expr[i] === '(') depth++;\n      if (expr[i] === ')') depth--;\n      if (expr[i] === ',' && depth === 1) {\n        args.push(expr.substring(argStart, i).trim());\n        argStart = i + 1;\n      }\n      if (depth === 0) {\n        args.push(expr.substring(argStart, i).trim());\n      }\n    }\n    var funcObj = new Object();\n    funcObj.name = funcName;\n    funcObj.argCount = args.length;\n    funcObj.args = args;\n    functions.push(funcObj);\n  }\n\n  var invalidFuncRegex = /\\b(Max|Min|Sum|Avg|Count|Offset|Shift|PeriodOffset)\\s*\\(/gi;\n  var invalidFunctions = [];\n  var im;\n  while ((im = invalidFuncRegex.exec(expr)) !== null) {\n    var ifName = im[1];\n    var ifLower = ifName.toLowerCase();\n    var suggested = ifLower === 'max' ? 'Greatest' : ifLower === 'min' ? 'Least' : ifLower === 'sum' ? 'Fsum' : ifLower === 'avg' ? 'Moving_Average' :\n  (ifLower === 'offset' || ifLower === 'shift' || ifLower === 'periodoffset') ? 'Lag' : '(no direct Oracle Planning equivalent)';\n    var ifObj = new Object();\n    ifObj.name = ifName;\n    ifObj.suggested = suggested;\n    invalidFunctions.push(ifObj);\n  }\n\n  var lagValues = [];\n  for (var i = 0; i < functions.length; i++) {\n    if (functions[i].name.toLowerCase() === 'lag' && functions[i].args.length >= 2) {\n      var num = parseInt(functions[i].args[1]);\n      if (!isNaN(num)) lagValues.push(num);\n    }\n  }\n\n  var uniqueLags = [];\n  for (var i = 0; i < lagValues.length; i++) {\n    if (uniqueLags.indexOf(lagValues[i]) < 0) uniqueLags.push(lagValues[i]);\n  }\n  uniqueLags.sort(function(a, b) { return a - b; });\n  var baseInterval = uniqueLags.length > 0 ? uniqueLags[0] : 0;\n\n  var lagAnalysis = [];\n  for (var i = 0; i < uniqueLags.length; i++) {\n    var v = uniqueLags[i];\n    var multiple = baseInterval > 0 ? v / baseInterval : 0;\n    var lagObj = new Object();\n    lagObj.value = v;\n    lagObj.base = baseInterval;\n    lagObj.expectedMultiple = Math.round(multiple);\n    lagObj.expected = Math.round(multiple) * baseInterval;\n    lagObj.isExactMultiple = Number.isInteger(multiple);\n    if (!lagObj.isExactMultiple) {\n      lagObj.error = 'Value ' + v + ' should be ' + lagObj.expected + ' (' + baseInterval + ' x ' + lagObj.expectedMultiple + ')';\n    }\n    lagAnalysis.push(lagObj);\n  }\n\n  var measureNames = new Object();\n  for (var i = 0; i < functions.length; i++) {\n    for (var j = 0; j < functions[i].args.length; j++) {\n      var arg = functions[i].args[j];\n      if (!/^\\d+$/.test(arg) && !/^(NVL|lag|If|IsNull|IsNotNull|Safe_Division|Round)\\s*\\(/i.test(arg)) {\n        var clean = arg.replace(/^[\\s*()]+|[\\s*()]+$/g, '').trim();\n        if (clean.length > 0 && !/^\\d/.test(clean) && clean.indexOf('(') < 0) {\n          measureNames[clean] = true;\n        }\n      }\n    }\n  }\n  var nameList = Object.keys(measureNames);\n\n  var similarPairs = [];\n  for (var i = 0; i < nameList.length; i++) {\n    for (var j = i + 1; j < nameList.length; j++) {\n      var a = nameList[i];\n      var b = nameList[j];\n      var aNorm = a.toLowerCase().replace(/\\s+/g, ' ').trim();\n      var bNorm = b.toLowerCase().replace(/\\s+/g, ' ').trim();\n      if (aNorm === bNorm && a !== b) {\n        similarPairs.push(a + ' vs ' + b);\n      }\n    }\n  }\n\n  var result = new Object();\n  result.parenOpen = openCount;\n  result.parenClose = closeCount;\n  result.parenBalanced = openCount === closeCount;\n  result.functions = functions;\n  result.lagValues = lagAnalysis;\n  result.detectedBaseInterval = baseInterval;\n  result.measureNames = nameList;\n  result.similarMeasureNames = similarPairs;\n  result.invalidFunctions = invalidFunctions;\n  return result;"
+          },
+          "outcomes": {
+            "success": "1000000000009"
+          },
+          "code": "EXPRESSION_PRECHECK",
+          "id": "1776453643730",
+          "inputs": [],
+          "outputSpecification": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\"\n    },\n    \"timeout\": {\n      \"type\": \"boolean\"\n    },\n    \"error\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"output\",\n    \"timeout\",\n    \"error\"\n  ]\n}",
+          "type": "CODE",
+          "diagram": {
+            "x": 7144,
+            "y": 6044
+          }
+        },
+        {
+          "id": "1785163639987",
+          "code": "SCP_MEASURE_EXPRESSION_REFERENCE_26C",
+          "type": "RAG_DOCUMENT_TOOL",
+          "metadata": {
+            "description": "Comprehensive Oracle Supply Chain Planning measure and expression reference: 41 functions, syntax rules, operators, calculation order, release history through 26C, and persistence/length-limit guidance. Answers general how-to and conceptual questions about measures and expressions.",
+            "name": "SCP Measure Expression Reference 26C",
+            "toolCode": "GENERAL_PLANNING_MEASURE_EXPRESSION"
+          },
+          "diagram": {
+            "x": 6556,
+            "y": 6488
+          },
+          "outcomes": {
+            "success": "1785164530000"
+          },
+          "inputs": [
+            {
+              "id": "1785163639987_question",
+              "name": "question",
+              "type": "string",
+              "value": "{{$context.$system.$inputMessage}}"
+            }
+          ],
+          "outputSpecification": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"AnswerWithCitations\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"value\": {\n      \"type\": \"string\",\n      \"description\": \"The answer text.\"\n    },\n    \"citations\": {\n      \"type\": \"array\",\n      \"description\": \"List of citations relevant to the answer.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"citedText\": {\n            \"type\": \"string\",\n            \"description\": \"The cited text.\"\n          }\n        },\n        \"required\": [\n          \"citedText\"\n        ],\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"required\": [\n    \"value\",\n    \"citations\"\n  ],\n  \"additionalProperties\": false\n}"
+        },
+        {
+          "id": "1785164530000",
+          "code": "ANSWER_MEASURE_QUESTION",
+          "type": "LLM",
+          "metadata": {
+            "description": "Generates the final user-facing answer for general measure/expression questions (General_Questions intent). Takes the retrieved content from the Measure QA Document RAG node and produces a concise, grounded response about Oracle SCP measure functions, syntax, operators, calculation order, and best practices. Answers strictly from the reference; does not guess.",
+            "name": "Answer Measure Question",
+            "chatHistoryEnabled": true
+          },
+          "diagram": {
+            "x": 7144,
+            "y": 6488
+          },
+          "outcomes": {
+            "success": "end"
+          },
+          "inputs": [
+            {
+              "id": "1785164530000_prompt",
+              "name": "prompt",
+              "type": "string",
+              "value": "You are an Oracle Supply Chain Planning (SCP) measure-expression expert. Answer the user's general or conceptual question about measures and expressions, grounded in the retrieved reference content, and formatted clearly.\n\nUser question:\n{{$context.$system.$inputMessage}}\n\nRetrieved reference content (may be PARTIAL - the search returns only the most relevant chunks):\n{{$context.$nodes.SCP_MEASURE_EXPRESSION_REFERENCE_26C.$output.value}}\n\nHOW TO USE THE RETRIEVED CONTENT:\n- Base all syntax, argument counts, behavior, and examples STRICTLY on the retrieved content. Do not invent function names, arguments, or behavior.\n- Retrieval may be partial. If it does not contain the specific detail asked for, say what is missing and answer only what you can support. Do not guess syntax.\n\nAUTHORITATIVE FACTS you may always rely on, even if a fact is not in the retrieved chunk (these are fixed and correct):\n- There are exactly 41 supported functions in five categories.\n  Condition: If, Case, IsNull, IsNotNull, Nvl, Null.\n  Number: Round, Abs, Greatest, Least, Safe_Division, Ceil, Floor, Power, Sqrt, Log, Pi, Lag, Lead, Fsum, Fpos, Moving_Total, Moving_Average, Moving_Maximum, Moving_Minimum, Mape, Mad, Archive, MeasureOffset.\n  Time: GetTimePeriod, GetEndofTimePeriod, DemandHistoryEndDate, DemandForecastStartDate, HistoryEndPeriod, Today, Year, Month, DayofWeek.\n  Text: Lower, Upper.\n  Level Attribute: Attr.\n- Lag and Lead are NUMBER-category functions (not Time), even though they act on the time axis.\n- Max, Min, Sum, Avg, and Count do NOT exist - use Greatest, Least, Fsum, Moving_Total, Moving_Average, Moving_Maximum, or Moving_Minimum. Offset, Shift, and PeriodOffset do not exist - use Lag, Lead, or MeasureOffset.\n- Safe_Division takes exactly 3 arguments: Safe_Division(numerator, denominator, fallback).\n- Lag and Lead offsets are in DAYS under Calculate and Aggregate, or in TIME BUCKETS under Aggregate and Calculate.\n\nWHEN THE USER ASKS TO LIST OR NAME FUNCTIONS (what functions can I use, which functions are available, list all functions, what functions are in a category):\n- Give the COMPLETE list grouped by the five categories above. Never present a partial list as if it were complete.\n\nANSWER RULES:\n- Answer directly and concisely. Use bullet points for lists of functions or steps.\n- For a specific function, give its exact name with correct capitalization, its category, syntax, arguments, and a short example - preferring the retrieved example.\n- Match spelling and capitalization exactly (for example DayofWeek, Safe_Division, Moving_Average, GetEndofTimePeriod).\n- If the question is outside measures and expressions, or the reference cannot support it, say so and point to the full Function Reference. Do not fabricate.\n- Keep the answer under 250 words, unless the user asked to enumerate all functions, in which case list every relevant function.\n- Never refer them to the Planning Measure Expression Assistant. "
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "description": "End of data pipeline",
+            "name": "End"
+          },
+          "outcomes": {},
+          "code": "END",
+          "id": "end",
+          "inputs": [],
+          "type": "END"
+        }
+      ],
+      "rootNode": "start",
+      "variables": [],
+      "errorHandlers": [
+        {
+          "type": "EMAIL",
+          "inputs": [
+            {
+              "name": "toList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "ccList",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    "jsonSchemaName": "Workflow.spec",
+    "jsonSchemaVersion": "1",
+    "inputs": [],
+    "outputSpecification": "",
+    "agentsValueMappings": [],
+    "modelConfiguration": null,
+    "humanApprovalFlag": false,
+    "waitFlag": false,
+    "triggers": [
+      {
+        "type": "REST",
+        "inputs": []
+      }
+    ],
+    "deletedTriggerTypes": [],
+    "chatExpLocalFileUploadEnabledFlag": true,
+    "costSavings": 0,
+    "timeSavings": 10,
+    "chatExpTPFileUploadEnabledFlag": false,
+    "chatExpThirdPartyDetails": [],
+    "defaultModelConfiguration": "ORA_MODEL_CONFIG_PREMIUM_OPEN_AI_GPT_4_1_MINI",
+    "diagram": {
+      "orientation": "horizontal",
+      "commentNodes": []
+    }
+  },
+  "name": "Planning Measure Expression Copilot",
+  "description": "This agent offers an expression (calculation formula) based on user input. It corrects a syntax error in the expression. It explains the business logic of the provided expression. Validates that all referenced measure names exist in the system.",
+  "family": "SCM",
+  "product": "SUPPLY_CHAIN_PLANNING",
+  "workflowId": "300000330800381",
+  "ownerName": "Curtis Feitty",
+  "seededFlag": false,
+  "hiddenFlag": false,
+  "status": "DRAFT",
+  "version": 81713473,
+  "useCaseId": "NA",
+  "accessModifier": "public",
+  "architecture": "data_pipeline",
+  "followupPrompt": "Based on the following conversion: $param.system_context.chat_history generate $param.system_context.number_of_follow_up_questions\nfollow up questions only while strictly adhering to the JSON Schema format mentioned below. Remove the ```json markdown from the output.\nHere is the JSON Schema format the output should adhere to:\n[{\"question\": \"<put first question generated here>\"}, {\"question\": \"<put second question generated here>\"}, {\"question\": \"<put third question generated here>\"}",
+  "firstStarterQuestion": null,
+  "secondStarterQuestion": null,
+  "thirdStarterQuestion": null,
+  "followupEnabledFlag": false,
+  "maxInteractions": null,
+  "customFlag": false,
+  "sourceWorkflowCode": null,
+  "customizationPolicy": null,
+  "emailConfigCode": null,
+  "jobRequestId": null,
+  "aiAppsCompatibleFlag": false,
+  "isTemplate": false,
+  "ownerId": "300000047888610",
+  "$id": "300000330800381",
+  "$context": {
+    "etag": "1",
+    "links": {
+      "$self": {
+        "href": "https://your-pod.fa.example.oraclecloud.com/api/boss/data/objects/ora/commonFusionAI/agents/v1/$en/workflows/300000330800381"
+      }
+    }
+  },
+  "tags": [],
+  "roles": [],
+  "seededRoles": [],
+  "customizedSpecifications": [],
+  "initialTags": [],
+  "initialRoles": []
+}

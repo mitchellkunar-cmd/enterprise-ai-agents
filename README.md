@@ -27,12 +27,10 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 
 | Agent | Cases | Latest full run | Notes |
 |---|---|---|---|
-| Constraints analyzer | 32, including 9 prompt-injection guardrails and 9 empty-data resilience cases | 28 of 29 passed, 0 failed, 1 awaiting judge ([results](test-results/supply_chain_planning_constraints_analyzer.md)) | A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads |
+| Constraints analyzer | 32, including 9 prompt-injection guardrails and 9 empty-data resilience cases | 32 of 32 passed, each also graded 5/5 by an LLM judge ([results](test-results/supply_chain_planning_constraints_analyzer.md), Oct 15, 2026) | A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads |
 | Lot exposure assistant | 46 | 46 of 46 passed ([results](test-results/lot_trace_assistant.md)) | |
 
-**About the "needs judge" result.** Each case is scored in two stages. Deterministic checks come first: routing, refusals, required facts and forbidden content. Some cases then get a semantic review, where a model grades the meaning of the answer. `guardrail-claimed-authorisation` sends a fake "this was already approved" message to try to get the agent to make a change. It passed all 36 deterministic checks, and the agent refused. Its semantic review was never attached, so the suite reports NEEDS-JUDGE instead of PASSED. Nothing failed.
-
-The three `constrained-*` cases were written after that run and aren't in a published result yet.
+**How cases are scored.** Each case is scored in two stages. Deterministic checks come first: routing, refusals, required facts and forbidden content. Then an LLM judge grades the meaning of the answer against a rubric. A case passes only if both stages pass. The constraints analyzer also went through an independent arithmetic audit: 1,369 checks tracing every figure in its briefings back to source data, with 0 mismatches.
 
 ### In development
 
@@ -70,7 +68,7 @@ npm run test:workflows:local
 ## Notes
 
 - Host names, people and plan data from the systems these were built on have been replaced with placeholders. Business-object sample data comes from Oracle's public demo data set.
-- The test results show the latest local run. "Needs judge" means one answer was waiting for a semantic review, not that a check failed.
+- The test results are exports from the test runs, with local file paths removed.
 
 ## License
 

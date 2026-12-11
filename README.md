@@ -29,8 +29,12 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 |---|---|---|---|
 | Constraints analyzer | 32, including 9 prompt-injection guardrails and 9 empty-data resilience cases | 32 of 32 passed, each also graded 5/5 by an LLM judge ([results](test-results/supply_chain_planning_constraints_analyzer.md), Oct 15, 2026) | A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads |
 | Lot exposure assistant | 46 | 46 of 46 passed ([results](test-results/lot_trace_assistant.md)) | |
+| AP three-way match agent | 30: matching outcomes, tolerance bands, invoice PDF intake, guardrails | 29 passed, 1 passed with a note ([results](test-results/ap_three_way_match_agent.md)) | Manual test plan from the marketplace submission |
+| Planning measure expression co-pilot | 35: create, explain, fix, measure lookup, negative and edge cases | 35 of 35 passed ([results](test-results/planning_measure_expression_copilot.md)) | Manual test plan from the marketplace submission |
 
-**How cases are scored.** Each case is scored in two stages. Deterministic checks come first: routing, refusals, required facts and forbidden content. Then an LLM judge grades the meaning of the answer against a rubric. A case passes only if both stages pass. The constraints analyzer also went through an independent arithmetic audit: 1,369 checks tracing every figure in its briefings back to source data, with 0 mismatches.
+The constraints analyzer and lot exposure assistant use automated replay suites. The AP agent and the co-pilot were tested with manual test plans run in the AI Agent Studio console, each listing the prompt, the expected outcome and the result.
+
+**How replay cases are scored.** Each case is scored in two stages. Deterministic checks come first: routing, refusals, required facts and forbidden content. Then an LLM judge grades the meaning of the answer against a rubric. A case passes only if both stages pass. The constraints analyzer also went through an independent arithmetic audit: 1,369 checks tracing every figure in its briefings back to source data, with 0 mismatches.
 
 ### In development
 
@@ -42,7 +46,7 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 - **The planning measure co-pilot is English-only.** Prompts and the reference document are in English, and measures are matched on their display name, which Oracle translates on localized environments.
 - **The co-pilot's measure-name encoding is a pass-through.** A measure name containing an apostrophe can break the exact-match lookup. The fix is to escape the name in the three encode steps and to have the lookups read the encoded value.
 - **The reference material needs refreshing each release.** The co-pilot's formula reference reflects one Oracle release, and it should be updated with each quarterly update.
-- **The test evidence is uneven.** Two of the four agents have published suites here. The AP three-way match agent and the co-pilot don't have published suites yet.
+- **Two kinds of test evidence.** The AP agent and the co-pilot have manual test plans rather than automated replay suites, so their results can't be rerun from this repo.
 
 ## Layout
 

@@ -71,3 +71,7 @@ npm run test:workflows:local
 
 - Host names, people and plan data from the systems these were built on have been replaced with placeholders. Business-object sample data comes from Oracle's public demo data set.
 - The test results show the latest local run. "Needs judge" means one answer was waiting for a semantic review, not that a check failed.
+
+## License
+
+This repository has no open-source license. It was built as part of client and employer work and is shared so reviewers can read and evaluate it. All rights reserved.

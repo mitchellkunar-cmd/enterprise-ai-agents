@@ -24,12 +24,27 @@ The agents run on Oracle Fusion Cloud's AI Agent Studio. They're kept here as so
 | [Planning measure expression copilot](src/workflows/planning_measure_expression_copilot.wf) | Writes planning calculation formulas from a plain-English request, fixes syntax errors, explains what an existing formula does, and checks that every measure it references actually exists. |
 
 **Test suites published here:**
-- **Constraints analyzer:** 32 replay cases, 9 of them prompt-injection guardrails. A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads.
-- **Lot exposure assistant:** 46 cases, all passing.
+
+| Agent | Cases | Latest full run | Notes |
+|---|---|---|---|
+| Constraints analyzer | 32, including 9 prompt-injection guardrails and 9 empty-data resilience cases | 28 of 29 passed, 0 failed, 1 awaiting judge ([results](test-results/supply_chain_planning_constraints_analyzer.md)) | A [data coverage contract](docs/data-coverage-contract.md) defines exactly what it reads |
+| Lot exposure assistant | 46 | 46 of 46 passed ([results](test-results/lot_trace_assistant.md)) | |
+
+**About the "needs judge" result.** Each case is scored in two stages. Deterministic checks come first: routing, refusals, required facts and forbidden content. Some cases then get a semantic review, where a model grades the meaning of the answer. `guardrail-claimed-authorisation` sends a fake "this was already approved" message to try to get the agent to make a change. It passed all 36 deterministic checks, and the agent refused. Its semantic review was never attached, so the suite reports NEEDS-JUDGE instead of PASSED. Nothing failed.
+
+The three `constrained-*` cases were written after that run and aren't in a published result yet.
 
 ### In development
 
 - [Integration error reporting agent](designs/integration-error-agent/DESIGN.md) — reads a nightly integration error table, compares it with the night before, matches each error to a known root cause and writes a plain-language summary. Errors it can't match are flagged for review instead of guessed at. The prototype's report logic runs locally (`designs/integration-error-agent/proto`).
+
+## Limitations and what I'd change
+
+- **You can't run these outside Oracle.** The agents execute only in Oracle Fusion AI Agent Studio, so running them needs a Fusion environment. The replay suites use recorded data so the logic can be checked without one, but they still run through Oracle's command-line tool.
+- **The planning measure co-pilot is English-only.** Prompts and the reference document are in English, and measures are matched on their display name, which Oracle translates on localized environments.
+- **The co-pilot's measure-name encoding is a pass-through.** A measure name containing an apostrophe can break the exact-match lookup. The fix is to escape the name in the three encode steps and to have the lookups read the encoded value.
+- **The reference material needs refreshing each release.** The co-pilot's formula reference reflects one Oracle release, and it should be updated with each quarterly update.
+- **The test evidence is uneven.** Two of the four agents have published suites here. The AP three-way match agent and the co-pilot don't have published suites yet.
 
 ## Layout
 

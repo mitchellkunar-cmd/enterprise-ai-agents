@@ -44,7 +44,7 @@ The constraints analyzer and lot exposure assistant use automated replay suites.
 
 - **You can't run these outside Oracle.** The agents execute only in Oracle Fusion AI Agent Studio, so running them needs a Fusion environment. The replay suites use recorded data so the logic can be checked without one, but they still run through Oracle's command-line tool.
 - **The planning measure co-pilot is English-only.** Prompts and the reference document are in English, and measures are matched on their display name, which Oracle translates on localized environments.
-- **The co-pilot's measure-name encoding is a pass-through.** A measure name containing an apostrophe can break the exact-match lookup. The fix is to escape the name in the three encode steps and to have the lookups read the encoded value.
+- **Untested: measure names with special characters.** The test plan uses Oracle's seeded measure names, none of which contain an apostrophe or non-English characters. The co-pilot's three encode steps currently pass the name through unchanged, so the next test round should add a measure with an apostrophe in its name.
 - **The reference material needs refreshing each release.** The co-pilot's formula reference reflects one Oracle release, and it should be updated with each quarterly update.
 - **Two kinds of test evidence.** The AP agent and the co-pilot have manual test plans rather than automated replay suites, so their results can't be rerun from this repo.
 
